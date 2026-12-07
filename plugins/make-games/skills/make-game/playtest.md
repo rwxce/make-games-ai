@@ -17,6 +17,10 @@ The playtest is a Playwright test that plays the real build. It catches what uni
 - **Mode toggles and menus**: every button the user sees, by its accessible name.
 - **No page errors**: collect `pageerror` events and expect none.
 
+## Wait on game time, not wall-clock time
+
+CI machines have no GPU, so the game may run at a few frames per second, and a fixed-step simulation with a per-frame cap then runs slower than real time. A test that holds a key for "6 seconds" passes on your laptop and fails in CI. Expose a game clock in `state` (a timer counting down or `elapsed`) and wait on it with `page.waitForFunction`, never with `waitForTimeout`.
+
 ## Writing an AI player
 
 Prefer a small loop over fixed scripts: read positions from `window.__game`, steer toward the next goal, repeat every 50 ms. The template's coin collector is the pattern. Expose whatever the AI needs to "see" (`playerPosition()`, `enemies()`) on `window.__game`; keep it read-only.
