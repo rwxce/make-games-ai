@@ -14,6 +14,7 @@ test("the AI drives into the wall and knocks bricks down", async ({ page }, info
   await page.goto("/play.html");
   await page.waitForFunction(() => window.__game?.state.ready, null, { timeout: 60_000 });
 
+  await expect.poll(async () => (await state(page)).artCar, { message: "the Blender car should replace the grey-box car in art mode" }).toBe(true);
   const start = await state(page);
   expect(start.bricksDown).toBe(0);
   expect(start.timeLeft).toBeGreaterThan(40);

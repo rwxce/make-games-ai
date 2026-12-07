@@ -28,7 +28,7 @@ A Claude Code plugin with one skill, `make-game`. You describe a game; Claude bu
 |---|---|
 | <img src="docs/media/greybox.png" alt="Brick Rush in grey-box mode: grey car, grey ground, toppled grey bricks"> | <img src="docs/media/art.png" alt="Brick Rush with art: orange brick car, purple night ground, colourful bricks flying"> |
 
-Both screenshots were taken by the playtest itself, in CI-style headless Chromium.
+Both screenshots were taken by the playtest itself, in CI-style headless Chromium. The car in the art pass was modelled by Claude in Blender through Blender MCP (`site/public/models/brick-car.glb`, 222 KB, about 4,700 triangles); the grey-box car is the same size, so the physics never changes.
 
 ## Install
 
@@ -88,6 +88,6 @@ CI runs both checks on every pull request; merging to `main` publishes the site.
 
 ## Licenses
 
-Code: MIT. The demo uses no third-party art. Art packs are never bundled: Kenney is CC0; Quaternius uses the [Quaternius Asset License](https://quaternius.com/license.html), which allows use in games but not redistributing the models. See [THIRD_PARTY.md](THIRD_PARTY.md).
+Code: MIT. The demo uses no third-party art; the Blender car is part of this repo under the same license. Art packs are never bundled: Kenney is CC0; Quaternius uses the [Quaternius Asset License](https://quaternius.com/license.html), which allows use in games but not redistributing the models. See [THIRD_PARTY.md](THIRD_PARTY.md).
 
 Part of [rwxce](https://rwxce.github.io/rwxce/), small tools built on the side.

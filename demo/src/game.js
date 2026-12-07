@@ -1,5 +1,6 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { BloomEffect, EffectComposer, EffectPass, RenderPass, VignetteEffect } from "postprocessing";
 
 const ROUND_SECONDS = 45;
@@ -88,11 +89,25 @@ export async function createGame(canvas, options = {}) {
     wheel.position.set(...p);
     return wheel;
   });
-  for (const m of [body, cabin, ...studs, ...wheels]) {
+  const greyCar = [body, cabin, ...studs, ...wheels];
+  for (const m of greyCar) {
     m.castShadow = true;
     car.add(m);
   }
+  const artCar = new THREE.Group();
+  car.add(artCar);
   scene.add(car);
+  new GLTFLoader()
+    .loadAsync(options.carModel ?? "./models/brick-car.glb")
+    .then((gltf) => {
+      gltf.scene.traverse((o) => {
+        if (o.isMesh) o.castShadow = true;
+      });
+      artCar.add(gltf.scene);
+      state.artCar = true;
+      applyMode(mode.current);
+    })
+    .catch((error) => console.warn("brick-car.glb did not load; keeping the grey-box car", error));
   const carBody = world.createRigidBody(
     RAPIER.RigidBodyDesc.dynamic().setTranslation(0, 1, 14).setLinearDamping(0.6).setAngularDamping(4).setCcdEnabled(true),
   );
@@ -137,6 +152,9 @@ export async function createGame(canvas, options = {}) {
     for (const w of wheels) w.material = material(p.wheel, next);
     const brickMats = p.bricks.map((c) => material(c, next, next === "art" ? 0.12 : 0));
     for (const b of bricks) b.mesh.material = brickMats[b.mesh.userData.tint % brickMats.length];
+    const showArtCar = next === "art" && artCar.children.length > 0;
+    artCar.visible = showArtCar;
+    for (const m of greyCar) m.visible = !showArtCar;
     hemi.intensity = next === "art" ? 0.7 : 1.1;
     effects.enabled = next === "art";
   }
@@ -160,7 +178,7 @@ export async function createGame(canvas, options = {}) {
     window.addEventListener("keyup", onKey);
   }
 
-  const state = { ready: true, score: 0, bricksDown: 0, total: bricks.length, timeLeft: ROUND_SECONDS, over: false, speed: 0, mode: mode.current };
+  const state = { ready: true, score: 0, bricksDown: 0, total: bricks.length, timeLeft: ROUND_SECONDS, over: false, speed: 0, mode: mode.current, artCar: false };
   const listeners = new Set();
   const forward = new THREE.Vector3();
   const quat = new THREE.Quaternion();
