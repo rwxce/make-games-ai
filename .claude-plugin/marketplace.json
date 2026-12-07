@@ -1,0 +1,12 @@
+{
+  "name": "make-games-ai",
+  "owner": { "name": "rwxce" },
+  "description": "Make browser games with Claude Code.",
+  "plugins": [
+    {
+      "name": "make-games",
+      "source": "./plugins/make-games",
+      "description": "Build browser games the way studios do: grey boxes first, an AI that playtests and films every build, free art scaled to fit, Blender MCP for the rest."
+    }
+  ]
+}
