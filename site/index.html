@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>make-games-ai · browser games with Claude Code</title>
+<meta name="description" content="A Claude Code plugin that builds browser games the way pros do: grey boxes first, an AI that playtests and films your game, free art that fits, Blender for the rest.">
+<meta property="og:title" content="make-games-ai">
+<meta property="og:description" content="Grey boxes first. An AI that plays your game. Free art that fits.">
+<meta property="og:image" content="https://rwxce.github.io/make-games-ai/og.png">
+<meta name="theme-color" content="#170d26">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="./logo.svg" alt="" width="34" height="34">make-games-ai</a>
+    <nav>
+      <a class="hide-sm" href="#method">Method</a>
+      <a class="hide-sm" href="#stack">Stack</a>
+      <a class="hide-sm" href="#install">Install</a>
+      <a href="https://github.com/rwxce/make-games-ai">GitHub</a>
+      <a class="pill" href="./play.html">Play</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Claude Code plugin · free and open source</span>
+        <h1>Your game starts as <em>grey boxes.</em> That's the point.</h1>
+        <p class="lede">Describe a game and Claude builds it in your browser the way studios do: rules first, fun before pretty, an AI that plays every build, then free art that actually fits.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#install">Install the plugin</a>
+          <a class="btn" href="./play.html">Play full screen</a>
+        </div>
+      </div>
+      <div>
+        <div id="demo"></div>
+        <p class="game-hint">WASD or arrows to drive · switch between grey boxes and art at the top right</p>
+      </div>
+    </div>
+  </div>
+
+  <section id="method">
+    <div class="wrap">
+      <span class="eyebrow">The method</span>
+      <h2>Code is the rules. Art comes later.</h2>
+      <p class="sub">Most AI-made games stall at grey boxes because nobody painted the art. This plugin turns that into a plan: one check-in per step, and you approve each one before it moves on.</p>
+      <ol class="steps">
+        <li><h3>Describe it</h3><p>One sentence is enough: "a car that smashes a wall of bricks". Claude asks what wins, what loses and what you control.</p></li>
+        <li><h3>Grey boxes</h3><p>A playable level with plain shapes in minutes. Walk, jump, shoot and score work before anything looks good.</p></li>
+        <li><h3>Make it fun</h3><p>Tune speed, timing and feel while changes are cheap. Every save reloads in place with Vite.</p></li>
+        <li><h3>An AI plays it</h3><p>Playwright drives the controls, checks the score and saves screenshots. A broken build never reaches you.</p></li>
+        <li><h3>Art that fits</h3><p>Swap boxes for free Kenney or Quaternius models, scaled to your player, so the car is never the size of a house.</p></li>
+        <li><h3>Polish and film</h3><p>Glow and post-processing, smaller models, and clips of the AI playing, ready to post.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="wrap">
+      <span class="eyebrow">The stack</span>
+      <h2>Seven free libraries do the heavy lifting.</h2>
+      <p class="sub">All open source, all in the browser. The plugin pins exact versions and only adds the optional ones when your game needs them.</p>
+      <div class="cards">
+        <a class="card" href="https://threejs.org/"><span class="tag">Drawing</span><h3>Three.js</h3><p>Renders the 3D world with WebGL, right in the browser.</p></a>
+        <a class="card" href="https://rapier.rs/"><span class="tag">Physics</span><h3>Rapier</h3><p>Every brick in the demo is a real rigid body. Rapier does the math.</p></a>
+        <a class="card" href="https://github.com/pmndrs/postprocessing"><span class="tag">Look</span><h3>postprocessing</h3><p>The glow. Bloom and vignette in a single pass.</p></a>
+        <a class="card" href="https://vite.dev/"><span class="tag">Speed</span><h3>Vite</h3><p>Hit save and the game updates before you look up.</p></a>
+        <a class="card star" href="https://playwright.dev/"><span class="tag">The trick</span><h3>Playwright</h3><p>The AI plays your game to test it and films the clips for your videos.</p></a>
+        <a class="card" href="https://meshoptimizer.org/"><span class="tag">Optional</span><h3>meshoptimizer</h3><p>Shrinks 3D models so the game loads fast.</p></a>
+        <a class="card" href="https://huggingface.co/docs/transformers.js"><span class="tag">Optional</span><h3>Transformers.js</h3><p>Runs AI models on the player's own computer, such as turning a photo into a game piece.</p></a>
+        <a class="card" href="https://www.blender.org/lab/mcp-server/"><span class="tag">When no pack has it</span><h3>Blender MCP</h3><p>Claude models the missing piece in Blender, then drops it into your level.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="routes">
+    <div class="wrap">
+      <span class="eyebrow">Two routes</span>
+      <h2>Browser by default. Unreal when you want a full engine.</h2>
+      <p class="sub">Same method, two tool chains. The browser route is the one this plugin builds end to end; the Unreal route is a guide for Epic's official Claude Code plugin.</p>
+      <div class="routes">
+        <div class="route">
+          <h3>Browser</h3>
+          <p>Starter template, playtests and clips included.</p>
+          <div class="flow-scroll"><svg class="flow" viewBox="0 0 620 150" role="img" aria-label="Browser route: describe, grey boxes, AI playtest, art, Blender for missing models, ship to the web">
+            <g font-size="15" fill="#fff6ec">
+              <rect x="0" y="20" width="110" height="46" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="55" y="48" text-anchor="middle">Describe</text>
+              <rect x="128" y="20" width="110" height="46" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="183" y="48" text-anchor="middle">Grey boxes</text>
+              <rect x="256" y="20" width="110" height="46" rx="12" fill="#ff5a1f"/><text x="311" y="48" text-anchor="middle" fill="#1e0f08" font-weight="700">AI playtest</text>
+              <rect x="384" y="20" width="110" height="46" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="439" y="48" text-anchor="middle">Free art</text>
+              <rect x="512" y="20" width="108" height="46" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="566" y="48" text-anchor="middle">Ship</text>
+              <rect x="384" y="96" width="110" height="40" rx="12" fill="none" stroke="#3a2a5c" stroke-dasharray="4 4"/><text x="439" y="121" text-anchor="middle" fill="#c9b9e6" font-size="13">Blender MCP</text>
+            </g>
+            <g stroke="#c9b9e6" stroke-width="2" fill="none"><path d="M110 43h18M238 43h18M366 43h18M494 43h18"/><path d="M439 96V66"/><path d="M311 66v20c0 10-6 14-16 14h-80c-10 0-16-4-16-14V66" stroke="#ff5a1f" stroke-dasharray="3 4"/></g>
+            <text x="255" y="118" fill="#ff5a1f" font-size="12" text-anchor="middle">fails? back to fun</text>
+          </svg></div>
+        </div>
+        <div class="route">
+          <h3>Unreal Engine</h3>
+          <p>First-person project with the Arena Shooter template; guns and enemies already work.</p>
+          <div class="flow-scroll"><svg class="flow small" viewBox="0 0 400 150" role="img" aria-label="Unreal route: Arena Shooter template, Epic plugin for Claude Code, grey-box level, art packs">
+            <g font-size="14" fill="#fff6ec">
+              <rect x="0" y="20" width="180" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="90" y="45" text-anchor="middle">Arena Shooter</text>
+              <rect x="220" y="20" width="180" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="310" y="45" text-anchor="middle">Epic's Claude plugin</text>
+              <rect x="0" y="96" width="180" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="90" y="121" text-anchor="middle">Grey-box level</text>
+              <rect x="220" y="96" width="180" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="310" y="121" text-anchor="middle">Art, scaled to fit</text>
+            </g>
+            <g stroke="#c9b9e6" stroke-width="2" fill="none"><path d="M180 40h40"/><path d="M310 60v12H90v24"/><path d="M180 116h40"/></g>
+          </svg></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <span class="eyebrow">Install</span>
+      <h2>Two commands in Claude Code.</h2>
+      <p class="sub">Then say what you want to make. The plugin copies the starter into an empty folder and takes it from there.</p>
+      <div class="install">
+        <pre><span class="c"># add the marketplace and install</span>
+/plugin marketplace add rwxce/make-games-ai
+/plugin install make-games@make-games-ai
+
+<span class="c"># then just ask</span>
+Make me a game where a car smashes a brick wall</pre>
+        <div>
+          <p class="note">You need Node 22 or newer and pnpm. The first playtest installs Playwright's browser, about 150 MB, once.</p>
+          <p class="note">Art packs are not bundled. Claude helps you download them into your own game: Kenney is CC0; Quaternius uses its own license, which allows commercial games but not reselling or redistributing the models as assets.</p>
+          <p class="note">Blender MCP runs AI-written code inside Blender with no guards. Blender recommends using it on a machine without sensitive files.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="./"><img src="./logo.svg" alt="" width="28" height="28">make-games-ai</a>
+    <span>MIT · part of <a href="https://rwxce.github.io/rwxce/">rwxce</a> · demo built with the same starter the plugin gives you</span>
+  </div>
+</footer>
+
+<script type="module">
+  import { mountGame } from "../demo/src/mount.js";
+  mountGame(document.getElementById("demo"));
+</script>
+</body>
+</html>
