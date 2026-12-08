@@ -14,8 +14,10 @@ const ENGINE = 3200;
 const BRAKE = 28;
 const GRIP = 3;
 const DRIFT_GRIP = 0.4;
-const SLIP = 6;
-const DRIFT_RATE = 2.4;
+const SLIP = 5;
+const DRIFT_RATE = 2.1;
+const STEER_RATE = 3.5;
+const STEER_RETURN = 7;
 const DRIFT_HOLD = 30;
 const UPRIGHT = 40;
 const ROLL_DAMP = 5;
@@ -53,6 +55,7 @@ export function createVehicle(RAPIER, world, pose) {
     controller.setWheelSideFrictionStiffness(i, GRIP);
   });
 
+  let steerInput = 0;
   const forward = new THREE.Vector3();
   const quat = new THREE.Quaternion();
   const up = new THREE.Vector3();
@@ -84,8 +87,11 @@ export function createVehicle(RAPIER, world, pose) {
   function update(input, dt) {
     const along = speedAlong();
     const speed = Math.abs(along);
-    const steerLimit = THREE.MathUtils.lerp(0.6, 0.26, Math.min(1, speed / TOP_SPEED));
-    const steer = THREE.MathUtils.clamp(input.steer, -1, 1) * steerLimit;
+    const steerLimit = THREE.MathUtils.lerp(0.5, 0.17, Math.min(1, speed / TOP_SPEED));
+    const target = THREE.MathUtils.clamp(input.steer, -1, 1);
+    const rate = (Math.sign(target) !== Math.sign(steerInput) ? STEER_RETURN : STEER_RATE) * dt;
+    steerInput += THREE.MathUtils.clamp(target - steerInput, -rate, rate);
+    const steer = steerInput * steerLimit;
     const reversing = input.forward < 0 && along < 1.5;
     const braking = input.forward < 0 && along > 1.5;
     const throttle = braking ? 0 : input.forward;
@@ -102,7 +108,7 @@ export function createVehicle(RAPIER, world, pose) {
     controller.updateVehicle(dt);
     const down = grounded() > 0;
     if (drifting && down) {
-      const yawError = input.steer * DRIFT_RATE - body.angvel().y;
+      const yawError = steerInput * DRIFT_RATE - body.angvel().y;
       body.applyTorqueImpulse({ x: 0, y: yawError * DRIFT_HOLD * INERTIA * dt, z: 0 }, true);
     }
     stabilize(dt, down);
@@ -120,6 +126,7 @@ export function createVehicle(RAPIER, world, pose) {
     body.setRotation(next.rotation, true);
     body.setLinvel({ x: 0, y: 0, z: 0 }, true);
     body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    steerInput = 0;
   }
 
   return { body, controller, update, grounded, place, speedAlong, forward };
