@@ -73,6 +73,17 @@ h1 em { font-style: normal; color: var(--accent); }
 .over-title { margin: 0; font: 500 13px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-2); }
 .over-score { margin: 0 0 12px; font-size: 34px; font-weight: 700; }
 .over button { justify-self: center; font: 700 15px/1 var(--display); padding: 13px 20px; border-radius: 999px; border: 0; background: var(--accent); color: #1e0f08; cursor: pointer; }
+.help-btn { pointer-events: auto; align-self: stretch; width: 44px; border-radius: 12px; border: 1px solid var(--line); background: rgba(23, 13, 38, 0.78); color: var(--paper); font: 700 20px/1 var(--mono); cursor: pointer; }
+.help-btn[aria-expanded="true"] { background: var(--paper); color: var(--ink); }
+.help { position: absolute; top: 74px; left: 12px; z-index: 5; width: min(360px, calc(100% - 24px)); max-height: calc(100% - 90px); overflow: auto; background: rgba(23, 13, 38, 0.94); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; backdrop-filter: blur(8px); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.6); }
+.help[hidden] { display: none; }
+.help-title { margin: 0 0 6px; font: 500 12px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-2); }
+.help-goal, .help-touch { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; margin: 0 0 12px; align-items: center; }
+.keys dt { display: flex; gap: 4px; flex-wrap: wrap; }
+.keys dd { margin: 0; font-size: 14px; }
+kbd { font: 600 12px/1 var(--mono); padding: 5px 7px; border-radius: 6px; border: 1px solid var(--line); border-bottom-width: 2px; background: var(--ink-2); color: var(--paper); }
+.help-close { font: 700 14px/1 var(--display); padding: 10px 16px; border-radius: 999px; border: 0; background: var(--accent); color: #1e0f08; cursor: pointer; }
 .gates { position: absolute; top: 74px; left: 14px; display: flex; gap: 5px; list-style: none; margin: 0; padding: 0; pointer-events: none; }
 .gates li { width: 18px; height: 6px; border-radius: 3px; background: rgba(255, 246, 236, 0.22); }
 .gates li.done { background: var(--paper); }
@@ -148,7 +159,8 @@ footer .brand { color: var(--paper); }
 .stage.is-driving .stage-copy { opacity: 0; transform: translateY(24px); }
 .stage.is-driving .stage-copy a, .stage.is-driving .stage-copy button { pointer-events: none; }
 .stage .attract { display: none; }
-.stage .is-attract :is(.hud, .gates, .speedo, .touch) { opacity: 0; pointer-events: none; }
+.stage .is-attract :is(.gates, .speedo, .touch) { opacity: 0; pointer-events: none; }
+.stage .is-attract .hud-stat { display: none; }
 .stage .game :is(.hud, .gates, .speedo, .touch) { transition: opacity 0.4s ease; }
 button.btn { font: inherit; font-weight: 700; cursor: pointer; background: none; color: inherit; }
 button.btn-primary { background: var(--accent); color: #1e0f08; }
