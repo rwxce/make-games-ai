@@ -292,23 +292,53 @@ export async function createGame(canvas, options = {}) {
   scene.add(swap(roads.dashes, both((m, p) => mat(m, p.curbB, { roughness: 0.6 }))));
 
   const { trees, rocks } = course.props;
-  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.32, 1.6, 6).translate(0, 0.8, 0), undefined, trees.length);
+  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.3, 2.2, 7).translate(0, 1.1, 0), undefined, trees.length);
   const leaves = new THREE.InstancedMesh(
     (() => {
-      const lower = new THREE.ConeGeometry(1.6, 2.6, 7).translate(0, 2.6, 0);
-      const upper = new THREE.ConeGeometry(1.15, 2.1, 7).translate(0, 3.9, 0);
-      const merged = new THREE.BufferGeometry();
-      const parts = [lower.toNonIndexed(), upper.toNonIndexed()];
-      const positions = parts.flatMap((g) => Array.from(g.attributes.position.array));
-      merged.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-      merged.computeVertexNormals();
-      const ys = merged.attributes.position;
-      const shade = new Float32Array(ys.count * 3);
-      for (let i = 0; i < ys.count; i++) {
-        const k = THREE.MathUtils.clamp((ys.getY(i) - 1.3) / 3.8, 0, 1);
-        shade.fill(0.5 + 0.6 * k, i * 3, i * 3 + 3);
+      const hash = (n) => {
+        const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+        return x - Math.floor(x);
+      };
+      const positions = [];
+      const normals = [];
+      const colors = [];
+      const tiers = 5;
+      for (let i = 0; i < tiers; i++) {
+        const t = i / (tiers - 1);
+        const radius = 1.75 * (1 - t * 0.72);
+        const height = 1.9 * (1 - t * 0.3);
+        const base = 1.0 + i * 0.86;
+        const cone = new THREE.ConeGeometry(radius, height, 11, 2).translate(0, base + height / 2, 0);
+        const pos = cone.attributes.position;
+        for (let v = 0; v < pos.count; v++) {
+          const x = pos.getX(v);
+          const z = pos.getZ(v);
+          const r = Math.hypot(x, z);
+          if (r < 0.01) continue;
+          const angle = Math.round(((Math.atan2(z, x) + Math.PI) / (Math.PI * 2)) * 11) % 11;
+          const edge = r / radius;
+          const jitter = 0.82 + 0.36 * hash(i * 31 + angle);
+          pos.setX(v, x * (1 + (jitter - 1) * edge));
+          pos.setZ(v, z * (1 + (jitter - 1) * edge));
+          pos.setY(v, pos.getY(v) - edge * edge * 0.35 * hash(i * 17 + angle + 5));
+        }
+        cone.computeVertexNormals();
+        const flat = cone.toNonIndexed();
+        const p = flat.attributes.position;
+        const n = flat.attributes.normal;
+        for (let v = 0; v < p.count; v++) {
+          positions.push(p.getX(v), p.getY(v), p.getZ(v));
+          normals.push(n.getX(v), n.getY(v), n.getZ(v));
+          const local = THREE.MathUtils.clamp((p.getY(v) - base + 0.35) / (height + 0.35), 0, 1);
+          const underside = n.getY(v) < -0.5 ? 0.45 : 1;
+          const k = (0.72 + 0.38 * t) * (0.5 + 0.6 * local) * underside;
+          colors.push(k, k, k);
+        }
       }
-      merged.setAttribute("color", new THREE.BufferAttribute(shade, 3));
+      const merged = new THREE.BufferGeometry();
+      merged.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      merged.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+      merged.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
       return merged;
     })(),
     undefined,
@@ -319,7 +349,7 @@ export async function createGame(canvas, options = {}) {
   const q4 = new THREE.Quaternion();
   const up = new THREE.Vector3(0, 1, 0);
   trees.forEach((t, i) => {
-    m4.compose(new THREE.Vector3(t.x, t.y - 0.2, t.z), q4.setFromAxisAngle(up, t.spin), new THREE.Vector3(t.scale, t.scale, t.scale));
+    m4.compose(new THREE.Vector3(t.x, t.y - 0.2, t.z), q4.setFromAxisAngle(up, t.spin), new THREE.Vector3(t.scale, t.scale * (0.85 + 0.4 * (Math.abs(t.spin * 7.3) % 1)), t.scale));
     trunks.setMatrixAt(i, m4);
     leaves.setMatrixAt(i, m4);
   });
@@ -339,43 +369,8 @@ export async function createGame(canvas, options = {}) {
     });
     leaves.instanceColor.needsUpdate = true;
   };
-  scene.add(swap(trunks, both((m, p) => fadeTreesNearCamera(m === "greybox" ? mat(m, p.trunk) : mat(m, p.trunk, { map: repeat(tex.bark, 1, 2), normalMap: repeat(tex.barkNormal, 1, 2) }), `trunk-${m}`))), swap(leaves, both((m) => fadeTreesNearCamera(mat(m, 0xffffff, { flatShading: true, vertexColors: m === "art", roughness: 0.85 }), `leaves-${m}`))), swap(rockMesh, both((m, p) => (m === "greybox" ? mat(m, p.rock2, { flatShading: true }) : mat(m, p.rock2, { flatShading: true, map: tex.rock, normalMap: tex.rockNormal, roughness: 0.9 })))));
+  scene.add(swap(trunks, both((m, p) => fadeTreesNearCamera(m === "greybox" ? mat(m, p.trunk) : mat(m, p.trunk, { map: repeat(tex.bark, 1, 2), normalMap: repeat(tex.barkNormal, 1, 2) }), `trunk-${m}`))), swap(leaves, both((m) => fadeTreesNearCamera(mat(m, 0xffffff, { vertexColors: m === "art", roughness: 0.85 }), `leaves-${m}`))), swap(rockMesh, both((m, p) => (m === "greybox" ? mat(m, p.rock2, { flatShading: true }) : mat(m, p.rock2, { flatShading: true, map: tex.rock, normalMap: tex.rockNormal, roughness: 0.9 })))));
 
-  const tufts = (() => {
-    const blade = (angle) => {
-      const c = Math.cos(angle);
-      const z = Math.sin(angle);
-      return [-0.09 * c, 0, -0.09 * z, 0.09 * c, 0, 0.09 * z, 0.05 * z, 0.42, -0.05 * c];
-    };
-    const positions = [0, 1.05, 2.1].flatMap(blade);
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    const baseToTip = [0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 1, 1, 1];
-    geometry.setAttribute("color", new THREE.Float32BufferAttribute([...baseToTip, ...baseToTip, ...baseToTip], 3));
-    geometry.computeVertexNormals();
-    const count = coarse ? 2500 : 6000;
-    const mesh = new THREE.InstancedMesh(geometry, undefined, count);
-    let seed = 99;
-    const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    let placed = 0;
-    for (let tries = 0; tries < count * 6 && placed < count; tries++) {
-      const s = course.samples[Math.floor(random() * course.count)];
-      const offset = (random() < 0.5 ? -1 : 1) * (ROAD_HALF + 1 + random() ** 2 * 26);
-      const x = s.p.x + s.side.x * offset + (random() - 0.5) * 2;
-      const z = s.p.z + s.side.z * offset + (random() - 0.5) * 2;
-      const y = course.heightAt(x, z);
-      if (y < WATER_LEVEL + 0.8) continue;
-      const k = 0.7 + random() * 0.9;
-      m4.compose(new THREE.Vector3(x, y - 0.02, z), q4.setFromAxisAngle(up, random() * 6.28), new THREE.Vector3(k, k * (0.8 + random() * 0.6), k));
-      mesh.setMatrixAt(placed++, m4);
-    }
-    mesh.count = placed;
-    mesh.receiveShadow = true;
-    return mesh;
-  })();
-  scene.add(swap(tufts, both((m, p) => (m === "greybox"
-    ? new THREE.MeshLambertMaterial({ color: p.grass, vertexColors: true, side: THREE.DoubleSide })
-    : new THREE.MeshStandardMaterial({ color: 0x4f7f34, vertexColors: true, side: THREE.DoubleSide, roughness: 0.9 })))));
 
   const { ramp, wall } = course.features;
   const rampShape = new THREE.Shape([new THREE.Vector2(-RAMP.length / 2, 0), new THREE.Vector2(RAMP.length / 2, 0), new THREE.Vector2(RAMP.length / 2, RAMP.height)]);
