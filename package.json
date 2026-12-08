@@ -10,7 +10,7 @@
     "preview": "vite preview --port 4173 --strictPort",
     "playtest": "playwright test",
     "check:template": "node scripts/check-template.mjs",
-    "sim": "node scripts/sim-lap.mjs && node scripts/sim-stress.mjs"
+    "sim": "node scripts/sim-handling.mjs && node scripts/sim-lap.mjs && node scripts/sim-stress.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

@@ -9,11 +9,14 @@ export const WHEELS = [
 export const WHEEL_RADIUS = 0.45;
 const REST = 0.32;
 const MASS = 900;
-const TOP_SPEED = 30;
-const ENGINE = 2600;
+const TOP_SPEED = 38;
+const ENGINE = 3200;
 const BRAKE = 28;
-const GRIP = 2.2;
-const DRIFT_GRIP = 0.9;
+const GRIP = 3;
+const DRIFT_GRIP = 0.4;
+const SLIP = 6;
+const DRIFT_RATE = 2.4;
+const DRIFT_HOLD = 30;
 const UPRIGHT = 40;
 const ROLL_DAMP = 5;
 const INERTIA = 1000;
@@ -46,7 +49,7 @@ export function createVehicle(RAPIER, world, pose) {
     controller.setWheelSuspensionRelaxation(i, 3.2);
     controller.setWheelMaxSuspensionTravel(i, 0.35);
     controller.setWheelMaxSuspensionForce(i, 60000);
-    controller.setWheelFrictionSlip(i, 2.4);
+    controller.setWheelFrictionSlip(i, SLIP);
     controller.setWheelSideFrictionStiffness(i, GRIP);
   });
 
@@ -81,22 +84,28 @@ export function createVehicle(RAPIER, world, pose) {
   function update(input, dt) {
     const along = speedAlong();
     const speed = Math.abs(along);
-    const steerLimit = THREE.MathUtils.lerp(0.55, 0.16, Math.min(1, speed / TOP_SPEED));
+    const steerLimit = THREE.MathUtils.lerp(0.6, 0.26, Math.min(1, speed / TOP_SPEED));
     const steer = THREE.MathUtils.clamp(input.steer, -1, 1) * steerLimit;
     const reversing = input.forward < 0 && along < 1.5;
     const braking = input.forward < 0 && along > 1.5;
     const throttle = braking ? 0 : input.forward;
     const underTop = throttle > 0 ? along < TOP_SPEED : along > -TOP_SPEED / 3;
+    const drifting = input.drift && speed > 6;
     const force = underTop ? throttle * ENGINE * (reversing ? 0.6 : 1) : 0;
     WHEELS.forEach((w, i) => {
       controller.setWheelSteering(i, w.front ? steer : 0);
       controller.setWheelEngineForce(i, force);
-      const handbrake = input.drift && !w.front;
-      controller.setWheelBrake(i, braking ? BRAKE : handbrake ? BRAKE * 0.7 : throttle ? 0 : 1.2);
+      const handbrake = drifting && !w.front;
+      controller.setWheelBrake(i, braking ? BRAKE : handbrake ? 0 : throttle ? 0 : 1.2);
       controller.setWheelSideFrictionStiffness(i, handbrake ? DRIFT_GRIP : GRIP);
     });
     controller.updateVehicle(dt);
-    stabilize(dt, grounded() > 0);
+    const down = grounded() > 0;
+    if (drifting && down) {
+      const yawError = input.steer * DRIFT_RATE - body.angvel().y;
+      body.applyTorqueImpulse({ x: 0, y: yawError * DRIFT_HOLD * INERTIA * dt, z: 0 }, true);
+    }
+    stabilize(dt, down);
     return along;
   }
 
