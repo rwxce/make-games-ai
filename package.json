@@ -9,10 +9,12 @@
     "build:site": "vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "playtest": "playwright test",
-    "check:template": "node scripts/check-template.mjs"
+    "check:template": "node scripts/check-template.mjs",
+    "sim": "node scripts/sim-lap.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
+    "lenis": "1.3.29",
     "postprocessing": "6.39.6",
     "three": "0.187.0"
   },

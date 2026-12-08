@@ -9,7 +9,7 @@ Grey boxes first. An AI that plays every build. Free art that fits.
 
 **[Play the demo and read the method →](https://rwxce.github.io/make-games-ai/)**
 
-<img src="docs/media/site.png" width="100%" alt="The make-games-ai site: headline 'Your game starts as grey boxes. That's the point.' next to the playable Brick Rush demo, a brick car smashing through a wall of coloured bricks">
+<img src="docs/media/site.png" width="100%" alt="The make-games-ai site: headline 'Your game starts as grey boxes. That's the point.' over the playable Brick Rally demo, a brick car racing round a sunset island">
 
 </div>
 
@@ -26,9 +26,9 @@ A Claude Code plugin with two skills: `make-game`, the method below, and `rig-mo
 
 | Grey boxes | With art |
 |---|---|
-| <img src="docs/media/greybox.png" alt="Brick Rush in grey-box mode: grey car, grey ground, toppled grey bricks"> | <img src="docs/media/art.png" alt="Brick Rush with art: orange brick car, purple night ground, colourful bricks flying"> |
+| <img src="docs/media/greybox.png" alt="Brick Rally in grey-box mode: grey car, grey hills, grey trees and road"> | <img src="docs/media/art.png" alt="Brick Rally with art: orange brick car on a dark road with red and white curbs, pine trees and a sunset sky"> |
 
-Both screenshots were taken by the playtest itself, in CI-style headless Chromium. The car in the art pass was modelled by Claude in Blender through Blender MCP (`site/public/models/brick-car.glb`, 222 KB, about 4,700 triangles); the grey-box car is the same size, so the physics never changes.
+Both screenshots were taken by the playtest itself, in CI-style headless Chromium, while the autopilot drove. The demo is a three-lap rally round an island: Rapier's ray-cast vehicle (four wheels on springs, handbrake drift), a heightfield island shaped around the road, a brick wall to smash, a jump and boost pads. On a tablet or phone, on-screen keys appear on both sides. The car in the art pass was modelled by Claude in Blender through Blender MCP (`site/public/models/brick-car.glb`, 222 KB), with each wheel its own node so it spins and steers; the grey-box car is the same size, so the physics never changes.
 
 ## Install
 
@@ -39,7 +39,7 @@ In Claude Code:
 /plugin install make-games@make-games-ai
 ```
 
-Then ask: *"Make me a game where a car smashes a brick wall."*
+Then ask: *"Make me a rally game round an island."*
 
 You need Node 22+ and npm or pnpm. The first playtest installs Playwright's Chromium once.
 
@@ -73,7 +73,8 @@ plugins/make-games/skills/make-game/
   kit/            scale-fit.js, record-clip.mjs
 plugins/make-games/skills/rig-modular-characters/
                   full character production (Meng To, MIT, vendored unchanged)
-demo/             Brick Rush, the demo on the site
+demo/             Brick Rally, the demo on the site
+scripts/sim-lap.mjs  three laps of the demo's physics, headless, in about a second
 site/             the GitHub Pages site
 tests/            the demo's playtests
 ```
@@ -83,11 +84,12 @@ tests/            the demo's playtests
 ```bash
 pnpm install
 pnpm dev               # site + demo with hot reload
+pnpm sim               # three laps of the physics, headless, in about a second
 pnpm playtest          # build, then let the AI play the demo
 pnpm check:template    # fresh copy of the starter: install, build, playtest
 ```
 
-CI runs both checks on every pull request; merging to `main` publishes the site.
+CI runs all three on every pull request; merging to `main` publishes the site.
 
 ## Licenses
 

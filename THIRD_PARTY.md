@@ -7,6 +7,7 @@ Installed from npm at the pinned versions in `package.json`; not vendored in thi
 | three | MIT |
 | @dimforge/rapier3d-compat | Apache-2.0 |
 | postprocessing | Zlib |
+| Lenis | MIT |
 | vite | MIT |
 | @playwright/test | Apache-2.0 |
 
