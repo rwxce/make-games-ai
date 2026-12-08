@@ -70,6 +70,8 @@ test.describe("on a tablet", () => {
     const l = await left.boundingBox();
     expect(l.x, "steering on the left").toBeLessThan(200);
     expect(g.x, "pedals on the right").toBeGreaterThan(1080 - 200);
+    const gameHeight = await page.locator(".game").evaluate((el) => el.getBoundingClientRect().height);
+    expect(gameHeight, "the play page fills the screen even with Lenis loaded").toBeGreaterThan(810 - 120);
 
     const cdp = await context.newCDPSession(page);
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: g.x + g.width / 2, y: g.y + g.height / 2, id: 1 }] });

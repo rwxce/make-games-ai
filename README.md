@@ -15,7 +15,7 @@ Grey boxes first. An AI that plays every build. Free art that fits.
 
 ## What it is
 
-A Claude Code plugin with one skill, `make-game`. You describe a game; Claude builds it in your browser in six check-ins, and you approve each one:
+A Claude Code plugin with two skills: `make-game`, the method below, and `rig-modular-characters` for full character production. You describe a game; Claude builds it in your browser in six check-ins, and you approve each one:
 
 1. **Describe it.** What you control, how you win, how you lose. Saved to `GAME.md`.
 2. **Grey boxes.** A playable level with plain shapes, from a Three.js + Rapier + Vite starter.
@@ -67,9 +67,12 @@ plugins/make-games/skills/make-game/
   playtest.md     AI playtests and clip recording
   assets.md       Kenney / Quaternius licenses, scaling models to the player
   blender-mcp.md  missing models with Blender's official MCP server
+  characters.md   animated characters, from a capsule to a 100 m giant
   unreal.md       the Unreal Engine route with Epic's official plugin
   template/       the starter Claude copies (passes its own playtest)
   kit/            scale-fit.js, record-clip.mjs
+plugins/make-games/skills/rig-modular-characters/
+                  full character production (Meng To, MIT, vendored unchanged)
 demo/             Brick Rally, the demo on the site
 scripts/sim-lap.mjs  three laps of the demo's physics, headless, in about a second
 site/             the GitHub Pages site
