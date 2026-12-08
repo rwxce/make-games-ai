@@ -14,6 +14,9 @@ const ENGINE = 2600;
 const BRAKE = 28;
 const GRIP = 2.2;
 const DRIFT_GRIP = 0.9;
+const UPRIGHT = 40;
+const ROLL_DAMP = 5;
+const INERTIA = 1000;
 
 export function createVehicle(RAPIER, world, pose) {
   const body = world.createRigidBody(
@@ -29,7 +32,7 @@ export function createVehicle(RAPIER, world, pose) {
     RAPIER.ColliderDesc.roundCuboid(0.8, 0.25, 1.55, 0.15)
       .setTranslation(0, 0.2, 0)
       .setFriction(0.2)
-      .setMassProperties(MASS, { x: 0, y: -0.25, z: 0 }, { x: 950, y: 1150, z: 300 }, { x: 0, y: 0, z: 0, w: 1 }),
+      .setMassProperties(MASS, { x: 0, y: -0.45, z: 0 }, { x: 1200, y: 1150, z: 420 }, { x: 0, y: 0, z: 0, w: 1 }),
     body,
   );
 
@@ -49,6 +52,23 @@ export function createVehicle(RAPIER, world, pose) {
 
   const forward = new THREE.Vector3();
   const quat = new THREE.Quaternion();
+  const up = new THREE.Vector3();
+  const righting = new THREE.Vector3();
+
+  function stabilize(dt, wheelsDown) {
+    const r = body.rotation();
+    quat.set(r.x, r.y, r.z, r.w);
+    up.set(0, 1, 0).applyQuaternion(quat);
+    righting.set(-up.z, 0, up.x);
+    const w = body.angvel();
+    const spring = (wheelsDown ? UPRIGHT : UPRIGHT * 0.5) * dt;
+    const damp = (wheelsDown ? ROLL_DAMP : ROLL_DAMP * 0.4) * dt;
+    body.applyTorqueImpulse({
+      x: (righting.x * spring - w.x * damp) * INERTIA,
+      y: 0,
+      z: (righting.z * spring - w.z * damp) * INERTIA,
+    }, true);
+  }
 
   function speedAlong() {
     const r = body.rotation();
@@ -76,6 +96,7 @@ export function createVehicle(RAPIER, world, pose) {
       controller.setWheelSideFrictionStiffness(i, handbrake ? DRIFT_GRIP : GRIP);
     });
     controller.updateVehicle(dt);
+    stabilize(dt, grounded() > 0);
     return along;
   }
 

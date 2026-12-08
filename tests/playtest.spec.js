@@ -47,6 +47,17 @@ test("the keyboard drives, and R puts the car back on the road", async ({ page }
   expect(errors).toEqual([]);
 });
 
+test("the ? button explains the keys, and Escape closes it", async ({ page }) => {
+  await ready(page);
+  const help = page.getByRole("button", { name: "How to play" });
+  await help.click();
+  await expect(help).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText("Drift (handbrake)")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(help).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByText("Drift (handbrake)")).toBeHidden();
+});
+
 test("the race ends and offers a rematch", async ({ page }) => {
   await ready(page);
   await page.evaluate(() => window.__game.endRace());
