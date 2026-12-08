@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brick Rush · make-games-ai</title>
-<meta name="description" content="Drive a brick car into a wall of bricks. A demo built with the make-games-ai starter.">
+<title>Brick Rally · make-games-ai</title>
+<meta name="description" content="Race a brick car three laps round an island. A demo built with the make-games-ai starter.">
 <meta name="theme-color" content="#170d26">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,6 +24,7 @@
 </header>
 <main><div id="demo"></div></main>
 <script type="module">
+  import "./scroll.js";
   import { mountGame } from "../demo/src/mount.js";
   mountGame(document.getElementById("demo"));
 </script>

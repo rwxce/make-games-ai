@@ -1,0 +1,96 @@
+import * as THREE from "three";
+
+export const WHEELS = [
+  { x: 1.02, z: 1.1, front: true, node: "WheelFL" },
+  { x: -1.02, z: 1.1, front: true, node: "WheelFR" },
+  { x: 1.02, z: -1.1, front: false, node: "WheelRL" },
+  { x: -1.02, z: -1.1, front: false, node: "WheelRR" },
+];
+export const WHEEL_RADIUS = 0.45;
+const REST = 0.32;
+const MASS = 900;
+const TOP_SPEED = 30;
+const ENGINE = 2600;
+const BRAKE = 28;
+const GRIP = 2.2;
+const DRIFT_GRIP = 0.9;
+
+export function createVehicle(RAPIER, world, pose) {
+  const body = world.createRigidBody(
+    RAPIER.RigidBodyDesc.dynamic()
+      .setTranslation(pose.position.x, pose.position.y, pose.position.z)
+      .setRotation(pose.rotation)
+      .setCanSleep(false)
+      .setLinearDamping(0.08)
+      .setAngularDamping(0.6)
+      .setCcdEnabled(true),
+  );
+  world.createCollider(
+    RAPIER.ColliderDesc.roundCuboid(0.8, 0.25, 1.55, 0.15)
+      .setTranslation(0, 0.2, 0)
+      .setFriction(0.2)
+      .setMassProperties(MASS, { x: 0, y: -0.25, z: 0 }, { x: 950, y: 1150, z: 300 }, { x: 0, y: 0, z: 0, w: 1 }),
+    body,
+  );
+
+  const controller = world.createVehicleController(body);
+  controller.indexUpAxis = 1;
+  controller.setIndexForwardAxis = 2;
+  WHEELS.forEach((w, i) => {
+    controller.addWheel({ x: w.x, y: 0, z: w.z }, { x: 0, y: -1, z: 0 }, { x: -1, y: 0, z: 0 }, REST, WHEEL_RADIUS);
+    controller.setWheelSuspensionStiffness(i, 38);
+    controller.setWheelSuspensionCompression(i, 4.4);
+    controller.setWheelSuspensionRelaxation(i, 3.2);
+    controller.setWheelMaxSuspensionTravel(i, 0.35);
+    controller.setWheelMaxSuspensionForce(i, 60000);
+    controller.setWheelFrictionSlip(i, 2.4);
+    controller.setWheelSideFrictionStiffness(i, GRIP);
+  });
+
+  const forward = new THREE.Vector3();
+  const quat = new THREE.Quaternion();
+
+  function speedAlong() {
+    const r = body.rotation();
+    quat.set(r.x, r.y, r.z, r.w);
+    forward.set(0, 0, 1).applyQuaternion(quat);
+    const v = body.linvel();
+    return v.x * forward.x + v.y * forward.y + v.z * forward.z;
+  }
+
+  function update(input, dt) {
+    const along = speedAlong();
+    const speed = Math.abs(along);
+    const steerLimit = THREE.MathUtils.lerp(0.55, 0.16, Math.min(1, speed / TOP_SPEED));
+    const steer = THREE.MathUtils.clamp(input.steer, -1, 1) * steerLimit;
+    const reversing = input.forward < 0 && along < 1.5;
+    const braking = input.forward < 0 && along > 1.5;
+    const throttle = braking ? 0 : input.forward;
+    const underTop = throttle > 0 ? along < TOP_SPEED : along > -TOP_SPEED / 3;
+    const force = underTop ? throttle * ENGINE * (reversing ? 0.6 : 1) : 0;
+    WHEELS.forEach((w, i) => {
+      controller.setWheelSteering(i, w.front ? steer : 0);
+      controller.setWheelEngineForce(i, force);
+      const handbrake = input.drift && !w.front;
+      controller.setWheelBrake(i, braking ? BRAKE : handbrake ? BRAKE * 0.7 : throttle ? 0 : 1.2);
+      controller.setWheelSideFrictionStiffness(i, handbrake ? DRIFT_GRIP : GRIP);
+    });
+    controller.updateVehicle(dt);
+    return along;
+  }
+
+  function grounded() {
+    let n = 0;
+    for (let i = 0; i < WHEELS.length; i++) if (controller.wheelIsInContact(i)) n++;
+    return n;
+  }
+
+  function place(next) {
+    body.setTranslation(next.position, true);
+    body.setRotation(next.rotation, true);
+    body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  }
+
+  return { body, controller, update, grounded, place, speedAlong, forward };
+}

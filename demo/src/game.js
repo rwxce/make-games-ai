@@ -2,175 +2,465 @@ import RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { BloomEffect, EffectComposer, EffectPass, RenderPass, VignetteEffect } from "postprocessing";
+import { autopilot, createRace, createStuckWatch, LAPS } from "./race.js";
+import { buildCourse, GATES, ROAD_HALF, spawnPose, TERRAIN, WATER_LEVEL } from "./track.js";
+import { createVehicle, WHEELS, WHEEL_RADIUS } from "./vehicle.js";
+import { applyBoosts, BRICK, buildPhysics, isBrickDown, RAMP, rebuildWall } from "./world.js";
 
-const ROUND_SECONDS = 45;
-const WALL = { cols: 10, rows: 8, brick: [1.2, 0.6, 0.6] };
-const ARENA = 60;
-const TOP_SPEED = 20;
-const ACCEL = 18;
+const MODEL_WHEEL_Y = -0.15;
+const BEST_KEY = "brick-rally-best-lap";
 
 const palettes = {
   greybox: {
-    sky: 0x9a9a9a, ground: 0x7d7d7d, car: 0xb5b5b5, cabin: 0xcccccc, wheel: 0x555555,
-    bricks: [0xbdbdbd], ramp: 0xa8a8a8, emissive: 0x000000,
+    skyTop: 0x9a9a9a, horizon: 0x9a9a9a, sand: 0x8c8c8c, grass: 0x8c8c8c, rock: 0x8c8c8c, road: 0x6a6a6a,
+    curbA: 0xb5b5b5, curbB: 0x8f8f8f, water: 0x7b7b7b, trunk: 0x9c9c9c, leaves: [0xa8a8a8], rock2: 0x999999,
+    bricks: [0xbdbdbd], ramp: 0xa8a8a8, car: 0xb5b5b5, cabin: 0xcccccc, wheel: 0x555555, gate: 0xb0b0b0, live: 0xe0e0e0, boost: 0xc8c8c8,
   },
   art: {
-    sky: 0x1b1033, ground: 0x2b1b4f, car: 0xff5a1f, cabin: 0xfff6ec, wheel: 0x1e0f08,
-    bricks: [0xffc53d, 0xff7a45, 0xff4d6d, 0x9b5de5, 0x00bbf9], ramp: 0x3d2a6b, emissive: 0xff5a1f,
+    skyTop: 0x241a5c, horizon: 0xffa47a, sand: 0xeac18c, grass: 0x6c9a4c, rock: 0x8f7c8c, road: 0x33283f,
+    curbA: 0xff5a1f, curbB: 0xfff6ec, water: 0x2d5f8f, trunk: 0x6b4630, leaves: [0x2f6b4a, 0x3f7d3c, 0x5b8f3a, 0x2c5e3f, 0xd9762b], rock2: 0x8f7c8c,
+    bricks: [0xffc53d, 0xff7a45, 0xff4d6d, 0x9b5de5, 0x00bbf9], ramp: 0x4a3578, car: 0xff5a1f, cabin: 0xfff6ec, wheel: 0x1e0f08, gate: 0x3a2a5c, live: 0xff5a1f, boost: 0xffc53d,
   },
 };
 
-function material(color, mode, glow = 0) {
-  if (mode === "greybox") return new THREE.MeshLambertMaterial({ color });
-  return new THREE.MeshStandardMaterial({
-    color, roughness: 0.45, metalness: 0.05,
-    emissive: glow ? color : 0x000000, emissiveIntensity: glow,
+function mat(mode, color, extra = {}) {
+  if (mode === "greybox") return new THREE.MeshLambertMaterial({ color, vertexColors: !!extra.vertexColors });
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0, ...extra });
+}
+
+function both(make) {
+  return { greybox: make("greybox", palettes.greybox), art: make("art", palettes.art) };
+}
+
+function skyDome() {
+  const uniforms = { top: { value: new THREE.Color() }, horizon: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(-0.75, 0.14, 0.6).normalize() }, sunGlow: { value: 1 } };
+  const material = new THREE.ShaderMaterial({
+    uniforms,
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    vertexShader: "varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+    fragmentShader: "uniform vec3 top; uniform vec3 horizon; uniform vec3 sunDir; uniform float sunGlow; varying vec3 vDir; void main(){ vec3 d = normalize(vDir); float h = clamp(d.y, -0.2, 1.0); float k = pow(max(h, 0.0), 0.55); vec3 c = mix(horizon, top, k); float s = max(dot(d, sunDir), 0.0); c += sunGlow * (vec3(1.0, 0.85, 0.6) * pow(s, 900.0) * 2.5 + vec3(1.0, 0.6, 0.35) * pow(s, 12.0) * 0.45); gl_FragColor = vec4(c, 1.0); }",
   });
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(520, 32, 16), material);
+  mesh.renderOrder = -1;
+  return { mesh, uniforms };
+}
+
+function terrainMesh(course) {
+  const { size, cells } = TERRAIN;
+  const n = cells + 1;
+  const geometry = new THREE.PlaneGeometry(size, size, cells, cells);
+  geometry.rotateX(-Math.PI / 2);
+  const pos = geometry.attributes.position;
+  const step = size / cells;
+  for (let i = 0; i < pos.count; i++) {
+    const ix = Math.round((pos.getX(i) + size / 2) / step);
+    const iz = Math.round((pos.getZ(i) + size / 2) / step);
+    pos.setY(i, course.heights[ix * n + iz]);
+  }
+  geometry.computeVertexNormals();
+  const colors = new Float32Array(pos.count * 3);
+  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  const paint = (p) => {
+    const sand = new THREE.Color(p.sand);
+    const grass = new THREE.Color(p.grass);
+    const rock = new THREE.Color(p.rock);
+    const c = new THREE.Color();
+    const normal = geometry.attributes.normal;
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i);
+      const slope = 1 - normal.getY(i);
+      c.copy(grass).lerp(sand, THREE.MathUtils.smoothstep(-y, -2.2, -0.6));
+      c.lerp(rock, THREE.MathUtils.smoothstep(slope, 0.12, 0.3));
+      const jitter = 0.94 + 0.06 * Math.sin(i * 12.9898);
+      colors.set([c.r * jitter, c.g * jitter, c.b * jitter], i * 3);
+    }
+    geometry.attributes.color.needsUpdate = true;
+  };
+  const mesh = new THREE.Mesh(geometry);
+  mesh.receiveShadow = true;
+  return { mesh, paint };
+}
+
+function roadMeshes(course) {
+  const { samples, count } = course;
+  const strip = (inner, outer, lift) => {
+    const positions = [];
+    const index = [];
+    for (let i = 0; i <= count; i++) {
+      const s = samples[i % count];
+      for (const offset of [inner, outer]) positions.push(s.p.x + s.side.x * offset, s.p.y + lift, s.p.z + s.side.z * offset);
+      if (i < count) {
+        const a = i * 2;
+        index.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    g.setIndex(index);
+    g.computeVertexNormals();
+    return g;
+  };
+  const road = new THREE.Mesh(strip(-ROAD_HALF, ROAD_HALF, 0.07));
+  road.receiveShadow = true;
+  const curbGeometry = (side) => {
+    const g = side > 0 ? strip(ROAD_HALF, ROAD_HALF + 0.7, 0.1) : strip(-ROAD_HALF - 0.7, -ROAD_HALF, 0.1);
+    const colors = [];
+    for (let i = 0; i <= count; i++) {
+      const on = Math.floor(i / 6) % 2;
+      colors.push(on, on, on, on, on, on);
+    }
+    g.setAttribute("stripe", new THREE.Float32BufferAttribute(colors, 3));
+    return g;
+  };
+  const curbs = [curbGeometry(1), curbGeometry(-1)].map((g) => {
+    const m = new THREE.Mesh(g);
+    m.receiveShadow = true;
+    return m;
+  });
+  const dashes = [];
+  for (let i = 0; i < count; i += 16) {
+    const s = samples[i];
+    const next = samples[(i + 6) % count];
+    dashes.push(s.p.x - s.side.x * 0.15, s.p.y + 0.09, s.p.z - s.side.z * 0.15, s.p.x + s.side.x * 0.15, s.p.y + 0.09, s.p.z + s.side.z * 0.15, next.p.x + next.side.x * 0.15, next.p.y + 0.09, next.p.z + next.side.z * 0.15);
+    dashes.push(s.p.x - s.side.x * 0.15, s.p.y + 0.09, s.p.z - s.side.z * 0.15, next.p.x + next.side.x * 0.15, next.p.y + 0.09, next.p.z + next.side.z * 0.15, next.p.x - next.side.x * 0.15, next.p.y + 0.09, next.p.z - next.side.z * 0.15);
+  }
+  const dashGeometry = new THREE.BufferGeometry();
+  dashGeometry.setAttribute("position", new THREE.Float32BufferAttribute(dashes, 3));
+  dashGeometry.computeVertexNormals();
+  return { road, curbs, dashes: new THREE.Mesh(dashGeometry) };
+}
+
+function curbMaterial(mode) {
+  const p = palettes[mode];
+  const material = mat(mode, 0xffffff, { roughness: 0.6 });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.curbA = { value: new THREE.Color(p.curbA) };
+    shader.uniforms.curbB = { value: new THREE.Color(p.curbB) };
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 stripe; varying float vStripe;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvStripe = stripe.x;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform vec3 curbA; uniform vec3 curbB; varying float vStripe;")
+      .replace("vec4 diffuseColor = vec4( diffuse, opacity );", "vec4 diffuseColor = vec4( mix(curbB, curbA, step(0.5, vStripe)), opacity );");
+  };
+  material.customProgramCacheKey = () => `curb-${mode}`;
+  return material;
+}
+
+function chevronTexture() {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, 128, 256);
+  g.fillStyle = "#fff";
+  for (let y = 0; y < 256; y += 86) {
+    g.beginPath();
+    g.moveTo(14, y + 70);
+    g.lineTo(64, y + 20);
+    g.lineTo(114, y + 70);
+    g.lineTo(114, y + 46);
+    g.lineTo(64, y - 4);
+    g.lineTo(14, y + 46);
+    g.closePath();
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 
 export async function createGame(canvas, options = {}) {
   await RAPIER.init();
+  const coarse = window.matchMedia?.("(pointer: coarse)").matches;
   const mode = { current: options.mode ?? "art" };
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, coarse ? 1.5 : 2));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 400);
+  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 900);
   const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1.1);
-  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-  sun.position.set(18, 30, 12);
+  const sun = new THREE.DirectionalLight(0xffffff, 2.4);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 });
-  scene.add(hemi, sun);
+  sun.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048);
+  Object.assign(sun.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 160 });
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.04;
+  scene.add(hemi, sun, sun.target);
+  const sunOffset = new THREE.Vector3(-60, 48, 48);
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new BloomEffect({ intensity: 1.4, luminanceThreshold: 0.55, mipmapBlur: true });
-  const effects = new EffectPass(camera, bloom, new VignetteEffect({ darkness: 0.55 }));
+  const effects = new EffectPass(camera, new BloomEffect({ intensity: 1.1, luminanceThreshold: 0.62, mipmapBlur: true }), new VignetteEffect({ darkness: 0.5 }));
   composer.addPass(effects);
 
+  const course = buildCourse();
   const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
-  const links = [];
-  const bricks = [];
+  const physics = buildPhysics(RAPIER, world, course);
+  const swaps = [];
+  const swap = (mesh, materials) => {
+    swaps.push({ mesh, materials });
+    return mesh;
+  };
 
-  const ground = new THREE.Mesh(new THREE.BoxGeometry(ARENA, 1, ARENA));
-  ground.position.y = -0.5;
-  ground.receiveShadow = true;
-  scene.add(ground);
-  world.createCollider(RAPIER.ColliderDesc.cuboid(ARENA / 2, 0.5, ARENA / 2).setTranslation(0, -0.5, 0).setFriction(1));
+  const sky = skyDome();
+  scene.add(sky.mesh);
 
-  const ramp = new THREE.Mesh(new THREE.BoxGeometry(6, 0.4, 7));
-  ramp.position.set(0, 0.55, -6);
-  ramp.rotation.x = 0.22;
-  ramp.castShadow = ramp.receiveShadow = true;
-  scene.add(ramp);
-  world.createCollider(
-    RAPIER.ColliderDesc.cuboid(3, 0.2, 3.5)
-      .setTranslation(0, 0.55, -6)
-      .setRotation(new THREE.Quaternion().setFromEuler(new THREE.Euler(0.22, 0, 0))),
+  const terrain = terrainMesh(course);
+  scene.add(swap(terrain.mesh, both((m, p) => mat(m, 0xffffff, { vertexColors: true }))));
+
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2));
+  water.position.y = WATER_LEVEL - 0.15;
+  scene.add(swap(water, both((m, p) => (m === "greybox" ? mat(m, p.water) : mat(m, p.water, { roughness: 0.35, metalness: 0 })))));
+
+  const roads = roadMeshes(course);
+  scene.add(swap(roads.road, both((m, p) => mat(m, p.road, { roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 }))));
+  for (const curb of roads.curbs) scene.add(swap(curb, { greybox: curbMaterial("greybox"), art: curbMaterial("art") }));
+  scene.add(swap(roads.dashes, both((m, p) => mat(m, p.curbB, { roughness: 0.6 }))));
+
+  const { trees, rocks } = course.props;
+  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.32, 1.6, 6).translate(0, 0.8, 0), undefined, trees.length);
+  const leaves = new THREE.InstancedMesh(
+    (() => {
+      const lower = new THREE.ConeGeometry(1.6, 2.6, 7).translate(0, 2.6, 0);
+      const upper = new THREE.ConeGeometry(1.15, 2.1, 7).translate(0, 3.9, 0);
+      const merged = new THREE.BufferGeometry();
+      const parts = [lower.toNonIndexed(), upper.toNonIndexed()];
+      const positions = parts.flatMap((g) => Array.from(g.attributes.position.array));
+      merged.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      merged.computeVertexNormals();
+      return merged;
+    })(),
+    undefined,
+    trees.length,
   );
-
-  const car = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(2, 0.7, 3.4));
-  body.position.y = 0.1;
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.6, 1.6));
-  cabin.position.set(0, 0.75, 0.2);
-  const studs = [-0.35, 0.35].map((x) => {
-    const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.16, 12));
-    stud.position.set(x, 1.12, 0.2);
-    return stud;
+  const rockMesh = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.8, 0), undefined, rocks.length);
+  const m4 = new THREE.Matrix4();
+  const q4 = new THREE.Quaternion();
+  const up = new THREE.Vector3(0, 1, 0);
+  trees.forEach((t, i) => {
+    m4.compose(new THREE.Vector3(t.x, t.y - 0.2, t.z), q4.setFromAxisAngle(up, t.spin), new THREE.Vector3(t.scale, t.scale, t.scale));
+    trunks.setMatrixAt(i, m4);
+    leaves.setMatrixAt(i, m4);
   });
-  const wheels = [[-1.05, -0.25, 1.1], [1.05, -0.25, 1.1], [-1.05, -0.25, -1.1], [1.05, -0.25, -1.1]].map((p) => {
-    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.35, 16));
-    wheel.rotation.z = Math.PI / 2;
-    wheel.position.set(...p);
-    return wheel;
+  rocks.forEach((r, i) => {
+    m4.compose(new THREE.Vector3(r.x, r.y - 0.2 * r.scale, r.z), q4.setFromEuler(new THREE.Euler(r.spin, r.spin * 1.7, r.spin * 0.5)), new THREE.Vector3(r.scale * 1.3, r.scale * 0.8, r.scale));
+    rockMesh.setMatrixAt(i, m4);
   });
-  const greyCar = [body, cabin, ...studs, ...wheels];
-  for (const m of greyCar) {
+  for (const m of [trunks, leaves, rockMesh]) {
     m.castShadow = true;
-    car.add(m);
+    m.receiveShadow = true;
   }
+  const tintLeaves = (p) => {
+    const c = new THREE.Color();
+    trees.forEach((t, i) => {
+      const k = t.tint < 0.08 ? p.leaves.length - 1 : Math.floor(t.tint * (p.leaves.length - 1)) % Math.max(1, p.leaves.length - 1);
+      leaves.setColorAt(i, c.set(p.leaves[Math.min(k, p.leaves.length - 1)]));
+    });
+    leaves.instanceColor.needsUpdate = true;
+  };
+  scene.add(swap(trunks, both((m, p) => mat(m, p.trunk))), swap(leaves, both((m) => mat(m, 0xffffff, { flatShading: true }))), swap(rockMesh, both((m, p) => mat(m, p.rock2, { flatShading: true }))));
+
+  const { ramp, wall } = course.features;
+  const rampShape = new THREE.Shape([new THREE.Vector2(-RAMP.length / 2, 0), new THREE.Vector2(RAMP.length / 2, 0), new THREE.Vector2(RAMP.length / 2, RAMP.height)]);
+  const rampGeometry = new THREE.ExtrudeGeometry(rampShape, { depth: RAMP.width, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(RAMP.width / 2, 0, 0);
+  const rampMesh = new THREE.Mesh(rampGeometry);
+  rampMesh.position.set(ramp.p.x, ramp.p.y - 0.05, ramp.p.z);
+  rampMesh.quaternion.copy(physics.rampQuat);
+  rampMesh.castShadow = rampMesh.receiveShadow = true;
+  scene.add(swap(rampMesh, both((m, p) => mat(m, p.ramp, { emissive: m === "art" ? 0x2a1650 : 0x000000 }))));
+
+  const chevrons = chevronTexture();
+  for (const b of physics.boosts) {
+    const pad = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_HALF * 1.1, 4).rotateX(-Math.PI / 2));
+    pad.position.set(b.p.x, b.p.y + 0.11, b.p.z);
+    pad.rotation.y = Math.atan2(b.tangent.x, b.tangent.z);
+    scene.add(swap(pad, both((m, p) => (m === "greybox"
+      ? new THREE.MeshLambertMaterial({ color: p.boost, alphaMap: chevrons, transparent: true })
+      : new THREE.MeshStandardMaterial({ color: 0x000000, emissive: p.boost, emissiveIntensity: 2.2, emissiveMap: chevrons, transparent: true, opacity: 0.95, alphaMap: chevrons })))));
+  }
+
+  const gateMeshes = course.gates.map((g, k) => {
+    const group = new THREE.Group();
+    const pillar = new THREE.BoxGeometry(0.5, 4.2, 0.5);
+    for (const side of [1, -1]) {
+      const post = new THREE.Mesh(pillar);
+      post.position.set(side * (ROAD_HALF + 1.1), 2.1, 0);
+      post.castShadow = true;
+      group.add(post);
+    }
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(ROAD_HALF * 2 + 2.7, k === 0 ? 1 : 0.4, 0.35));
+    bar.position.y = 4.2;
+    bar.castShadow = true;
+    group.add(bar);
+    group.position.set(g.p.x, g.p.y, g.p.z);
+    group.rotation.y = Math.atan2(g.tangent.x, g.tangent.z);
+    scene.add(group);
+    return group;
+  });
+  const gateMats = both((m, p) => mat(m, p.gate, { roughness: 0.5 }));
+  const liveMats = both((m, p) => mat(m, p.live, { emissive: m === "art" ? p.live : 0x000000, emissiveIntensity: 1.6 }));
+
+  const brickGeometry = new THREE.BoxGeometry(...BRICK);
+  const brickMeshes = physics.bricks.map((b) => {
+    const mesh = new THREE.Mesh(brickGeometry);
+    mesh.castShadow = mesh.receiveShadow = true;
+    scene.add(mesh);
+    return mesh;
+  });
+  const brickMats = both((m, p) => p.bricks.map((c) => mat(m, c, { roughness: 0.5, emissive: m === "art" ? c : 0x000000, emissiveIntensity: 0.08 })));
+
+  const car = createVehicle(RAPIER, world, spawnPose(course));
+  const carGroup = new THREE.Group();
+  scene.add(carGroup);
+  const greyCar = new THREE.Group();
+  const greyBody = new THREE.Mesh(new THREE.BoxGeometry(2, 0.7, 3.4));
+  greyBody.position.y = 0.15;
+  const greyCabin = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.6, 1.6));
+  greyCabin.position.set(0, 0.8, 0.2);
+  greyCar.add(greyBody, greyCabin);
+  const greyWheels = WHEELS.map((w) => {
+    const pivot = new THREE.Group();
+    pivot.rotation.order = "YXZ";
+    const tyre = new THREE.Mesh(new THREE.CylinderGeometry(WHEEL_RADIUS, WHEEL_RADIUS, 0.36, 14).rotateZ(Math.PI / 2));
+    tyre.castShadow = true;
+    pivot.add(tyre);
+    pivot.position.set(w.x, -0.26, w.z);
+    greyCar.add(pivot);
+    return { pivot, tyre };
+  });
+  for (const m of [greyBody, greyCabin]) m.castShadow = true;
+  carGroup.add(greyCar);
   const artCar = new THREE.Group();
-  car.add(artCar);
-  scene.add(car);
+  artCar.position.y = 0;
+  carGroup.add(artCar);
+  let artWheels = [];
   new GLTFLoader()
     .loadAsync(options.carModel ?? "./models/brick-car.glb")
     .then((gltf) => {
       gltf.scene.traverse((o) => {
         if (o.isMesh) o.castShadow = true;
       });
+      artWheels = WHEELS.map((w) => {
+        const node = gltf.scene.getObjectByName(w.node);
+        if (node) node.rotation.order = "YXZ";
+        return node ? { node, rest: node.position.clone() } : null;
+      });
       artCar.add(gltf.scene);
       state.artCar = true;
       applyMode(mode.current);
     })
     .catch((error) => console.warn("brick-car.glb did not load; keeping the grey-box car", error));
-  const carBody = world.createRigidBody(
-    RAPIER.RigidBodyDesc.dynamic().setTranslation(0, 1, 14).setLinearDamping(0.6).setAngularDamping(4).setCcdEnabled(true),
-  );
-  world.createCollider(
-    RAPIER.ColliderDesc.roundCuboid(0.85, 0.4, 1.55, 0.2).setDensity(6).setFriction(0).setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min),
-    carBody,
-  );
-  carBody.setRotation(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0)), true);
-  links.push({ mesh: car, body: carBody });
 
-  const brickGeometry = new THREE.BoxGeometry(...WALL.brick);
-  const [bw, bh, bd] = WALL.brick;
-  for (let row = 0; row < WALL.rows; row++) {
-    for (let col = 0; col < WALL.cols - (row % 2); col++) {
-      const x = (col - (WALL.cols - 1) / 2) * bw + (row % 2 ? bw / 2 : 0);
-      const y = bh / 2 + row * bh;
-      for (const z of [-16, -17.2]) {
-        const mesh = new THREE.Mesh(brickGeometry);
-        mesh.castShadow = mesh.receiveShadow = true;
-        mesh.userData.tint = (row + col) % 5;
-        scene.add(mesh);
-        const rb = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(x, y, z).setCanSleep(true));
-        world.createCollider(RAPIER.ColliderDesc.cuboid(bw / 2, bh / 2, bd / 2).setDensity(0.6).setFriction(0.7), rb);
-        rb.sleep();
-        const brick = { mesh, body: rb, home: { x, y, z } };
-        bricks.push(brick);
-        links.push(brick);
-      }
-    }
-  }
+  const dust = (() => {
+    const max = 160;
+    const geometry = new THREE.BufferGeometry();
+    const positions = new Float32Array(max * 3);
+    const life = new Float32Array(max);
+    const velocity = new Float32Array(max * 3);
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const puff = document.createElement("canvas");
+    puff.width = puff.height = 64;
+    const pg = puff.getContext("2d");
+    const grad = pg.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, "rgba(255,255,255,0.9)");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    pg.fillStyle = grad;
+    pg.fillRect(0, 0, 64, 64);
+    const material = new THREE.PointsMaterial({ color: 0xf2d3b0, size: 0.9, map: new THREE.CanvasTexture(puff), transparent: true, opacity: 0.5, depthWrite: false });
+    const points = new THREE.Points(geometry, material);
+    points.frustumCulled = false;
+    let cursor = 0;
+    for (let i = 0; i < max; i++) positions[i * 3 + 1] = -999;
+    return {
+      points,
+      emit(x, y, z, vx, vz) {
+        const i = cursor++ % max;
+        positions.set([x, y, z], i * 3);
+        velocity.set([vx * 0.2 + (Math.random() - 0.5), 0.8 + Math.random(), vz * 0.2 + (Math.random() - 0.5)], i * 3);
+        life[i] = 0.8;
+      },
+      update(dt) {
+        for (let i = 0; i < max; i++) {
+          if (life[i] <= 0) continue;
+          life[i] -= dt;
+          for (let k = 0; k < 3; k++) positions[i * 3 + k] += velocity[i * 3 + k] * dt;
+          if (life[i] <= 0) positions[i * 3 + 1] = -999;
+        }
+        geometry.attributes.position.needsUpdate = true;
+      },
+    };
+  })();
+  scene.add(dust.points);
 
   function applyMode(next) {
     mode.current = next;
     const p = palettes[next];
-    scene.background = new THREE.Color(p.sky);
-    scene.fog = next === "art" ? new THREE.Fog(p.sky, 40, 110) : null;
-    ground.material = material(p.ground, next);
-    ramp.material = material(p.ramp, next);
-    body.material = material(p.car, next, next === "art" ? 0.35 : 0);
-    cabin.material = material(p.cabin, next);
-    for (const s of studs) s.material = material(p.cabin, next);
-    for (const w of wheels) w.material = material(p.wheel, next);
-    const brickMats = p.bricks.map((c) => material(c, next, next === "art" ? 0.12 : 0));
-    for (const b of bricks) b.mesh.material = brickMats[b.mesh.userData.tint % brickMats.length];
-    const showArtCar = next === "art" && artCar.children.length > 0;
-    artCar.visible = showArtCar;
-    for (const m of greyCar) m.visible = !showArtCar;
-    hemi.intensity = next === "art" ? 0.7 : 1.1;
+    for (const { mesh, materials } of swaps) mesh.material = materials[next];
+    terrain.paint(p);
+    tintLeaves(p);
+    sky.uniforms.top.value.set(p.skyTop);
+    sky.uniforms.horizon.value.set(p.horizon);
+    sky.uniforms.sunGlow.value = next === "art" ? 1 : 0;
+    scene.fog = next === "art" ? new THREE.Fog(p.horizon, 70, 300) : null;
+    scene.background = new THREE.Color(p.horizon);
+    brickMeshes.forEach((m, i) => (m.material = brickMats[next][physics.bricks[i].tint % brickMats[next].length]));
+    greyBody.material = mat(next, p.car);
+    greyCabin.material = mat(next, p.cabin);
+    for (const w of greyWheels) w.tyre.material = mat(next, p.wheel);
+    const showArt = next === "art" && state.artCar;
+    artCar.visible = showArt;
+    greyCar.visible = !showArt;
+    hemi.color.set(next === "art" ? 0xffd9c2 : 0xffffff);
+    hemi.groundColor.set(next === "art" ? 0x3b2a5c : 0x555555);
+    hemi.intensity = next === "art" ? 0.9 : 1.2;
+    sun.color.set(next === "art" ? 0xffd2a8 : 0xffffff);
     effects.enabled = next === "art";
+    dust.points.visible = next === "art";
+    paintGates();
   }
+
+  function paintGates() {
+    gateMeshes.forEach((g, k) => {
+      const live = k === race.nextGate && !race.finished;
+      g.children.forEach((c) => (c.material = (live ? liveMats : gateMats)[mode.current]));
+    });
+  }
+
+  const { race, update: updateRace, respawnPose } = createRace(course);
+  const stuck = createStuckWatch();
+  let best = 0;
+  try {
+    best = Number(localStorage.getItem(BEST_KEY)) || 0;
+  } catch {}
+
+  const state = {
+    ready: true, mode: mode.current, artCar: false, autopilot: !!options.attract,
+    lap: 1, laps: LAPS, gate: 1, gates: GATES, checkpoint: 0, elapsed: 0, lapTime: 0, lastLap: 0, bestLap: best,
+    finished: false, speed: 0, kmh: 0, bricksDown: 0, totalBricks: physics.bricks.length, respawns: 0, boostedAt: -10,
+  };
   applyMode(mode.current);
 
-  const input = { forward: 0, steer: 0 };
+  const input = { forward: 0, steer: 0, drift: false };
   const keys = new Set();
+  const listeners = new Set();
   const keyInput = () => {
     input.forward = (keys.has("ArrowUp") || keys.has("KeyW") ? 1 : 0) - (keys.has("ArrowDown") || keys.has("KeyS") ? 1 : 0);
     input.steer = (keys.has("ArrowLeft") || keys.has("KeyA") ? 1 : 0) - (keys.has("ArrowRight") || keys.has("KeyD") ? 1 : 0);
+    input.drift = keys.has("Space");
   };
+  let running = true;
   const onKey = (e) => {
-    if (!/^(Arrow|Key[WASD])/.test(e.code)) return;
+    if (!running || !/^(Arrow|Key[WASDR]$|Space)/.test(e.code)) return;
     e.preventDefault();
-    if (e.type === "keydown") keys.add(e.code);
-    else keys.delete(e.code);
+    if (e.type === "keydown" && e.code === "KeyR") return respawn();
+    if (e.type === "keydown") {
+      keys.add(e.code);
+      takeOver();
+    } else keys.delete(e.code);
     keyInput();
   };
   if (options.keyboard !== false) {
@@ -178,40 +468,24 @@ export async function createGame(canvas, options = {}) {
     window.addEventListener("keyup", onKey);
   }
 
-  const state = { ready: true, score: 0, bricksDown: 0, total: bricks.length, timeLeft: ROUND_SECONDS, over: false, speed: 0, mode: mode.current, artCar: false };
-  const listeners = new Set();
-  const forward = new THREE.Vector3();
-  const quat = new THREE.Quaternion();
-  const camTarget = new THREE.Vector3();
-  const downRay = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
+  function takeOver() {
+    if (!state.autopilot) return;
+    state.autopilot = false;
+    restart();
+  }
 
-  function drive(dt) {
-    const r = carBody.rotation();
-    quat.set(r.x, r.y, r.z, r.w);
-    forward.set(0, 0, 1).applyQuaternion(quat);
-    forward.y = 0;
-    forward.normalize();
-    const v = carBody.linvel();
-    const speed = Math.hypot(v.x, v.z);
-    const p = carBody.translation();
-    downRay.origin = { x: p.x, y: p.y, z: p.z };
-    const grounded = world.castRay(downRay, 1.1, true, undefined, undefined, undefined, carBody) !== null;
-    const along0 = v.x * forward.x + v.z * forward.z;
-    const underTop = input.forward > 0 ? along0 < TOP_SPEED : along0 > -TOP_SPEED / 2;
-    if (grounded && input.forward && underTop) {
-      const push = ACCEL * input.forward * dt * carBody.mass();
-      carBody.applyImpulse({ x: forward.x * push, y: 0, z: forward.z * push }, true);
-    }
-    const along = v.x * forward.x + v.z * forward.z;
-    const turn = input.steer * Math.min(1, speed / 4) * Math.sign(along || 1) * 2.4;
-    const w = carBody.angvel();
-    carBody.setAngvel({ x: w.x, y: grounded ? turn : w.y, z: w.z }, true);
-    if (grounded) {
-      const side = new THREE.Vector3(forward.z, 0, -forward.x);
-      const slip = v.x * side.x + v.z * side.z;
-      carBody.applyImpulse({ x: -side.x * slip * carBody.mass() * 0.08, y: 0, z: -side.z * slip * carBody.mass() * 0.08 }, true);
-    }
-    state.speed = speed;
+  function respawn() {
+    car.place(respawnPose());
+    state.respawns += 1;
+  }
+
+  function restart() {
+    Object.assign(race, { lap: 1, nextGate: 1, elapsed: 0, lapStart: 0, lastLap: 0, finished: false, checkpoint: 0, trackIndex: 6 });
+    rebuildWall(physics.bricks, physics.wallQuat);
+    car.place(spawnPose(course));
+    camera.position.set(0, 0, 0);
+    snapCamera = true;
+    paintGates();
   }
 
   function resize() {
@@ -220,88 +494,166 @@ export async function createGame(canvas, options = {}) {
     renderer.setSize(w, h, false);
     composer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.fov = w < h ? 70 : 55;
+    baseFov = w < h ? 72 : 58;
     camera.updateProjectionMatrix();
   }
+  let baseFov = 58;
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
   resize();
 
-  let last = performance.now();
-  let raf = 0;
-  let running = true;
   const fixed = 1 / 60;
   let acc = 0;
+  let last = performance.now();
+  let raf = 0;
+  let snapCamera = true;
+  let shake = 0;
+  let lastVel = new THREE.Vector3();
+  const camPos = new THREE.Vector3();
+  const lookAt = new THREE.Vector3();
+  const tmp = new THREE.Vector3();
+
+  function physicsStep() {
+    const p = car.body.translation();
+    const along = car.speedAlong();
+    const drive = state.autopilot ? autopilot(course, race, p, car.forward, along) : input;
+    car.update(drive, fixed);
+    if (applyBoosts(physics.boosts, car, fixed)) state.boostedAt = race.elapsed;
+    world.step();
+    const event = updateRace(car.body.translation(), fixed);
+    if (event === "lap") rebuildWall(physics.bricks, physics.wallQuat);
+    if (event === "finish" && !state.autopilot && (!best || race.bestLap < best)) {
+      best = race.bestLap;
+      try {
+        localStorage.setItem(BEST_KEY, String(best));
+      } catch {}
+    }
+    if (event === "finish" && state.autopilot) restart();
+    if (event) paintGates();
+    if (stuck(car, drive, fixed)) respawn();
+    const v = car.body.linvel();
+    const dv = Math.hypot(v.x - lastVel.x, v.y - lastVel.y, v.z - lastVel.z);
+    if (dv > 2.2) shake = Math.min(1, shake + dv * 0.08);
+    lastVel.set(v.x, v.y, v.z);
+    const sliding = drive.drift || Math.abs(drive.steer) > 0.7;
+    if (Math.abs(along) > 8 && sliding && car.grounded() > 2 && Math.random() < 0.6) {
+      for (const i of [2, 3]) {
+        const cp = car.controller.wheelContactPoint(i);
+        if (cp) dust.emit(cp.x, cp.y + 0.1, cp.z, -v.x, -v.z);
+      }
+    }
+  }
+
+  function syncVisuals(dt) {
+    const t = car.body.translation();
+    const r = car.body.rotation();
+    carGroup.position.set(t.x, t.y, t.z);
+    carGroup.quaternion.set(r.x, r.y, r.z, r.w);
+    WHEELS.forEach((w, i) => {
+      const length = car.controller.wheelSuspensionLength(i) ?? 0.26;
+      const steer = car.controller.wheelSteering(i) ?? 0;
+      const spin = car.controller.wheelRotation(i) ?? 0;
+      const g = greyWheels[i].pivot;
+      g.position.y = -length;
+      g.rotation.set(spin, steer, 0);
+      const a = artWheels[i];
+      if (a) {
+        a.node.position.y = a.rest.y - (length + MODEL_WHEEL_Y);
+        a.node.rotation.set(spin, steer, 0);
+      }
+    });
+    physics.bricks.forEach((b, i) => {
+      const bt = b.body.translation();
+      const bq = b.body.rotation();
+      brickMeshes[i].position.set(bt.x, bt.y, bt.z);
+      brickMeshes[i].quaternion.set(bq.x, bq.y, bq.z, bq.w);
+    });
+    dust.update(dt);
+
+    const fwd = car.forward;
+    tmp.set(fwd.x, 0, fwd.z).normalize();
+    const speed = Math.abs(car.speedAlong());
+    const distance = 8.5 + speed * 0.08;
+    camPos.set(t.x - tmp.x * distance, t.y + 3.6 + speed * 0.02, t.z - tmp.z * distance);
+    const ground = course.heightAt(camPos.x, camPos.z) + 1.5;
+    if (camPos.y < ground) camPos.y = ground;
+    if (snapCamera) {
+      camera.position.copy(camPos);
+      snapCamera = false;
+    } else camera.position.lerp(camPos, 1 - Math.exp(-dt * 6));
+    lookAt.set(t.x + tmp.x * 5, t.y + 0.8, t.z + tmp.z * 5);
+    if (shake > 0.01) {
+      camera.position.x += (Math.random() - 0.5) * shake * 0.6;
+      camera.position.y += (Math.random() - 0.5) * shake * 0.6;
+      shake *= Math.exp(-dt * 7);
+    }
+    camera.lookAt(lookAt);
+    const boostKick = Math.max(0, 1 - (race.elapsed - state.boostedAt) / 1.2);
+    camera.fov = baseFov + speed * 0.32 + boostKick * 8;
+    camera.updateProjectionMatrix();
+
+    sun.position.copy(carGroup.position).add(sunOffset);
+    sun.target.position.copy(carGroup.position);
+  }
 
   function step(now) {
     raf = requestAnimationFrame(step);
     if (!running) return;
-    acc += Math.min(0.1, (now - last) / 1000);
+    const frame = Math.min(0.1, (now - last) / 1000);
     last = now;
+    acc += frame;
     while (acc >= fixed) {
-      if (!state.over) {
-        drive(fixed);
-        world.step();
-        state.timeLeft = Math.max(0, state.timeLeft - fixed);
-        if (state.timeLeft === 0) state.over = true;
-      }
+      physicsStep();
       acc -= fixed;
     }
-    for (const { mesh, body: rb } of links) {
-      const t = rb.translation();
-      const q = rb.rotation();
-      mesh.position.set(t.x, t.y, t.z);
-      mesh.quaternion.set(q.x, q.y, q.z, q.w);
-    }
-    const t = carBody.translation();
-    if (t.y < -10) resetCar();
-    camTarget.set(t.x - forward.x * 9, t.y + 5, t.z - forward.z * 9);
-    camera.position.lerp(camTarget, 0.08);
-    camera.lookAt(t.x + forward.x * 4, t.y + 0.5, t.z + forward.z * 4);
-    state.bricksDown = bricks.filter(isDown).length;
-    state.score = state.bricksDown * 10;
-    state.mode = mode.current;
+    syncVisuals(frame);
+    Object.assign(state, {
+      lap: race.lap, gate: race.nextGate, checkpoint: race.checkpoint, elapsed: race.elapsed,
+      lapTime: race.elapsed - race.lapStart, lastLap: race.lastLap, bestLap: best || race.bestLap, finished: race.finished,
+      speed: Math.abs(car.speedAlong()), mode: mode.current,
+    });
+    state.kmh = Math.round(state.speed * 3.6);
+    state.bricksDown = physics.bricks.filter(isBrickDown).length;
     for (const fn of listeners) fn(state);
     if (mode.current === "art") composer.render();
     else renderer.render(scene, camera);
   }
   raf = requestAnimationFrame(step);
 
-  function isDown({ body: rb, home }) {
-    const t = rb.translation();
-    const q = rb.rotation();
-    const upY = 1 - 2 * (q.x * q.x + q.z * q.z);
-    return upY < 0.8 || Math.hypot(t.x - home.x, t.y - home.y, t.z - home.z) > 0.6;
-  }
-
-  function resetCar() {
-    carBody.setTranslation({ x: 0, y: 1, z: 14 }, true);
-    carBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
-    carBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
-    carBody.setRotation(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0)), true);
-  }
-
   const io = new IntersectionObserver(([entry]) => {
     running = entry.isIntersecting && !document.hidden;
     last = performance.now();
   });
   io.observe(canvas);
-  document.addEventListener("visibilitychange", () => {
+  const onVisibility = () => {
     running = !document.hidden;
     last = performance.now();
-  });
+  };
+  document.addEventListener("visibilitychange", onVisibility);
 
   return {
     state,
+    course,
     setInput(next) {
+      if (Object.values(next).some(Boolean)) takeOver();
       Object.assign(input, next);
     },
     setMode(next) {
       applyMode(next);
       state.mode = next;
     },
-    restart: () => location.reload(),
-    resetCar,
+    setAutopilot(on) {
+      state.autopilot = on;
+    },
+    respawn,
+    restart,
+    endRace() {
+      race.finished = true;
+    },
+    carPosition() {
+      const t = car.body.translation();
+      return { x: t.x, y: t.y, z: t.z };
+    },
     onUpdate(fn) {
       listeners.add(fn);
       return () => listeners.delete(fn);
@@ -310,6 +662,7 @@ export async function createGame(canvas, options = {}) {
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", onKey);
       renderer.dispose();
