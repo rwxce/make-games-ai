@@ -634,6 +634,8 @@ export async function createGame(canvas, options = {}) {
   const camPos = new THREE.Vector3();
   const lookAt = new THREE.Vector3();
   const tmp = new THREE.Vector3();
+  const heading = new THREE.Vector3(0, 0, 1);
+  const travel = new THREE.Vector3();
 
   function physicsStep() {
     const p = car.body.translation();
@@ -695,8 +697,13 @@ export async function createGame(canvas, options = {}) {
     tex.waterNormal.offset.y += dt * 0.007;
 
     const fwd = car.forward;
-    tmp.set(fwd.x, 0, fwd.z).normalize();
+    const vel = car.body.linvel();
     const speed = Math.abs(car.speedAlong());
+    tmp.set(fwd.x, 0, fwd.z).normalize();
+    if (Math.hypot(vel.x, vel.z) > 4) tmp.lerp(travel.set(vel.x, 0, vel.z).normalize().multiplyScalar(Math.sign(car.speedAlong()) || 1), 0.5).normalize();
+    if (snapCamera) heading.copy(tmp);
+    else heading.lerp(tmp, 1 - Math.exp(-dt * 2.2)).normalize();
+    tmp.copy(heading);
     const distance = 8.5 + speed * 0.08;
     camPos.set(t.x - tmp.x * distance, t.y + 3.6 + speed * 0.02, t.z - tmp.z * distance);
     const ground = course.heightAt(camPos.x, camPos.z) + 1.5;
@@ -704,11 +711,11 @@ export async function createGame(canvas, options = {}) {
     if (snapCamera) {
       camera.position.copy(camPos);
       snapCamera = false;
-    } else camera.position.lerp(camPos, 1 - Math.exp(-dt * 6));
+    } else camera.position.lerp(camPos, 1 - Math.exp(-dt * 4));
     lookAt.set(t.x + tmp.x * 5, t.y + 0.8, t.z + tmp.z * 5);
     if (shake > 0.01) {
-      camera.position.x += (Math.random() - 0.5) * shake * 0.6;
-      camera.position.y += (Math.random() - 0.5) * shake * 0.6;
+      camera.position.x += (Math.random() - 0.5) * shake * 0.3;
+      camera.position.y += (Math.random() - 0.5) * shake * 0.3;
       shake *= Math.exp(-dt * 7);
     }
     camera.lookAt(lookAt);

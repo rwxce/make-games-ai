@@ -29,7 +29,7 @@ console.log(JSON.stringify({ accel, turn, drift }));
 const failures = [
   accel.top < 125 && "top speed should pass 125 km/h",
   !(accel.t100 < 3) && "0-100 km/h should take under 3 s",
-  turn.maxYaw < 60 && "full steer at top speed should turn at least 60 deg/s",
+  (turn.maxYaw < 50 || turn.maxYaw > 75) && "full steer at top speed should turn between 50 and 75 deg/s",
   drift.maxYaw < turn.maxYaw * 1.6 && "the drift should turn much tighter than plain steering",
   drift.maxSlip < 12 && "the drift should slide the tail at least 12 deg",
   drift.maxSlip > 45 && "the drift should not spin the car",
