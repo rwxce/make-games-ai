@@ -23,7 +23,7 @@ Ask, one question at a time with a suggested answer:
 1. What does the player control, and how (keys, mouse, touch)?
 2. How do you win, and how do you lose?
 3. One sentence of feel: fast and chaotic, slow and tactical…
-4. Desktop only, or phones too? (Phones mean touch buttons from day one.)
+4. Desktop only, or phones and tablets too? (Touch screens mean on-screen buttons from day one, shown on any touch device, not only phones.)
 
 Write the answers to `GAME.md` in the game folder: the pitch, the controls, the win and lose rules, and the `window.__game` state fields you will expose. If the user asks for a recreation of an existing game, offer an original game in the same genre instead.
 
@@ -47,6 +47,8 @@ Stop when the user says it is fun. Not before.
 Read `assets.md`. In short: find a pack on Kenney (CC0) or Quaternius (Quaternius Asset License: free in games, no reselling the models), download it into `public/models/` of the user's game, load with `GLTFLoader`, and scale every model with `kit/scale-fit.js` relative to the player (`fitToReference`), so nothing arrives the size of a house. Keep the grey-box mesh as the physics collider; the art is only a visual child.
 
 If no pack has the piece, offer Blender MCP (`blender-mcp.md`) or a blocky in-code model.
+
+For characters, from a player avatar to a 100 m giant, read `characters.md`. It picks the cheapest route: a capsule, a rigged pack, a Blender MCP rig, or the full-production `rig-modular-characters` skill. That last one uses paid services, so ask before any paid call.
 
 ## Step 5. Polish
 
@@ -76,6 +78,7 @@ If the user wants a full engine, read `unreal.md`; the same method applies with 
 | `playtest.md` | writing playtests or filming clips |
 | `assets.md` | swapping boxes for models |
 | `blender-mcp.md` | a model does not exist in any pack |
+| `characters.md` | adding animated characters, especially big ones |
 | `unreal.md` | the user chooses Unreal |
 | `template/` | starting a new game (copy it) |
 | `kit/scale-fit.js` | fitting any model next to the player |
