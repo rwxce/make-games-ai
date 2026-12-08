@@ -30,31 +30,46 @@
 </header>
 
 <main>
-  <div class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <span class="eyebrow">Claude Code plugin · free and open source</span>
-        <h1>Your game starts as <em>grey boxes.</em> That's the point.</h1>
-        <p class="lede">Describe a game and Claude builds it in your browser the way studios do: rules first, fun before pretty, an AI that plays every build, then free art that actually fits.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="#install">Install the plugin</a>
-          <a class="btn" href="./play.html">Play full screen</a>
-        </div>
+  <div class="progress" aria-hidden="true"></div>
+  <section class="stage" aria-label="Brick Rally demo">
+    <div id="demo"></div>
+    <div class="stage-copy">
+      <span class="eyebrow">Claude Code plugin · free and open source</span>
+      <h1>Your game starts as <em>grey boxes.</em> That's the point.</h1>
+      <p class="lede">Describe a game and Claude builds it in your browser the way studios do: rules first, fun before pretty, an AI that plays every build, then art that fits.</p>
+      <div class="cta-row">
+        <button type="button" class="btn btn-primary" data-drive>Take the wheel</button>
+        <a class="btn" href="#install">Install the plugin</a>
       </div>
-      <div>
-        <div id="demo"></div>
-        <p class="game-hint">WASD or arrows to drive · switch between grey boxes and art at the top right</p>
+      <p class="game-hint">WASD or arrows · Space to drift · R to reset · on a tablet, use the keys on the screen</p>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-track">
+    <span>Three.js</span><span>Rapier</span><span>postprocessing</span><span>Vite</span><span>Playwright</span><span>Blender MCP</span><span>Kenney</span><span>Quaternius</span><span>meshoptimizer</span><span>Transformers.js</span>
+    <span>Three.js</span><span>Rapier</span><span>postprocessing</span><span>Vite</span><span>Playwright</span><span>Blender MCP</span><span>Kenney</span><span>Quaternius</span><span>meshoptimizer</span><span>Transformers.js</span>
+  </div></div>
+
+  <section id="demo-notes">
+    <div class="wrap">
+      <span class="eyebrow" data-reveal>Inside the demo</span>
+      <h2 data-reveal>One island, four tricks the plugin teaches.</h2>
+      <div class="notes">
+        <article class="note-card" data-reveal style="--i:0"><span class="tag">Physics</span><h3>Real suspension</h3><p>Rapier's ray-cast vehicle: four wheels on springs, grip that lets go when you pull the handbrake, and bricks that are real rigid bodies.</p></article>
+        <article class="note-card" data-reveal style="--i:1"><span class="tag">World</span><h3>An island from one function</h3><p>One height function shapes the hills around the road. The same numbers feed the collision and the mesh, so what you see is what you hit.</p></article>
+        <article class="note-card star" data-reveal style="--i:2"><span class="tag">Testing</span><h3>The autopilot is the playtest</h3><p>The driver you see above also runs in CI. It has to clear the checkpoints before a build ships, timed on game time so slow machines can't fake a failure.</p></article>
+        <article class="note-card" data-reveal style="--i:3"><span class="tag">Art</span><h3>A Blender car with moving wheels</h3><p>Modelled through Blender MCP, with each wheel split into its own node so it spins, steers and rides the suspension.</p></article>
       </div>
     </div>
-  </div>
+  </section>
 
   <section id="method">
     <div class="wrap">
-      <span class="eyebrow">The method</span>
+      <span class="eyebrow" data-reveal>The method</span>
       <h2>Code is the rules. Art comes later.</h2>
       <p class="sub">Most AI-made games stall at grey boxes because nobody painted the art. This plugin turns that into a plan: one check-in per step, and you approve each one before it moves on.</p>
-      <ol class="steps">
-        <li><h3>Describe it</h3><p>One sentence is enough: "a car that smashes a wall of bricks". Claude asks what wins, what loses and what you control.</p></li>
+      <ol class="steps" data-reveal>
+        <li><h3>Describe it</h3><p>One sentence is enough: "a rally car racing round an island". Claude asks what wins, what loses and what you control.</p></li>
         <li><h3>Grey boxes</h3><p>A playable level with plain shapes in minutes. Walk, jump, shoot and score work before anything looks good.</p></li>
         <li><h3>Make it fun</h3><p>Tune speed, timing and feel while changes are cheap. Every save reloads in place with Vite.</p></li>
         <li><h3>An AI plays it</h3><p>Playwright drives the controls, checks the score and saves screenshots. A broken build never reaches you.</p></li>
@@ -66,12 +81,12 @@
 
   <section id="stack">
     <div class="wrap">
-      <span class="eyebrow">The stack</span>
+      <span class="eyebrow" data-reveal>The stack</span>
       <h2>Seven free libraries do the heavy lifting.</h2>
       <p class="sub">All open source, all in the browser. The plugin pins exact versions and only adds the optional ones when your game needs them.</p>
-      <div class="cards">
+      <div class="cards" data-reveal>
         <a class="card" href="https://threejs.org/"><span class="tag">Drawing</span><h3>Three.js</h3><p>Renders the 3D world with WebGL, right in the browser.</p></a>
-        <a class="card" href="https://rapier.rs/"><span class="tag">Physics</span><h3>Rapier</h3><p>Every brick in the demo is a real rigid body. Rapier does the math.</p></a>
+        <a class="card" href="https://rapier.rs/"><span class="tag">Physics</span><h3>Rapier</h3><p>The car rides on real suspension and every brick is a rigid body. Rapier does the math.</p></a>
         <a class="card" href="https://github.com/pmndrs/postprocessing"><span class="tag">Look</span><h3>postprocessing</h3><p>The glow. Bloom and vignette in a single pass.</p></a>
         <a class="card" href="https://vite.dev/"><span class="tag">Speed</span><h3>Vite</h3><p>Hit save and the game updates before you look up.</p></a>
         <a class="card star" href="https://playwright.dev/"><span class="tag">The trick</span><h3>Playwright</h3><p>The AI plays your game to test it and films the clips for your videos.</p></a>
@@ -84,10 +99,10 @@
 
   <section id="routes">
     <div class="wrap">
-      <span class="eyebrow">Two routes</span>
+      <span class="eyebrow" data-reveal>Two routes</span>
       <h2>Browser by default. Unreal when you want a full engine.</h2>
       <p class="sub">Same method, two tool chains. The browser route is the one this plugin builds end to end; the Unreal route is a guide for Epic's official Claude Code plugin.</p>
-      <div class="routes">
+      <div class="routes" data-reveal>
         <div class="route">
           <h3>Browser</h3>
           <p>Starter template, playtests and clips included.</p>
@@ -123,16 +138,16 @@
 
   <section id="install">
     <div class="wrap">
-      <span class="eyebrow">Install</span>
+      <span class="eyebrow" data-reveal>Install</span>
       <h2>Two commands in Claude Code.</h2>
       <p class="sub">Then say what you want to make. The plugin copies the starter into an empty folder and takes it from there.</p>
-      <div class="install">
+      <div class="install" data-reveal>
         <pre><span class="c"># add the marketplace and install</span>
 /plugin marketplace add rwxce/make-games-ai
 /plugin install make-games@make-games-ai
 
 <span class="c"># then just ask</span>
-Make me a game where a car smashes a brick wall</pre>
+Make me a rally game round an island</pre>
         <div>
           <p class="note">You need Node 22 or newer and pnpm. The first playtest installs Playwright's browser, about 150 MB, once.</p>
           <p class="note">Art packs are not bundled. Claude helps you download them into your own game: Kenney is CC0; Quaternius uses its own license, which allows commercial games but not reselling or redistributing the models as assets.</p>
@@ -151,8 +166,17 @@ Make me a game where a car smashes a brick wall</pre>
 </footer>
 
 <script type="module">
+  import "./scroll.js";
   import { mountGame } from "../demo/src/mount.js";
-  mountGame(document.getElementById("demo"));
+  const stage = document.querySelector(".stage");
+  const game = await mountGame(document.getElementById("demo"), { attract: true });
+  document.querySelector("[data-drive]").addEventListener("click", () => {
+    stage.classList.add("is-driving");
+    game.setAutopilot(false);
+    game.restart();
+    document.querySelector(".game-canvas").focus();
+  });
+  game.onUpdate((s) => stage.classList.toggle("is-driving", !s.autopilot));
 </script>
 </body>
 </html>

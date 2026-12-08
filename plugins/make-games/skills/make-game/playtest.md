@@ -21,9 +21,17 @@ The playtest is a Playwright test that plays the real build. It catches what uni
 
 CI machines have no GPU, so the game may run at a few frames per second, and a fixed-step simulation with a per-frame cap then runs slower than real time. A test that holds a key for "6 seconds" passes on your laptop and fails in CI. Expose a game clock in `state` (a timer counting down or `elapsed`) and wait on it with `page.waitForFunction`, never with `waitForTimeout`.
 
+## Run the physics without a browser
+
+Keep the world, the vehicle and the race rules in modules that import only Three.js math and Rapier, never the renderer. Then a Node script can step the same simulation thousands of times faster than a browser: the demo's `scripts/sim-lap.mjs` drives three laps headless in about a second and prints every checkpoint, respawn and brick count. Use it to tune feel (grip, top speed, wall weight) before you open a browser, and to catch "the car gets beached on debris" bugs that only show up on lap two.
+
+## Touch controls
+
+Show on-screen controls on any device with a touch screen, not only on phones: check `(any-pointer: coarse)` and `navigator.maxTouchPoints`, and switch them on at the first touch too. A tablet with a keyboard case reports a fine pointer. Put steering on the left edge and the pedals on the right, give every button an accessible name, and test them with real touch events (`Input.dispatchTouchEvent` over CDP) in a tablet-sized viewport.
+
 ## Writing an AI player
 
-Prefer a small loop over fixed scripts: read positions from `window.__game`, steer toward the next goal, repeat every 50 ms. The template's coin collector is the pattern. Expose whatever the AI needs to "see" (`playerPosition()`, `enemies()`) on `window.__game`; keep it read-only.
+Prefer a small loop over fixed scripts: read positions from `window.__game`, steer toward the next goal, repeat every 50 ms. The template's coin collector is the pattern. For anything fast, put the AI inside the game's fixed step instead (the demo's `autopilot`), so it decides once per physics step however slow the machine renders; the same driver can then run the attract mode on your landing page. Expose whatever the AI needs to "see" (`playerPosition()`, `enemies()`) on `window.__game`; keep it read-only.
 
 ## Reading a failure
 

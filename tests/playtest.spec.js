@@ -2,49 +2,93 @@ import { expect, test } from "@playwright/test";
 
 const state = (page) => page.evaluate(() => ({ ...window.__game.state }));
 
-async function hold(page, input, gameSeconds) {
-  const from = (await state(page)).timeLeft;
-  await page.evaluate((i) => window.__game.setInput(i), input);
-  await page.waitForFunction((t) => window.__game.state.timeLeft <= t, from - gameSeconds, { timeout: 120_000, polling: 100 });
-  await page.evaluate(() => window.__game.setInput({ forward: 0, steer: 0 }));
-}
-
-async function settle(page, gameSeconds) {
-  const from = (await state(page)).timeLeft;
-  await page.waitForFunction((t) => window.__game.state.timeLeft <= t, from - gameSeconds, { timeout: 60_000, polling: 100 });
-}
-
-test("the AI drives into the wall and knocks bricks down", async ({ page }, info) => {
+async function ready(page, path = "/play.html") {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/play.html");
+  await page.goto(path);
   await page.waitForFunction(() => window.__game?.state.ready, null, { timeout: 60_000 });
+  return errors;
+}
 
+async function untilGameTime(page, seconds, timeout = 120_000) {
+  const from = (await state(page)).elapsed;
+  await page.waitForFunction((t) => window.__game.state.elapsed >= t, from + seconds, { timeout, polling: 100 });
+}
+
+test("the autopilot clears checkpoints on the real build", async ({ page }, info) => {
+  const errors = await ready(page);
   await expect.poll(async () => (await state(page)).artCar, { message: "the Blender car should replace the grey-box car in art mode" }).toBe(true);
+
   const start = await state(page);
-  expect(start.bricksDown).toBe(0);
-  expect(start.timeLeft).toBeGreaterThan(40);
+  expect(start).toMatchObject({ lap: 1, gate: 1, checkpoint: 0, finished: false, bricksDown: 0, autopilot: false });
 
-  await hold(page, { forward: 1 }, 6);
-  await settle(page, 1.5);
-  const hit = await state(page);
+  await page.evaluate(() => window.__game.setAutopilot(true));
+  await page.waitForFunction(() => window.__game.state.checkpoint >= 4 || window.__game.state.lap > 1, null, { timeout: 150_000, polling: 200 });
+  const run = await state(page);
   await page.screenshot({ path: info.outputPath("art.png") });
-
-  expect(hit.speed).toBeGreaterThanOrEqual(0);
-  expect(hit.bricksDown, "driving straight ahead should topple bricks").toBeGreaterThan(8);
+  expect(run.elapsed, "four checkpoints should take well under 40 seconds of game time").toBeLessThan(40);
+  expect(run.bricksDown, "the wall sits between checkpoints 2 and 3").toBeGreaterThan(3);
 
   await page.getByRole("button", { name: "Grey boxes" }).click();
   await expect.poll(async () => (await state(page)).mode).toBe("greybox");
   await expect(page.getByRole("button", { name: "Grey boxes" })).toHaveAttribute("aria-pressed", "true");
   await page.screenshot({ path: info.outputPath("greybox.png") });
-
-  await hold(page, { forward: -1, steer: 1 }, 1.5);
   expect(errors).toEqual([]);
 });
 
-test("the round ends and offers a replay", async ({ page }) => {
-  await page.goto("/play.html");
-  await page.waitForFunction(() => window.__game?.state.ready, null, { timeout: 60_000 });
-  await page.evaluate(() => { window.__game.state.timeLeft = 0.5; });
-  await expect(page.getByRole("button", { name: "Play again" })).toBeVisible({ timeout: 10_000 });
+test("the keyboard drives, and R puts the car back on the road", async ({ page }) => {
+  const errors = await ready(page);
+  await page.keyboard.down("ArrowUp");
+  await untilGameTime(page, 2.5);
+  await page.keyboard.up("ArrowUp");
+  expect((await state(page)).kmh, "full throttle for 2.5 s").toBeGreaterThan(25);
+  await page.keyboard.press("KeyR");
+  await expect.poll(async () => (await state(page)).respawns).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test("the race ends and offers a rematch", async ({ page }) => {
+  await ready(page);
+  await page.evaluate(() => window.__game.endRace());
+  await expect(page.getByRole("button", { name: "Race again" })).toBeVisible({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Race again" }).click();
+  await expect(page.getByRole("button", { name: "Race again" })).toBeHidden();
+  await expect.poll(async () => (await state(page)).finished).toBe(false);
+  expect((await state(page)).lap).toBe(1);
+});
+
+test.describe("on a tablet", () => {
+  test.use({ viewport: { width: 1080, height: 810 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+
+  test("on-screen keys show up on both sides and the gas pedal drives", async ({ page, context }, info) => {
+    const errors = await ready(page);
+    const gas = page.getByRole("button", { name: "Accelerate" });
+    const left = page.getByRole("button", { name: "Steer left" });
+    await expect(gas).toBeVisible();
+    await expect(left).toBeVisible();
+    const g = await gas.boundingBox();
+    const l = await left.boundingBox();
+    expect(l.x, "steering on the left").toBeLessThan(200);
+    expect(g.x, "pedals on the right").toBeGreaterThan(1080 - 200);
+
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: g.x + g.width / 2, y: g.y + g.height / 2, id: 1 }] });
+    await untilGameTime(page, 2.5);
+    await expect(gas).toHaveAttribute("data-on", "");
+    expect((await state(page)).kmh, "holding the gas pedal").toBeGreaterThan(20);
+    await page.screenshot({ path: info.outputPath("tablet.png") });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect(gas).not.toHaveAttribute("data-on", "");
+    expect(errors).toEqual([]);
+  });
+});
+
+test("the landing page plays itself until you take the wheel", async ({ page }) => {
+  const errors = await ready(page, "/");
+  await expect(page.locator("html")).toHaveClass(/lenis/);
+  expect((await state(page)).autopilot).toBe(true);
+  await page.getByRole("button", { name: "Take the wheel" }).click();
+  await expect.poll(async () => (await state(page)).autopilot).toBe(false);
+  expect((await state(page)).lap).toBe(1);
+  expect(errors).toEqual([]);
 });
