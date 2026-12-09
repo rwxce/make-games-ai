@@ -1,7 +1,7 @@
 import { GATES, GRID, PLAYER_SLOT, ROAD_HALF, spawnPose } from "./track.js";
 
 export const LAPS = 3;
-export const COUNTDOWN = 3;
+export const COUNTDOWN = 5; // 5-4-3-2-1: time to find the pedals on a phone
 const GATE_WINDOW = 40; // samples (20 m) past a gate line
 
 export function createRace(course, slot = GRID[PLAYER_SLOT]) {
