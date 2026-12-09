@@ -311,4 +311,4 @@ export async function prepareEngine(ctx, kind, sampleUrl) {
 }
 
 // Loudness per kind, so switching variants doesn't change the mix (measured on the A/B renders).
-export const ENGINE_LEVEL = { a: 0.18, b: 0.11, c: 0.09 };
+export const ENGINE_LEVEL = { a: 0.11, b: 0.07, c: 0.055 }; // about 4 dB under the first mix, so the music carries
