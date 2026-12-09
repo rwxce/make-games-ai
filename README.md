@@ -54,8 +54,17 @@ You need Node 22+ and npm or pnpm. The first playtest installs Playwright's Chro
 | [Playwright](https://playwright.dev/) | AI playtests and clips |
 | [meshoptimizer](https://meshoptimizer.org/) | Smaller models (optional) |
 | [Transformers.js](https://huggingface.co/docs/transformers.js) | On-device AI models (optional) |
+| [recast-navigation-js](https://github.com/isaac-mason/recast-navigation-js) | Navmesh pathfinding for enemies and rivals (optional) |
+| [EffekseerForWebGL](https://github.com/effekseer/EffekseerForWebGL) | Explosions, fire and smoke from the Effekseer editor (optional) |
 
 Details, versions and gotchas: [`stack.md`](plugins/make-games/skills/make-game/stack.md).
+
+## Other routes
+
+Want a full engine instead of the browser? The same method works in two engines, as guides rather than starters:
+
+- **Godot** ([`godot.md`](plugins/make-games/skills/make-game/godot.md)): free and open source. Tools picked by feature: Jolt physics (built in), navmesh enemies (built in, Recast inside), Terrain3D for big worlds, Voxel Tools for ground you can dig, Effekseer for effects, Material Maker for textures. Playtests run headless, one GDScript test per rule.
+- **Unreal Engine** ([`unreal.md`](plugins/make-games/skills/make-game/unreal.md)): Epic's official Claude Code plugin and the Arena Shooter template.
 
 ## What's in the repo
 
@@ -65,9 +74,10 @@ plugins/make-games/skills/make-game/
   stack.md        libraries, pinned versions, physics gotchas
   greybox.md      grey-box rules and the fun checklist
   playtest.md     AI playtests and clip recording
-  assets.md       Kenney / Quaternius licenses, scaling models to the player
+  assets.md       Kenney / Quaternius licenses, Material Maker textures, scaling models
   blender-mcp.md  missing models with Blender's official MCP server
   characters.md   animated characters, from a capsule to a 100 m giant
+  godot.md        the Godot route: tools by feature, headless playtests
   unreal.md       the Unreal Engine route with Epic's official plugin
   template/       the starter Claude copies (passes its own playtest)
   kit/            scale-fit.js, record-clip.mjs

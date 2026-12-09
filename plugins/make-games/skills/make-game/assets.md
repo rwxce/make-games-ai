@@ -13,6 +13,15 @@ Rules that follow:
 - Prefer `.glb` (glTF binary). Convert FBX/OBJ in Blender if needed.
 - Keep a `CREDITS.md` anyway: it records where each model came from and under which license.
 
+## Textures: Material Maker
+
+[Material Maker](https://github.com/RodZill4/material-maker) (MIT, free; [itch.io](https://rodzilla.itch.io/material-maker), Steam, Homebrew `brew install material-maker`) builds tileable PBR textures from nodes: asphalt, sand, grass, rock. Export albedo, normal, roughness and AO maps at 1024 px or less, then:
+
+- **Browser**: load them into `MeshStandardMaterial` (`map`, `normalMap`, `roughnessMap`, `aoMap`) with `wrapS`/`wrapT = RepeatWrapping`, and compress them to KTX2 for the web (`gltfpack -tc` or `toktx`).
+- **Godot**: plug the maps into a `StandardMaterial3D` or Terrain3D's texture slots (`godot.md`).
+
+Note each texture's source in `CREDITS.md`, like the models.
+
 ## Swapping boxes for models
 
 1. Load with `GLTFLoader` from `three/addons/loaders/GLTFLoader.js`.

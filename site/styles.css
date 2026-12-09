@@ -122,13 +122,14 @@ h2 { font-size: clamp(30px, 4.6vw, 50px); line-height: 1.02; letter-spacing: -0.
 .card.star { border-color: var(--accent); background: linear-gradient(160deg, rgba(255, 90, 31, 0.18), var(--ink-2) 60%); }
 
 .routes { display: grid; gap: 14px; }
-@media (min-width: 900px) { .routes { grid-template-columns: 1.3fr 1fr; } }
+@media (min-width: 900px) { .routes { grid-template-columns: 1fr 1fr; } .route-main { grid-column: 1 / -1; } }
 .route { min-width: 0; background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
 .route h3 { margin: 0 0 4px; font-size: 22px; }
 .route p { color: var(--muted); margin: 0 0 16px; font-size: 15.5px; }
 .flow-scroll { overflow-x: auto; margin: 0 -6px; padding: 0 6px 6px; }
 .flow { width: 100%; min-width: 520px; height: auto; }
-.flow.small { min-width: 340px; }
+.flow.small { min-width: 340px; max-width: 560px; }
+.route-main .flow { max-width: 760px; }
 .flow text { font-family: var(--display); }
 
 .install { display: grid; gap: 14px; }

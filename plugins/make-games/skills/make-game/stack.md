@@ -1,6 +1,6 @@
 # The stack
 
-Seven free libraries, all in the browser. Versions are the ones the template pins; bump them deliberately, to a release at least 7 days old.
+Nine free libraries, all in the browser. Three.js, Rapier, Vite and Playwright come in the template at these exact versions; add the others when the game needs them, at the version below. Bump any of them deliberately, to a release at least 7 days old.
 
 | Library | Version | Job | Add it when |
 |---|---|---|---|
@@ -11,6 +11,8 @@ Seven free libraries, all in the browser. Versions are the ones the template pin
 | [Playwright](https://playwright.dev/docs/intro) | `@playwright/test@1.65.1` | AI playtests, screenshots, video clips | Always |
 | [meshoptimizer](https://meshoptimizer.org/) | `gltfpack` CLI | Shrinks glTF models (geometry and texture compression) | A model is over ~1 MB |
 | [Transformers.js](https://huggingface.co/docs/transformers.js) | `@huggingface/transformers@4.3.2` | Runs AI models on the player's device (image, text, depth) | A mechanic needs it, e.g. photo → game piece |
+| [recast-navigation-js](https://github.com/isaac-mason/recast-navigation-js) | `recast-navigation@0.44.0` + `@recast-navigation/three@0.44.0` | Navmesh and pathfinding (Recast/Detour in WASM): crowds, obstacles that appear at runtime | Enemies or rivals must find their way round the level |
+| [EffekseerForWebGL](https://github.com/effekseer/EffekseerForWebGL) | `1.80.8` release zip (not on npm) | Plays particle effects made in the free Effekseer editor: explosions, fire, smoke | Effects beyond what a few sprites can do |
 
 ## Notes
 
@@ -21,3 +23,6 @@ Seven free libraries, all in the browser. Versions are the ones the template pin
 - **postprocessing** needs `EffectComposer` + `RenderPass` + one `EffectPass` holding all effects. Turn the pass off in grey-box mode.
 - **gltfpack**: `npx gltfpack -i in.glb -o out.glb -cc` (add `-tc` for texture compression; then load with `MeshoptDecoder` and `KTX2Loader`).
 - **Transformers.js** downloads model weights at runtime (tens of MB); load them only after a player action, show progress, and cache.
+- **recast-navigation** (MIT): `await init()` once (WASM), then build a navmesh from your level meshes with `threeToSoloNavMesh` (static) or `threeToTileCache` (when obstacles come and go, e.g. fallen bricks via `tileCache.addBoxObstacle`). Move agents with a `Crowd`. Build the navmesh from the grey-box colliders, not the art. `@recast-navigation/three` accepts any `three@0.x` as a peer; with the template's `three@0.187.0` it is not yet tested here.
+- **EffekseerForWebGL** (MIT) is not published on npm by Effekseer; download `EffekseerForWebGL1.80.8.zip` from the [Effekseer 1.80.8 release](https://github.com/effekseer/Effekseer/releases/tag/1808) and copy `effekseer.min.js` (~165 KB) and `effekseer.wasm` (~1.4 MB) into `public/`. It is a classic script that defines a global `effekseer`: `effekseer.initRuntime('effekseer.wasm', …)`, `createContext()`, `context.init(renderer.getContext())`, then each frame `context.update()`, set the camera matrices, `context.draw()` and `renderer.resetState()`. Load it after the first player action. Not yet tested with `three@0.187.0` or Vite 8. The zip includes sample effects; their licence is not stated next to them, so make your own effects in the Effekseer editor (same version) unless you have checked.
+- **Jolt instead of Rapier?** [JoltPhysics.js](https://github.com/jrouwe/JoltPhysics.js) (`jolt-physics`, MIT) is the WASM build of the engine Godot now uses by default. It is an alternative, not an addition: keep Rapier unless a specific Jolt feature is needed, and never run both.
