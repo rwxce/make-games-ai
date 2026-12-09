@@ -421,7 +421,7 @@ button.btn-primary { background: var(--accent); color: #1e0f08; }
 /* Full screen: the real Fullscreen API, or a fixed overlay where the browser has none (iPhone Safari). */
 .game.is-fs { --sa-t: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-bottom, 0px); --sa-l: env(safe-area-inset-left, 0px); border-radius: 0; border: 0; box-shadow: none; touch-action: none; }
 .game:fullscreen { width: 100%; height: 100%; aspect-ratio: auto; }
-.game.is-pseudo-fs { position: fixed !important; inset: 0 !important; z-index: 1000; width: 100vw; height: 100vh; height: 100dvh; margin: 0 !important; aspect-ratio: auto; transform: none !important; }
+.game.is-pseudo-fs { position: fixed !important; inset: 0 auto auto 0 !important; z-index: 1000; width: 100vw; width: var(--vvw, 100dvw); height: 100vh; height: var(--vvh, 100dvh); margin: 0 !important; aspect-ratio: auto; transform: none !important; }
 html.game-fs, html.game-fs body { overflow: hidden; overscroll-behavior: none; }
 html.game-fs .topbar { display: none; }
 .fs-cta { position: absolute; inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; gap: 14px; background: rgba(23, 13, 38, 0.55); backdrop-filter: blur(2px); }
@@ -437,8 +437,20 @@ html.game-fs .topbar { display: none; }
 .fs-phone { width: 34px; height: 56px; border: 3px solid var(--paper); border-radius: 8px; animation: fs-turn 2.2s ease-in-out infinite; }
 @keyframes fs-turn { 0%, 25% { rotate: 0deg; } 55%, 100% { rotate: -90deg; } }
 @media (prefers-reduced-motion: reduce) { .fs-phone { animation: none; rotate: -90deg; } }
-.play-page .game { touch-action: none; overscroll-behavior: none; }
 html:has(body.play-page) { overscroll-behavior: none; }
+/* Upright, the play page scrolls like any page: the game fits under the bar and the footer sits below.
+   Only the controls capture touches (demo/src/touch.js); until the player commits, the stick zone pans too. */
+@media (orientation: portrait) {
+  .play-page, html.lenis body.play-page { height: auto; min-height: 100dvh; }
+  .play-page main { flex: none; }
+  .play-page .game:not(.is-fs) { height: calc(100svh - 104px); min-height: 420px; }
+  .game:not(.is-armed):not(.is-fs) .stick-zone { touch-action: pan-y; }
+}
+@media (orientation: landscape) { .play-page > footer { display: none; } }
+.fs-tip { position: absolute; top: calc(66px + var(--sa-t)); left: calc(256px + var(--sa-l)); right: calc(128px + var(--sa-r)); z-index: 7; width: fit-content; max-width: 440px; margin-inline: auto; display: flex; gap: 10px; align-items: center; padding: 8px 8px 8px 14px; border-radius: 14px; background: rgba(23, 13, 38, 0.9); border: 1px solid var(--line); font-size: 13px; line-height: 1.35; color: var(--muted); }
+.fs-tip[hidden] { display: none; }
+.fs-tip p { margin: 0; }
+.fs-tip button { flex: none; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 0; background: var(--accent); color: #1e0f08; font: 700 13px/1 var(--display); cursor: pointer; }
 .play-page main { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 .play-page .topbar .wrap { width: auto; margin-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
 /* Phones held sideways: the game takes the whole height even before full screen. */
@@ -447,6 +459,8 @@ html:has(body.play-page) { overscroll-behavior: none; }
   .play-page main { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   .touch { --key: 56px; }
   .pedals .gas { height: calc(var(--key) * 1.65); }
-  .minimap { width: 104px; }
+  /* Real iPhone Safari leaves ~340px sideways: the map shrinks so it never reaches the pedals or the speedo. */
+  .minimap { width: clamp(72px, calc(var(--vvh, 100dvh) - 226px - var(--sa-t) - var(--sa-b)), 104px); }
 }
+@media (orientation: landscape) and (max-height: 280px) { .has-touch .minimap { display: none; } }
 .is-attract .fs-cta { background: none; backdrop-filter: none; align-content: end; padding-bottom: 28px; }

@@ -259,7 +259,7 @@ test.describe("on a phone held upright", () => {
     expect(await page.evaluate(() => window.__locks), "asks for landscape").toEqual(["landscape"]);
     await expect(go).toBeHidden();
     await expect(page.getByText("Turn your phone sideways"), "the lock failed, so the hint stays").toBeVisible();
-    await expect(page.getByText("Add to Home Screen"), "the iPhone hint is only for the fallback").toBeHidden();
+    await expect(page.locator("[data-fs-rotate]").getByText("Add to Home Screen"), "the iPhone hint is only for the fallback").toBeHidden();
     await page.getByRole("button", { name: "Got it" }).click();
     const exit = page.getByRole("button", { name: "Exit full screen" });
     await expect(exit).toBeVisible();
@@ -285,12 +285,75 @@ test.describe("on a phone held upright", () => {
     const box = await game.boundingBox();
     expect(box).toMatchObject({ x: 0, y: 0, width: 390, height: 844 });
     await expect(page.getByText("Gira el telèfon de costat")).toBeVisible();
-    await expect(page.getByText("Afegeix a la pantalla d'inici")).toBeVisible();
+    await expect(page.locator("[data-fs-rotate]").getByText("Afegeix a la pantalla d'inici")).toBeVisible();
+    await expect(page.getByRole("note"), "upright, the hint lives in the turn-your-phone card").toBeHidden();
     await page.screenshot({ path: info.outputPath("ca-phone-pseudo-fullscreen.png") });
     await page.getByRole("button", { name: "Surt de la pantalla completa" }).click();
     await expect(game).not.toHaveClass(/is-pseudo-fs/);
     await expect(page.locator(".topbar")).toBeVisible();
     expect(errors).toEqual([]);
+  });
+
+  test("the page still scrolls: swipes on the overlay or the game scroll it, only the controls capture touches", async ({ page, context }, info) => {
+    const errors = await ready(page, LOGIC);
+    await recordInput(page);
+    const cdp = await context.newCDPSession(page);
+    const touch = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+    const swipeUp = async (x, y, id) => {
+      await touch("touchStart", [{ x, y, id }]);
+      for (let i = 1; i <= 10; i++) await touch("touchMove", [{ x, y: y - i * 22, id }]);
+      await touch("touchEnd", []);
+    };
+    const scrollY = () => page.evaluate(() => window.scrollY);
+    const toTop = async () => {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect.poll(scrollY).toBe(0);
+    };
+    await expect(page.locator(".site-footer, body > footer")).toBeAttached();
+    expect(await page.evaluate(() => document.documentElement.scrollHeight), "there is page below the game").toBeGreaterThan(844 + 40);
+
+    // The "Play full screen" overlay is up: a swipe on it, or on its stick-zone half, scrolls the page.
+    await expect(page.getByRole("button", { name: "Play full screen" })).toBeVisible();
+    await swipeUp(300, 560, 1);
+    await expect.poll(scrollY, { message: "a swipe on the overlay scrolls" }).toBeGreaterThan(30);
+    await toTop();
+    await swipeUp(90, 700, 2);
+    await expect.poll(scrollY, { message: "a swipe on the left half scrolls too" }).toBeGreaterThan(30);
+    await page.screenshot({ path: info.outputPath("phone-portrait-scrolled.png") });
+    await toTop();
+
+    // Play here: now the stick steers and does not scroll, while the rest of the game still scrolls.
+    await page.getByRole("button", { name: "Play here" }).click();
+    await expect(page.locator(".game")).toHaveClass(/is-armed/);
+    const zone = await page.locator("[data-stick]").boundingBox();
+    const s = { x: zone.x + 70, y: zone.y + zone.height - 120, id: 3 };
+    await touch("touchStart", [s]);
+    for (let i = 1; i <= 6; i++) await touch("touchMove", [{ ...s, x: s.x + i * 12, y: s.y - i * 8 }]);
+    await expect.poll(async () => (await lastInput(page)).steer, { message: "a push right steers right" }).toBeLessThan(-0.3);
+    await expect(page.locator(".game")).toHaveClass(/is-steering/);
+    await touch("touchEnd", []);
+    await expect.poll(async () => (await lastInput(page)).steer).toBe(0);
+    expect(await scrollY(), "steering never scrolls").toBe(0);
+    await swipeUp(300, 420, 4);
+    await expect.poll(scrollY, { message: "a swipe on the game outside the controls scrolls" }).toBeGreaterThan(30);
+    expect(errors).toEqual([]);
+  });
+
+  test("before Play here the stick zone lets the page scroll when the overlay is not there", async ({ page, context }) => {
+    // Standalone (Add to Home Screen) never shows the overlay; a pedal press arms the stick.
+    await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
+    await ready(page, LOGIC);
+    await recordInput(page);
+    await expect(page.locator("[data-fs-cta]")).toBeHidden();
+    const cdp = await context.newCDPSession(page);
+    const touch = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+    const zone = await page.locator("[data-stick]").boundingBox();
+    const s = { x: zone.x + 70, y: zone.y + zone.height - 140, id: 1 };
+    await touch("touchStart", [s]);
+    for (let i = 1; i <= 10; i++) await touch("touchMove", [{ ...s, y: s.y - i * 22 }]);
+    await touch("touchEnd", []);
+    await expect.poll(() => page.evaluate(() => window.scrollY), { message: "not driving yet, so the page scrolls" }).toBeGreaterThan(30);
+    expect((await lastInput(page)).steer ?? 0).toBe(0);
   });
 });
 
@@ -316,6 +379,71 @@ test.describe("on a phone held sideways", () => {
     await touch("touchEnd", []);
     await page.waitForTimeout(300);
     expect(await view()).toEqual({ scale: 1, x: 0, y: 0, top: 0 });
+  });
+});
+
+const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+// Real iPhone Safari sideways, with its bars showing, leaves about 844x340.
+for (const viewport of [{ width: 844, height: 340 }, { width: 844, height: 390 }, { width: 932, height: 380 }]) {
+  test.describe(`on a phone held sideways at ${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+
+    test("the minimap clears the pedals and the speedo, in and out of full screen", async ({ page }, info) => {
+      await page.addInitScript(() => {
+        delete Element.prototype.requestFullscreen;
+        delete Element.prototype.webkitRequestFullscreen;
+      });
+      await ready(page, LOGIC);
+      const check = async (label) => {
+        const map = await page.locator(".minimap").boundingBox();
+        expect(map, `${label}: the minimap is shown`).not.toBeNull();
+        for (const sel of [".pedals", ".speedo", "[data-drift]"]) {
+          const box = await page.locator(sel).boundingBox();
+          expect(overlaps(map, box), `${label}: minimap vs ${sel}`).toBe(false);
+        }
+      };
+      await check("on the page");
+      await page.locator("[data-fs]").click();
+      await expect(page.locator(".game")).toHaveClass(/is-pseudo-fs/);
+      await check("full screen");
+      await page.screenshot({ path: info.outputPath(`sideways-${viewport.width}x${viewport.height}.png`) });
+    });
+  });
+}
+
+test.describe("on an iPhone held sideways (no Fullscreen API)", () => {
+  test.use({ viewport: { width: 844, height: 340 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+
+  test("full screen fills the visible area and says once how to get real full screen", async ({ page }, info) => {
+    await page.addInitScript(() => {
+      delete Element.prototype.requestFullscreen;
+      delete Element.prototype.webkitRequestFullscreen;
+    });
+    const errors = await ready(page, "/ca/play.html?mode=greybox");
+    const tip = page.getByRole("note").filter({ hasText: "Afegeix a la pantalla d'inici" });
+    await expect(tip).toBeHidden();
+    await page.getByRole("button", { name: "Pantalla completa", exact: true }).click();
+    const game = page.locator(".game");
+    await expect(game).toHaveClass(/is-pseudo-fs/);
+    expect(await game.boundingBox()).toMatchObject({ x: 0, y: 0, width: 844, height: 340 });
+    await expect(tip).toBeVisible();
+    await expect(page.getByText("Gira el telèfon de costat"), "already sideways").toBeHidden();
+    await page.screenshot({ path: info.outputPath("ca-iphone-sideways-tip.png") });
+    // It does not block the game: the pedals still work with the tip up.
+    await expect(page.getByRole("button", { name: "Accelerar" })).toBeVisible();
+    await tip.getByRole("button", { name: "Entesos" }).click();
+    await expect(tip).toBeHidden();
+    await page.getByRole("button", { name: "Surt de la pantalla completa" }).click();
+    await page.getByRole("button", { name: "Pantalla completa", exact: true }).click();
+    await expect(game).toHaveClass(/is-pseudo-fs/);
+    await expect(tip, "dismissed once, gone for good").toBeHidden();
+    await page.reload();
+    await page.waitForFunction(() => window.__game?.state.ready, null, { timeout: 60_000 });
+    await page.getByRole("button", { name: "Pantalla completa", exact: true }).click();
+    await expect(game).toHaveClass(/is-pseudo-fs/);
+    await expect(tip, "remembered after a reload").toBeHidden();
+    expect(errors).toEqual([]);
   });
 });
 

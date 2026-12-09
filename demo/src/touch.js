@@ -5,6 +5,7 @@
 const DEAD_ZONE = 0.1;
 const CURVE = 1.5; // >1 softens small corrections near the centre; full lock is still at the edge
 const LEFTY_KEY = "brick-rally:lefty";
+const IOS_TIP_KEY = "brick-rally:ios-tip-seen";
 
 const buzz = (ms) => {
   try {
@@ -39,11 +40,21 @@ export const touchMarkup = (t, attr) => `
     <p class="fs-rotate-title">${t.rotate}</p>
     <p class="fs-ios" data-fs-ios hidden>${t.iosHint}</p>
     <button type="button" data-fs-rotate-ok>${t.gotIt}</button>
+  </div>
+  <div class="fs-tip" data-fs-tip role="note" hidden>
+    <p>${t.iosHint}</p>
+    <button type="button" data-fs-tip-ok>${t.gotIt}</button>
   </div>`;
 
 export function setupTouch(root, game, t, { onTouchStart }) {
   const $ = (sel) => root.querySelector(sel);
   const setInput = (next) => game.setInput(next);
+  const portrait = window.matchMedia("(orientation: portrait)");
+  // Upright and not full screen, the game is part of a page that scrolls: until the player commits
+  // ("Play here", a pedal, Drift or full screen) the stick zone lets vertical swipes scroll the page.
+  // Sideways or full screen, the stick is live straight away.
+  const arm = () => root.classList.add("is-armed");
+  const stickLive = () => root.classList.contains("is-fs") || root.classList.contains("is-armed") || !portrait.matches;
 
   // ---- Left thumb: floating joystick -------------------------------------------------------------
   const zone = $("[data-stick]");
@@ -56,6 +67,7 @@ export function setupTouch(root, game, t, { onTouchStart }) {
     return [e.clientX - r.left, e.clientY - r.top];
   };
   zone.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "touch" && !stickLive()) return;
     e.preventDefault();
     onTouchStart();
     if (stick) return;
@@ -120,6 +132,7 @@ export function setupTouch(root, game, t, { onTouchStart }) {
       e.preventDefault();
       e.stopPropagation();
       onTouchStart();
+      arm();
       try {
         p.setPointerCapture(e.pointerId);
       } catch {}
@@ -147,6 +160,7 @@ export function setupTouch(root, game, t, { onTouchStart }) {
     e.preventDefault();
     e.stopPropagation();
     onTouchStart();
+    arm();
     try {
       drift.setPointerCapture(e.pointerId);
     } catch {}
@@ -164,11 +178,12 @@ export function setupTouch(root, game, t, { onTouchStart }) {
   for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) drift.addEventListener(ev, driftUp);
   for (const b of [drift, ...pedals]) b.addEventListener("contextmenu", (e) => e.preventDefault());
 
-  // ---- No scrolling, pinch-zoom or double-tap zoom while a thumb is on the game ------------------
-  const playing = () => root.classList.contains("is-fs") || document.body.classList.contains("play-page");
+  // ---- Swipes scroll the page unless they start on a control or the game is full screen ----------
+  // A touch that began on the pedals, Drift or a live stick never scrolls; anywhere else on the game
+  // (the canvas, the "Play full screen" overlay) the page scrolls as usual. No pinch or double-tap zoom.
   root.addEventListener("touchmove", (e) => {
-    if (e.target.closest(".help")) return;
-    if (playing() || e.target.closest(".touch")) e.preventDefault();
+    if (e.target.closest(".help, .fs-tip")) return;
+    if (root.classList.contains("is-fs") || e.target.closest(".pedals") || (stick && e.target.closest("[data-stick]"))) e.preventDefault();
   }, { passive: false });
   for (const ev of ["gesturestart", "gesturechange", "dblclick"]) root.addEventListener(ev, (e) => e.preventDefault());
 
@@ -196,13 +211,31 @@ export function setupTouch(root, game, t, { onTouchStart }) {
   const rotate = $("[data-fs-rotate]");
   const ios = $("[data-fs-ios]");
   const fsButton = $("[data-fs]");
-  const portrait = window.matchMedia("(orientation: portrait)");
+  const tip = $("[data-fs-tip]");
   const standalone = window.matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true;
   const canFullscreen = () => !!(root.requestFullscreen || root.webkitRequestFullscreen);
   const fsElement = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
   let pseudo = false;
   let skipped = false;
   let rotateDismissed = false;
+  let tipSeen = false;
+  try {
+    tipSeen = localStorage.getItem(IOS_TIP_KEY) === "1";
+  } catch {}
+
+  // iPhone Safari has no element full screen: the fallback is a fixed layer the size of what is
+  // actually visible (Safari's own bars stay, and can grow or shrink), so follow the visual viewport.
+  const vv = window.visualViewport;
+  const fitPseudo = () => {
+    const s = document.documentElement.style;
+    if (pseudo && vv) {
+      s.setProperty("--vvh", `${Math.round(vv.height)}px`);
+      s.setProperty("--vvw", `${Math.round(vv.width)}px`);
+    } else {
+      s.removeProperty("--vvh");
+      s.removeProperty("--vvw");
+    }
+  };
 
   const sync = () => {
     const real = fsElement() === root;
@@ -214,6 +247,10 @@ export function setupTouch(root, game, t, { onTouchStart }) {
     cta.hidden = !(touch && portrait.matches && !on && !skipped && !standalone);
     rotate.hidden = !(on && portrait.matches && !rotateDismissed);
     ios.hidden = !pseudo || standalone;
+    // Sideways in the fallback, say once (until dismissed) how to get real full screen on an iPhone.
+    tip.hidden = !(pseudo && !standalone && !portrait.matches && !tipSeen);
+    if (on) arm();
+    fitPseudo();
     fsButton.hidden = !touch && !on;
     fsButton.textContent = on ? "✕" : "⤢";
     fsButton.setAttribute("aria-label", on ? t.exitFullscreen : t.enterFullscreen);
@@ -253,9 +290,18 @@ export function setupTouch(root, game, t, { onTouchStart }) {
   $("[data-fs-enter]").addEventListener("click", enter);
   $("[data-fs-skip]").addEventListener("click", () => {
     skipped = true;
+    arm();
     onTouchStart();
     sync();
   });
+  $("[data-fs-tip-ok]").addEventListener("click", () => {
+    tipSeen = true;
+    try {
+      localStorage.setItem(IOS_TIP_KEY, "1");
+    } catch {}
+    sync();
+  });
+  vv?.addEventListener("resize", fitPseudo);
   $("[data-fs-rotate-ok]").addEventListener("click", () => {
     rotateDismissed = true;
     sync();
