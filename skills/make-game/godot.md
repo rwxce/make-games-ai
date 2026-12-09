@@ -100,13 +100,13 @@ Source: [Command line tutorial](https://docs.godotengine.org/en/stable/tutorials
 
 ## Optional: godot-mcp
 
-[godot-mcp](https://github.com/Coding-Solo/godot-mcp) (MIT, community, not by the Godot project) lets Claude launch the editor, run the project, read debug output and create scenes or nodes. Not tested by this plugin. Offer it only if the user asks, and say this first:
+[godot-mcp](https://github.com/Coding-Solo/godot-mcp) (MIT, community, not by the Godot project) lets your agent launch the editor, run the project, read debug output and create scenes or nodes. Not tested by this skill. Offer it only if the user asks, and say this first:
 
 - It runs Godot with its own GDScript operations script (`--script`) and runs the user's project, so any code in the project executes.
 - Its path check (`validatePath`) only rejects `..`; absolute paths anywhere on the disk are accepted.
 - It depends on `@modelcontextprotocol/sdk@0.6.0`, an old SDK, and on `axios` and `fs-extra` with `^` ranges, so installs are not reproducible.
 
-If the user still wants it, pin the version: `claude mcp add godot -- npx @coding-solo/godot-mcp@0.1.1`. The headless tests above work without it.
+If the user still wants it, pin the version: the server command is `npx @coding-solo/godot-mcp@0.1.1`, added the way your tool adds MCP servers (for example `claude mcp add godot -- npx @coding-solo/godot-mcp@0.1.1` in Claude Code, `codex mcp add godot -- npx @coding-solo/godot-mcp@0.1.1` in Codex, or an `mcpServers` entry in Cursor). [`INSTALL.md`](https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md) lists each tool's MCP docs. The headless tests above work without it.
 
 ## Optional: web export, with a warning
 

@@ -2,8 +2,8 @@
   "lang": "en",
   "ogLocale": "en_US",
   "meta": {
-    "title": "make-games-ai · browser games with Claude Code",
-    "description": "A Claude Code plugin that builds browser games the way pros do: grey boxes first, an AI that playtests and films your game, free art that fits, Blender for the rest.",
+    "title": "make-games-ai · browser games with your coding agent",
+    "description": "A free skill for any coding agent (Claude Code, Codex, Cursor, OpenCode) that builds browser games the way pros do: grey boxes first, an AI that playtests and films your game, free art that fits, Blender for the rest.",
     "ogDescription": "Grey boxes first. An AI that plays your game. Free art that fits."
   },
   "nav": {
@@ -15,16 +15,15 @@
   },
   "hero": {
     "label": "Brick Rally demo",
-    "eyebrow": "Claude Code plugin · free and open source",
+    "eyebrow": "Skill for any coding agent · free and open source",
     "title": "Your game starts as <em>grey boxes.</em> That's the point.",
-    "lede": "Describe a game and Claude builds it in your browser the way studios do: rules first, fun before pretty, an AI that plays every build, then art that fits.",
+    "lede": "Describe a game and your coding agent builds it in your browser the way studios do: rules first, fun before pretty, an AI that plays every build, then art that fits.",
     "drive": "Take the wheel",
-    "install": "Install the plugin",
     "hint": "WASD or arrows · Space to drift · R to reset · on a tablet, use the keys on the screen"
   },
   "notes": {
     "eyebrow": "Inside the demo",
-    "title": "One island, four tricks the plugin teaches.",
+    "title": "One island, four tricks the skill teaches.",
     "physicsTag": "Physics",
     "physicsTitle": "Real suspension",
     "physicsBody": "Rapier's ray-cast vehicle: four wheels on springs, grip that lets go when you pull the handbrake, and bricks that are real rigid bodies.",
@@ -41,9 +40,9 @@
   "method": {
     "eyebrow": "The method",
     "title": "Code is the rules. Art comes later.",
-    "sub": "Most AI-made games stall at grey boxes because nobody painted the art. This plugin turns that into a plan: one check-in per step, and you approve each one before it moves on.",
+    "sub": "Most AI-made games stall at grey boxes because nobody painted the art. This skill turns that into a plan: one check-in per step, and you approve each one before it moves on.",
     "describeTitle": "Describe it",
-    "describeBody": "One sentence is enough: \"a rally car racing round an island\". Claude asks what wins, what loses and what you control.",
+    "describeBody": "One sentence is enough: \"a rally car racing round an island\". Your agent asks what wins, what loses and what you control.",
     "greyTitle": "Grey boxes",
     "greyBody": "A playable level with plain shapes in minutes. Walk, jump, shoot and score work before anything looks good.",
     "funTitle": "Make it fun",
@@ -58,7 +57,7 @@
   "stack": {
     "eyebrow": "The stack",
     "title": "Nine free libraries do the heavy lifting.",
-    "sub": "All open source, all in the browser. The plugin pins exact versions and only adds the optional ones when your game needs them.",
+    "sub": "All open source, all in the browser. The skill pins exact versions and only adds the optional ones when your game needs them.",
     "threeTag": "Drawing",
     "threeBody": "Renders the 3D world with WebGL, right in the browser.",
     "rapierTag": "Physics",
@@ -78,12 +77,12 @@
     "effekseerTag": "Optional · effects",
     "effekseerBody": "Explosions, fire and smoke made in a free effects editor, played in the browser.",
     "blenderTag": "When no pack has it",
-    "blenderBody": "Claude models the missing piece in Blender, then drops it into your level."
+    "blenderBody": "Your agent models the missing piece in Blender, then drops it into your level."
   },
   "routes": {
     "eyebrow": "Three routes",
     "title": "Browser by default. Godot or Unreal when you want a full engine.",
-    "sub": "Same method, three tool chains. The browser route is the one this plugin builds end to end; Godot and Unreal are guides: Godot picks free tools by feature, Unreal uses Epic's official Claude Code plugin.",
+    "sub": "Same method, three tool chains. The browser route is the one this skill builds end to end; Godot and Unreal are guides: Godot picks free tools by feature, Unreal connects your agent to the editor's own MCP server.",
     "browserTitle": "Browser",
     "browserBody": "Starter template, playtests and clips included.",
     "browserFlow": "Browser route: describe, grey boxes, AI playtest, art, Blender for missing models, ship to the web",
@@ -96,25 +95,31 @@
     "godotBody": "Free, open-source engine. Tools picked by feature, and a headless GDScript test for every rule.",
     "godotFlow": "Godot route: grey boxes, a headless test per rule, then tools by feature: Jolt physics, navmesh enemies, Terrain3D world, optional Effekseer effects",
     "unrealBody": "First-person project with the Arena Shooter template; guns and enemies already work.",
-    "unrealFlow": "Unreal route: Arena Shooter template, Epic plugin for Claude Code, grey-box level, art packs",
-    "flowEpic": "Epic's Claude plugin",
+    "unrealFlow": "Unreal route: Arena Shooter template, Unreal's MCP server, grey-box level, art packs",
+    "flowEpic": "Unreal MCP",
     "flowLevel": "Grey-box level",
     "flowScaled": "Art, scaled to fit"
   },
+  "copy": {
+    "label": "Copy the prompt for your agent",
+    "done": "Copied. Paste it in your agent"
+  },
   "install": {
     "eyebrow": "Install",
-    "title": "Two commands in Claude Code.",
-    "sub": "Then say what you want to make. The plugin copies the starter into an empty folder and takes it from there.",
-    "comment": "# add the marketplace and install",
+    "title": "One prompt, any agent.",
+    "sub": "Copy the prompt and paste it into your coding agent. It reads <a href=\"https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, asks whether you want the skill in every project or only this one, and copies two skill folders, nothing else. No plugin, and no script from this repo runs.",
+    "anyAgent": "any agent that reads <code>SKILL.md</code> folders",
+    "agentsLabel": "Works with",
+    "comment": "# paste this into your agent",
     "then": "# then just ask",
     "ask": "Make me a rally game round an island",
     "node": "You need Node 22 or newer and pnpm. The first playtest installs Playwright's browser, about 150 MB, once.",
-    "art": "Art packs are not bundled. Claude helps you download them into your own game: Kenney is CC0; Quaternius uses its own license, which allows commercial games but not reselling or redistributing the models as assets.",
-    "characters": "Characters too: a guide from a plain capsule to a 100 m giant, and Meng To's <code>rig-modular-characters</code> skill for full production. That one can use paid services; Claude asks before spending anything.",
-    "blender": "Blender MCP runs AI-written code inside Blender with no guards. Blender recommends using it on a machine without sensitive files."
+    "art": "Art packs are not bundled. Your agent helps you download them into your own game: Kenney is CC0; Quaternius uses its own license, which allows commercial games but not reselling or redistributing the models as assets.",
+    "characters": "Characters too: a guide from a plain capsule to a 100 m giant, and Meng To's <code>rig-modular-characters</code> skill for full production, installed alongside. That one can use paid services; your agent asks before spending anything.",
+    "blender": "Blender MCP is optional and set up once per agent (<code>INSTALL.md</code> shows how). It runs AI-written code inside Blender with no guards; Blender recommends using it on a machine without sensitive files."
   },
   "footer": {
-    "text": "MIT · part of <a href=\"https://rwxce.github.io/rwxce/\">rwxce</a> · demo built with the same starter the plugin gives you"
+    "text": "MIT · part of <a href=\"https://rwxce.github.io/rwxce/\">rwxce</a> · demo built with the same starter the skill gives you"
   },
   "play": {
     "description": "Race a brick car three laps round an island. A demo built with the make-games-ai starter."

@@ -3,7 +3,7 @@ import { cpSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const template = join(import.meta.dirname, "../plugins/make-games/skills/make-game/template");
+const template = join(import.meta.dirname, "../skills/make-game/template");
 const dir = mkdtempSync(join(tmpdir(), "make-games-template-"));
 const run = (cmd) => execSync(cmd, { cwd: dir, stdio: "inherit" });
 

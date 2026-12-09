@@ -2,8 +2,8 @@
   "lang": "ca",
   "ogLocale": "ca_ES",
   "meta": {
-    "title": "make-games-ai · jocs per al navegador amb Claude Code",
-    "description": "Un plugin de Claude Code que fa jocs per al navegador com els professionals: primer caixes grises, una IA que prova i grava el teu joc, art gratuït que hi encaixa i Blender per a la resta.",
+    "title": "make-games-ai · jocs per al navegador amb el teu agent de programació",
+    "description": "Una skill gratuïta per a qualsevol agent de programació (Claude Code, Codex, Cursor, OpenCode) que fa jocs per al navegador com els professionals: primer caixes grises, una IA que prova i grava el teu joc, art gratuït que hi encaixa i Blender per a la resta.",
     "ogDescription": "Primer, caixes grises. Una IA que juga al teu joc. Art gratuït que hi encaixa."
   },
   "nav": {
@@ -15,16 +15,15 @@
   },
   "hero": {
     "label": "Demo de Brick Rally",
-    "eyebrow": "Plugin de Claude Code · gratuït i de codi obert",
+    "eyebrow": "Skill per a qualsevol agent de programació · gratuïta i de codi obert",
     "title": "El teu joc comença sent <em>caixes grises.</em> D'això es tracta.",
-    "lede": "Descriu un joc i Claude te'l construeix al navegador com ho fan els estudis: primer les regles, que sigui divertit abans que bonic, una IA que juga cada versió i, al final, art que hi encaixi.",
+    "lede": "Descriu un joc i el teu agent de programació te'l construeix al navegador com ho fan els estudis: primer les regles, que sigui divertit abans que bonic, una IA que juga cada versió i, al final, art que hi encaixi.",
     "drive": "Agafa el volant",
-    "install": "Instal·la el plugin",
     "hint": "WASD o fletxes · Espai per derrapar · R per reiniciar · a la tauleta, fes servir les tecles de la pantalla"
   },
   "notes": {
     "eyebrow": "Dins la demo",
-    "title": "Una illa i quatre trucs que t'ensenya el plugin.",
+    "title": "Una illa i quatre trucs que t'ensenya la skill.",
     "physicsTag": "Física",
     "physicsTitle": "Suspensió de debò",
     "physicsBody": "El vehicle de raycast de Rapier: quatre rodes amb molles, una adherència que es perd quan estires el fre de mà i uns maons que són sòlids rígids de veritat.",
@@ -41,9 +40,9 @@
   "method": {
     "eyebrow": "El mètode",
     "title": "El codi són les regles. L'art ve després.",
-    "sub": "La majoria de jocs fets amb IA s'encallen a les caixes grises perquè ningú no n'ha pintat l'art. Aquest plugin ho converteix en un pla: una revisió a cada pas, i tu dones el vistiplau abans de continuar.",
+    "sub": "La majoria de jocs fets amb IA s'encallen a les caixes grises perquè ningú no n'ha pintat l'art. Aquesta skill ho converteix en un pla: una revisió a cada pas, i tu dones el vistiplau abans de continuar.",
     "describeTitle": "Descriu-lo",
-    "describeBody": "N'hi ha prou amb una frase: «un cotxe de ral·li fent voltes a una illa». Claude et pregunta com es guanya, com es perd i què controles tu.",
+    "describeBody": "N'hi ha prou amb una frase: «un cotxe de ral·li fent voltes a una illa». El teu agent et pregunta com es guanya, com es perd i què controles tu.",
     "greyTitle": "Caixes grises",
     "greyBody": "Un nivell jugable amb formes simples en qüestió de minuts. Caminar, saltar, disparar i puntuar ja funcionen abans que res no faci goig.",
     "funTitle": "Fes-lo divertit",
@@ -58,7 +57,7 @@
   "stack": {
     "eyebrow": "Les eines",
     "title": "Nou llibreries gratuïtes fan la feina feixuga.",
-    "sub": "Totes de codi obert, totes al navegador. El plugin fixa versions exactes i només afegeix les opcionals quan el teu joc les necessita.",
+    "sub": "Totes de codi obert, totes al navegador. La skill fixa versions exactes i només afegeix les opcionals quan el teu joc les necessita.",
     "threeTag": "Dibuix",
     "threeBody": "Dibuixa el món 3D amb WebGL, directament al navegador.",
     "rapierTag": "Física",
@@ -78,12 +77,12 @@
     "effekseerTag": "Opcional · efectes",
     "effekseerBody": "Explosions, foc i fum fets amb un editor d'efectes gratuït i reproduïts al navegador.",
     "blenderTag": "Quan cap paquet no ho té",
-    "blenderBody": "Claude modela a Blender la peça que falta i la col·loca al teu nivell."
+    "blenderBody": "El teu agent modela a Blender la peça que falta i la col·loca al teu nivell."
   },
   "routes": {
     "eyebrow": "Tres camins",
     "title": "El navegador per defecte. Godot o Unreal quan vulguis un motor complet.",
-    "sub": "El mateix mètode, tres cadenes d'eines. El camí del navegador és el que aquest plugin construeix de cap a cap; Godot i Unreal són guies: per a Godot es trien eines gratuïtes segons el que necessitis, i Unreal fa servir el plugin oficial d'Epic per a Claude Code.",
+    "sub": "El mateix mètode, tres cadenes d'eines. El camí del navegador és el que aquesta skill construeix de cap a cap; Godot i Unreal són guies: per a Godot es trien eines gratuïtes segons el que necessitis, i Unreal connecta el teu agent amb el servidor MCP del mateix editor.",
     "browserTitle": "Navegador",
     "browserBody": "Plantilla d'inici, proves de joc i clips inclosos.",
     "browserFlow": "Camí del navegador: descriure, caixes grises, prova amb IA, art, Blender per als models que falten, publicar al web",
@@ -96,25 +95,31 @@
     "godotBody": "Un motor gratuït i de codi obert. Eines triades segons el que cal fer i una prova GDScript sense interfície per a cada regla.",
     "godotFlow": "Camí de Godot: caixes grises, una prova sense interfície per regla i després eines segons la funció: física Jolt, enemics amb navmesh, món amb Terrain3D i, si cal, efectes amb Effekseer",
     "unrealBody": "Un projecte en primera persona amb la plantilla Arena Shooter: les armes i els enemics ja funcionen.",
-    "unrealFlow": "Camí d'Unreal: plantilla Arena Shooter, plugin d'Epic per a Claude Code, nivell de caixes grises, paquets d'art",
-    "flowEpic": "Plugin Claude d'Epic",
+    "unrealFlow": "Camí d'Unreal: plantilla Arena Shooter, servidor MCP d'Unreal, nivell de caixes grises, paquets d'art",
+    "flowEpic": "MCP d'Unreal",
     "flowLevel": "Nivell en gris",
     "flowScaled": "Art a escala"
   },
+  "copy": {
+    "label": "Copia el prompt per al teu agent",
+    "done": "Copiat. Enganxa'l al teu agent"
+  },
   "install": {
     "eyebrow": "Instal·lació",
-    "title": "Dues ordres a Claude Code.",
-    "sub": "Després, digues què vols fer. El plugin copia la plantilla d'inici en una carpeta buida i continua a partir d'aquí.",
-    "comment": "# afegeix el marketplace i instal·la",
+    "title": "Un prompt, qualsevol agent.",
+    "sub": "Copia el prompt i enganxa'l al teu agent de programació. Llegeix l'<a href=\"https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, et pregunta si vols la skill a tots els projectes o només en aquest, i copia dues carpetes de skills, res més. Sense plugins i sense executar cap script d'aquest repositori.",
+    "anyAgent": "qualsevol agent que llegeixi carpetes <code>SKILL.md</code>",
+    "agentsLabel": "Funciona amb",
+    "comment": "# enganxa això al teu agent",
     "then": "# i després, demana-ho",
     "ask": "Fes-me un joc de ral·lis al voltant d'una illa",
     "node": "Necessites Node 22 o posterior i pnpm. La primera prova de joc instal·la el navegador de Playwright, uns 150 MB, un sol cop.",
-    "art": "Els paquets d'art no hi van inclosos. Claude t'ajuda a baixar-los al teu joc: Kenney és CC0; Quaternius té una llicència pròpia, que permet jocs comercials però no revendre ni redistribuir els models com a recursos.",
-    "characters": "També personatges: una guia que va d'una simple càpsula a un gegant de 100 m, i la skill <code>rig-modular-characters</code> de Meng To per a una producció completa. Aquesta pot fer servir serveis de pagament; Claude et pregunta abans de gastar res.",
-    "blender": "Blender MCP executa codi escrit per IA dins de Blender sense cap protecció. Blender recomana fer-lo servir en una màquina sense fitxers sensibles."
+    "art": "Els paquets d'art no hi van inclosos. El teu agent t'ajuda a baixar-los al teu joc: Kenney és CC0; Quaternius té una llicència pròpia, que permet jocs comercials però no revendre ni redistribuir els models com a recursos.",
+    "characters": "També personatges: una guia que va d'una simple càpsula a un gegant de 100 m, i la skill <code>rig-modular-characters</code> de Meng To per a una producció completa, que s'instal·la al costat. Aquesta pot fer servir serveis de pagament; el teu agent et pregunta abans de gastar res.",
+    "blender": "Blender MCP és opcional i es configura un cop per agent (l'<code>INSTALL.md</code> t'explica com). Executa codi escrit per una IA dins de Blender sense cap protecció; Blender recomana fer-lo servir en un ordinador sense fitxers sensibles."
   },
   "footer": {
-    "text": "MIT · part de <a href=\"https://rwxce.github.io/rwxce/\">rwxce</a> · demo feta amb la mateixa plantilla que et dona el plugin"
+    "text": "MIT · part de <a href=\"https://rwxce.github.io/rwxce/\">rwxce</a> · demo feta amb la mateixa plantilla que et dona la skill"
   },
   "play": {
     "description": "Fes tres voltes a una illa amb un cotxe de maons. Una demo feta amb la plantilla de make-games-ai."

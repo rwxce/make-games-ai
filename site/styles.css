@@ -224,3 +224,12 @@ button.btn-primary { background: var(--accent); color: #1e0f08; }
 .topbar nav .lang a { padding: 6px 8px; font: 500 12px/1 var(--mono); letter-spacing: 0.04em; }
 .topbar nav .lang a[aria-current="true"] { background: var(--ink-2); color: var(--paper); }
 @media (max-width: 420px) { .topbar .brand { font-size: 0; gap: 0; } }
+
+.copy-prompt .check-i, .copy-prompt.is-copied .copy-i { display: none; }
+.copy-prompt.is-copied .check-i { display: block; }
+.copy-prompt:focus-visible, button.btn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+.install-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin: 0 0 28px; }
+.install-cta .agents { margin: 0; color: var(--muted); font-size: 15px; }
+.install-cta .agents strong { color: var(--paper); font-weight: 500; }
+.install-cta code, .sub code { font-family: var(--mono); font-size: 0.88em; background: rgba(255, 246, 236, 0.07); padding: 1px 6px; border-radius: 6px; color: var(--paper); }
+.install pre { white-space: pre-wrap; overflow-wrap: anywhere; }
