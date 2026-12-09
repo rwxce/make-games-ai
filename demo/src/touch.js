@@ -60,7 +60,9 @@ export function setupTouch(root, game, t, { onTouchStart, cta: offerFullscreen =
   const base = $(".stick-base");
   const knob = $(".stick-knob");
   let stick = null; // { id, ox, oy, r }
-  const radius = () => Math.max(56, Math.min(90, root.clientHeight * 0.17)); // a long throw: finer steering per millimetre
+  // A long throw for fine steering, sized on the game's short side so it is the same held upright or sideways
+  // (on the height alone it filled half an upright phone).
+  const radius = () => Math.max(48, Math.min(90, Math.min(root.clientWidth, root.clientHeight) * 0.17));
   const local = (e) => {
     const r = zone.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
