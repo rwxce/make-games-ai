@@ -2,14 +2,17 @@ import RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { BloomEffect, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode, VignetteEffect } from "postprocessing";
+import { createFx } from "./fx.js";
 import { makeTextures } from "./textures.js";
-import { autopilot, createRace, createStuckWatch, LAPS } from "./race.js";
-import { buildCourse, GATES, ROAD_HALF, spawnPose, TERRAIN, WATER_LEVEL } from "./track.js";
+import { autopilot, COUNTDOWN, createRace, createStuckWatch, LAPS } from "./race.js";
+import { createRivals, RIVALS } from "./rivals.js";
+import { buildCourse, GATES, GRID, ROAD_HALF, spawnPose, TERRAIN, WATER_LEVEL } from "./track.js";
 import { createVehicle, WHEELS, WHEEL_RADIUS } from "./vehicle.js";
-import { applyBoosts, BRICK, buildPhysics, isBrickDown, RAMP, rebuildWall } from "./world.js";
+import { applyBoosts, BRICK, buildPhysics, isBrickDown, RAMP, rebuildWall, wallIsClear } from "./world.js";
 
 const MODEL_WHEEL_Y = -0.15;
-const BEST_KEY = "brick-rally-best-lap";
+const MAX_CATCH_UP = 0.25;
+const BEST_KEY = "brick-rally-2-best-lap"; // new track, new record
 
 const palettes = {
   greybox: {
@@ -63,7 +66,7 @@ function terrainMesh(course) {
   geometry.computeVertexNormals();
   const colors = new Float32Array(pos.count * 3);
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-  const paint = (p) => {
+  const paint = (p, textured = false) => {
     const sand = new THREE.Color(p.sand);
     const grass = new THREE.Color(p.grass);
     const rock = new THREE.Color(p.rock);
@@ -75,6 +78,7 @@ function terrainMesh(course) {
       c.copy(grass).lerp(sand, THREE.MathUtils.smoothstep(-y, -2.2, -0.6));
       c.lerp(rock, THREE.MathUtils.smoothstep(slope, 0.12, 0.3));
       const jitter = 0.94 + 0.06 * Math.sin(i * 12.9898);
+      if (textured) c.setRGB(1, 1, 1);
       colors.set([c.r * jitter, c.g * jitter, c.b * jitter], i * 3);
     }
     geometry.attributes.color.needsUpdate = true;
@@ -242,8 +246,11 @@ export async function createGame(canvas, options = {}) {
   scene.add(hemi, sun, sun.target);
   const sunOffset = new THREE.Vector3(-60, 48, 48);
 
+  const assets = { models: "./models/", textures: "./textures/", effekseer: "./effekseer/", ...options.assets };
+  const fx = createFx(scene, { coarse, base: assets.effekseer });
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(fx.pass(camera));
   const effects = new EffectPass(camera, new BloomEffect({ intensity: 0.9, luminanceThreshold: 0.7, mipmapBlur: true }), new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }), new VignetteEffect({ darkness: 0.45 }));
   composer.addPass(effects);
 
@@ -278,7 +285,7 @@ export async function createGame(canvas, options = {}) {
   const terrain = terrainMesh(course);
   scene.add(swap(terrain.mesh, both((m) => (m === "greybox"
     ? mat(m, 0xffffff, { vertexColors: true })
-    : mat(m, 0xffffff, { vertexColors: true, map: repeat(tex.grass, 70), normalMap: repeat(tex.grassNormal, 70), normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.95 })))));
+    : mat(m, 0xffffff, { vertexColors: true, roughness: 0.95 })))));
 
   const water = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2));
   water.position.y = WATER_LEVEL - 0.15;
@@ -287,7 +294,7 @@ export async function createGame(canvas, options = {}) {
   const roads = roadMeshes(course);
   scene.add(swap(roads.road, both((m, p) => (m === "greybox"
     ? mat(m, p.road, { polygonOffset: true, polygonOffsetFactor: -2 })
-    : mat(m, p.road, { map: tex.asphalt, normalMap: tex.asphaltNormal, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -2 })))));
+    : mat(m, p.road, { roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -2 })))));
   for (const curb of roads.curbs) scene.add(swap(curb, { greybox: curbMaterial("greybox"), art: curbMaterial("art") }));
   scene.add(swap(roads.dashes, both((m, p) => mat(m, p.curbB, { roughness: 0.6 }))));
 
@@ -369,7 +376,7 @@ export async function createGame(canvas, options = {}) {
     });
     leaves.instanceColor.needsUpdate = true;
   };
-  scene.add(swap(trunks, both((m, p) => fadeTreesNearCamera(m === "greybox" ? mat(m, p.trunk) : mat(m, p.trunk, { map: repeat(tex.bark, 1, 2), normalMap: repeat(tex.barkNormal, 1, 2) }), `trunk-${m}`))), swap(leaves, both((m) => fadeTreesNearCamera(mat(m, 0xffffff, { vertexColors: m === "art", roughness: 0.85 }), `leaves-${m}`))), swap(rockMesh, both((m, p) => (m === "greybox" ? mat(m, p.rock2, { flatShading: true }) : mat(m, p.rock2, { flatShading: true, map: tex.rock, normalMap: tex.rockNormal, roughness: 0.9 })))));
+  scene.add(swap(trunks, both((m, p) => fadeTreesNearCamera(m === "greybox" ? mat(m, p.trunk) : mat(m, p.trunk, { map: repeat(tex.bark, 1, 2), normalMap: repeat(tex.barkNormal, 1, 2) }), `trunk-${m}`))), swap(leaves, both((m) => fadeTreesNearCamera(mat(m, 0xffffff, { vertexColors: m === "art", roughness: 0.85 }), `leaves-${m}`))), swap(rockMesh, both((m, p) => (m === "greybox" ? mat(m, p.rock2, { flatShading: true }) : mat(m, p.rock2, { flatShading: true, roughness: 0.9 })))));
 
 
   const { ramp, wall } = course.features;
@@ -430,7 +437,14 @@ export async function createGame(canvas, options = {}) {
   });
   const brickMats = both((m, p) => p.bricks.map((c) => mat(m, c, { roughness: 0.5, emissive: m === "art" ? c : 0x000000, emissiveIntensity: 0.08 })));
 
-  const car = createVehicle(RAPIER, world, spawnPose(course));
+  const rivalCount = Math.max(0, Math.min(RIVALS.length, options.rivals ?? (coarse ? 2 : RIVALS.length)));
+  const slot = GRID[rivalCount];
+  const playerPose = () => spawnPose(course, slot.index, slot.offset);
+  const car = createVehicle(RAPIER, world, playerPose());
+  const rivals = createRivals(RAPIER, world, course, rivalCount);
+  const boostsFor = () => physics.boosts.map((b) => ({ ...b, cooldown: 0 }));
+  const playerBoosts = boostsFor();
+  for (const r of rivals.list) r.boosts = boostsFor();
   const carGroup = new THREE.Group();
   scene.add(carGroup);
   const greyCar = new THREE.Group();
@@ -456,7 +470,7 @@ export async function createGame(canvas, options = {}) {
   carGroup.add(artCar);
   let artWheels = [];
   new GLTFLoader()
-    .loadAsync(options.carModel ?? "./models/brick-car.glb")
+    .loadAsync(options.carModel ?? `${assets.models}brick-car.glb`)
     .then((gltf) => {
       gltf.scene.traverse((o) => {
         if (o.isMesh) o.castShadow = true;
@@ -472,52 +486,74 @@ export async function createGame(canvas, options = {}) {
     })
     .catch((error) => console.warn("brick-car.glb did not load; keeping the grey-box car", error));
 
-  const dust = (() => {
-    const max = 160;
-    const geometry = new THREE.BufferGeometry();
-    const positions = new Float32Array(max * 3);
-    const life = new Float32Array(max);
-    const velocity = new Float32Array(max * 3);
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    const puff = document.createElement("canvas");
-    puff.width = puff.height = 64;
-    const pg = puff.getContext("2d");
-    const grad = pg.createRadialGradient(32, 32, 0, 32, 32, 32);
-    grad.addColorStop(0, "rgba(255,255,255,0.9)");
-    grad.addColorStop(1, "rgba(255,255,255,0)");
-    pg.fillStyle = grad;
-    pg.fillRect(0, 0, 64, 64);
-    const material = new THREE.PointsMaterial({ color: 0xf2d3b0, size: 0.9, map: new THREE.CanvasTexture(puff), transparent: true, opacity: 0.5, depthWrite: false });
-    const points = new THREE.Points(geometry, material);
-    points.frustumCulled = false;
-    let cursor = 0;
-    for (let i = 0; i < max; i++) positions[i * 3 + 1] = -999;
-    return {
-      points,
-      emit(x, y, z, vx, vz) {
-        const i = cursor++ % max;
-        positions.set([x, y, z], i * 3);
-        velocity.set([vx * 0.2 + (Math.random() - 0.5), 0.8 + Math.random(), vz * 0.2 + (Math.random() - 0.5)], i * 3);
-        life[i] = 0.8;
-      },
-      update(dt) {
-        for (let i = 0; i < max; i++) {
-          if (life[i] <= 0) continue;
-          life[i] -= dt;
-          for (let k = 0; k < 3; k++) positions[i * 3 + k] += velocity[i * 3 + k] * dt;
-          if (life[i] <= 0) positions[i * 3 + 1] = -999;
-        }
-        geometry.attributes.position.needsUpdate = true;
-      },
+  // Rivals: a grey box in their colour, then the low-poly car (gltfpack LOD) tinted with it.
+  const rivalVisuals = rivals.list.map((r) => {
+    const group = new THREE.Group();
+    const grey = new THREE.Group();
+    const body = new THREE.Mesh(greyBody.geometry);
+    body.position.copy(greyBody.position);
+    const cabin = new THREE.Mesh(greyCabin.geometry);
+    cabin.position.copy(greyCabin.position);
+    body.castShadow = cabin.castShadow = true;
+    grey.add(body, cabin);
+    const wheels = WHEELS.map((w) => {
+      const pivot = new THREE.Group();
+      pivot.rotation.order = "YXZ";
+      const tyre = new THREE.Mesh(greyWheels[0].tyre.geometry);
+      pivot.add(tyre);
+      pivot.position.set(w.x, -0.26, w.z);
+      grey.add(pivot);
+      return { pivot, tyre };
+    });
+    const art = new THREE.Group();
+    group.add(grey, art);
+    scene.add(group);
+    const v = { r, group, grey, art, wheels, artWheels: [], hasArt: false };
+    v.paint = (m) => {
+      const p = palettes[m];
+      body.material = mat(m, m === "art" ? r.color : 0x9a9a9a);
+      cabin.material = mat(m, p.cabin);
+      for (const w of wheels) w.tyre.material = mat(m, p.wheel);
+      const showArt = m === "art" && v.hasArt;
+      art.visible = showArt;
+      grey.visible = !showArt;
     };
-  })();
-  scene.add(dust.points);
+    return v;
+  });
+  const loadRivalModel = (url) => new GLTFLoader().loadAsync(url).then((gltf) => {
+    for (const v of rivalVisuals) {
+      const model = gltf.scene.clone(true);
+      const tint = new THREE.Color(v.r.color);
+      model.traverse((o) => {
+        if (!o.isMesh) return;
+        o.castShadow = true;
+        if (o.material?.name === "BC_Body" || o.material?.name === "BC_Stripe") {
+          o.material = o.material.clone();
+          o.material.color.copy(o.material.name === "BC_Body" ? tint : tint.clone().lerp(new THREE.Color(0xffffff), 0.55));
+        }
+      });
+      v.artWheels = WHEELS.map((w) => {
+        const node = model.getObjectByName(w.node);
+        if (node) node.rotation.order = "YXZ";
+        return node ? { node, rest: node.position.clone() } : null;
+      });
+      v.art.add(model);
+      v.hasArt = true;
+      v.paint(mode.current);
+    }
+  });
+  if (rivalVisuals.length) {
+    loadRivalModel(`${assets.models}brick-car-lod.glb`)
+      .catch(() => loadRivalModel(options.carModel ?? `${assets.models}brick-car.glb`))
+      .catch((error) => console.warn("rival car model did not load; keeping grey boxes", error));
+  }
+
 
   function applyMode(next) {
     mode.current = next;
     const p = palettes[next];
     for (const { mesh, materials } of swaps) mesh.material = materials[next];
-    terrain.paint(p);
+    terrain.paint(p, next === "art" && state.textures);
     tintLeaves(p);
     sky.uniforms.top.value.set(p.skyTop);
     sky.uniforms.horizon.value.set(p.horizon);
@@ -539,7 +575,8 @@ export async function createGame(canvas, options = {}) {
     hemi.intensity = next === "art" ? 0.9 : 1.2;
     sun.color.set(next === "art" ? 0xffd2a8 : 0xffffff);
     effects.enabled = next === "art";
-    dust.points.visible = next === "art";
+    fx.setEnabled(next === "art");
+    for (const v of rivalVisuals) v.paint(next);
     paintGates();
   }
 
@@ -552,8 +589,12 @@ export async function createGame(canvas, options = {}) {
     });
   }
 
-  const { race, update: updateRace, respawnPose } = createRace(course);
+  const { race, update: updateRace, respawnPose, progress, reset: resetRace } = createRace(course, slot);
   const stuck = createStuckWatch();
+  let nav = null;
+  let countdown = options.attract ? 0 : COUNTDOWN;
+  let pendingRebuild = false;
+  let navClock = 0;
   let best = 0;
   try {
     best = Number(localStorage.getItem(BEST_KEY)) || 0;
@@ -563,6 +604,9 @@ export async function createGame(canvas, options = {}) {
     ready: true, mode: mode.current, artCar: false, autopilot: !!options.attract,
     lap: 1, laps: LAPS, gate: 1, gates: GATES, checkpoint: 0, elapsed: 0, lapTime: 0, lastLap: 0, bestLap: best,
     finished: false, speed: 0, kmh: 0, bricksDown: 0, totalBricks: physics.bricks.length, respawns: 0, boostedAt: -10,
+    countdown, position: rivalCount + 1, racers: rivalCount + 1, split: null, podium: null, player: { x: 0, z: 0, heading: 0 },
+    rivals: rivals.list.map((r) => ({ name: r.name, color: r.color, x: 0, z: 0, lap: 1, finished: false, respawns: 0, detours: 0 })),
+    nav: { ready: false, buildMs: 0, obstacles: 0, error: null }, fx: { ready: false, error: null, played: 0 }, textures: false, finishes: 0, lastRace: null,
   };
   applyMode(mode.current);
 
@@ -602,9 +646,16 @@ export async function createGame(canvas, options = {}) {
   }
 
   function restart() {
-    Object.assign(race, { lap: 1, nextGate: 1, elapsed: 0, lapStart: 0, lastLap: 0, finished: false, checkpoint: 0, trackIndex: 6 });
+    resetRace();
     rebuildWall(physics.bricks, physics.wallQuat);
-    car.place(spawnPose(course));
+    for (const b of physics.bricks) b.burst = false;
+    nav?.clear();
+    pendingRebuild = false;
+    rivals.restart();
+    stuck.reset();
+    countdown = state.autopilot ? 0 : COUNTDOWN;
+    state.podium = null;
+    car.place(playerPose());
     camera.position.set(0, 0, 0);
     snapCamera = true;
     paintGates();
@@ -615,6 +666,7 @@ export async function createGame(canvas, options = {}) {
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     composer.setSize(w, h, false);
+    fx.setViewHeight(h * renderer.getPixelRatio());
     camera.aspect = w / h;
     baseFov = w < h ? 72 : 58;
     camera.updateProjectionMatrix();
@@ -637,35 +689,90 @@ export async function createGame(canvas, options = {}) {
   const heading = new THREE.Vector3(0, 0, 1);
   const travel = new THREE.Vector3();
 
+  const allCars = () => [car, ...rivals.list.map((r) => r.car)];
+  const hold = { forward: 0, steer: 0, drift: false };
+
   function physicsStep() {
     const p = car.body.translation();
     const along = car.speedAlong();
-    const drive = state.autopilot ? autopilot(course, race, p, car.forward, along) : input;
+    const racing = countdown <= 0;
+    if (!racing) countdown -= fixed;
+    const drive = !racing || race.finished ? hold : state.autopilot ? autopilot(course, race, p, car.forward, along) : input;
     car.update(drive, fixed);
-    if (applyBoosts(physics.boosts, car, fixed)) state.boostedAt = race.elapsed;
-    world.step();
-    const event = updateRace(car.body.translation(), fixed);
-    if (event === "lap") rebuildWall(physics.bricks, physics.wallQuat);
-    if (event === "finish" && !state.autopilot && (!best || race.bestLap < best)) {
-      best = race.bestLap;
-      try {
-        localStorage.setItem(BEST_KEY, String(best));
-      } catch {}
+    rivals.beforeStep(nav, fixed, !racing);
+    if (racing) {
+      if (applyBoosts(playerBoosts, car, fixed)) {
+        state.boostedAt = race.elapsed;
+        fx.boost(carGroup);
+      }
+      rivalVisuals.forEach((v) => applyBoosts(v.r.boosts, v.r.car, fixed) && fx.boost(v.group));
     }
-    if (event === "finish" && state.autopilot) restart();
-    if (event) paintGates();
-    if (stuck(car, drive, fixed)) respawn();
+    world.step();
+    if (racing) {
+      const event = updateRace(car.body.translation(), fixed);
+      if (event === "lap") pendingRebuild = true;
+      if (event === "finish") {
+        state.podium = podium();
+        state.finishes += 1;
+        state.lastRace = { time: race.finishTime, position: state.podium.find((x) => x.you).place, respawns: state.respawns, rivals: rivals.list.map((r) => ({ name: r.name, finished: r.race.finished, respawns: r.respawns, detours: r.detours })) };
+      }
+      if (event === "finish" && !state.autopilot && (!best || race.bestLap < best)) {
+        best = race.bestLap;
+        try {
+          localStorage.setItem(BEST_KEY, String(best));
+        } catch {}
+      }
+      if (event === "finish" && state.autopilot) return restart();
+      if (event) paintGates();
+      if (!race.finished && stuck(car, drive, fixed)) respawn();
+      rivals.afterStep(fixed);
+    }
+    if (pendingRebuild && wallIsClear(physics, course, allCars())) {
+      rebuildWall(physics.bricks, physics.wallQuat);
+      for (const b of physics.bricks) b.burst = false;
+      nav?.clear();
+      pendingRebuild = false;
+    }
+    navClock += fixed;
+    if (nav && navClock > 0.25) {
+      navClock = 0;
+      nav.syncBricks(physics.bricks);
+    }
+    physics.bricks.forEach((b) => {
+      if (b.burst) return;
+      const bv = b.body.linvel();
+      if (Math.hypot(bv.x, bv.y, bv.z) > 3) {
+        b.burst = true;
+        const t = b.body.translation();
+        fx.burst(t.x, t.y, t.z, palettes.art.bricks[b.tint % palettes.art.bricks.length]);
+      }
+    });
     const v = car.body.linvel();
     const dv = Math.hypot(v.x - lastVel.x, v.y - lastVel.y, v.z - lastVel.z);
     if (dv > 2.2) shake = Math.min(1, shake + dv * 0.08);
     lastVel.set(v.x, v.y, v.z);
     const sliding = drive.drift || Math.abs(drive.steer) > 0.7;
-    if (Math.abs(along) > 8 && sliding && car.grounded() > 2 && Math.random() < 0.6) {
+    if (Math.abs(along) > 8 && sliding && car.grounded() > 2 && Math.random() < (coarse ? 0.3 : 0.6)) {
       for (const i of [2, 3]) {
         const cp = car.controller.wheelContactPoint(i);
-        if (cp) dust.emit(cp.x, cp.y + 0.1, cp.z, -v.x, -v.z);
+        if (cp) fx.drift(cp.x, cp.y + 0.1, cp.z, -v.x, -v.z);
       }
     }
+    for (const c of allCars()) {
+      const t = c.body.translation();
+      const cv = c.body.linvel();
+      const speed = Math.hypot(cv.x, cv.z);
+      if (t.y < WATER_LEVEL + 0.6 && t.y > WATER_LEVEL - 1.5 && speed > 2 && Math.random() < 0.5) fx.splash(t.x, WATER_LEVEL, t.z, speed);
+    }
+  }
+
+  // Running order: you and the rivals by distance raced (finishers by finishing time).
+  function standings() {
+    return [{ name: null, you: true, progress: progress(), time: race.finished ? race.finishTime : 0, color: palettes.art.car }, ...rivals.list.map((r) => ({ name: r.name, you: false, progress: r.progress(), time: r.race.finished ? r.race.finishTime : 0, color: r.color }))]
+      .sort((a, b) => b.progress - a.progress);
+  }
+  function podium() {
+    return standings().map(({ name, you, time, color }, i) => ({ place: i + 1, name, you, time, color }));
   }
 
   function syncVisuals(dt) {
@@ -686,13 +793,32 @@ export async function createGame(canvas, options = {}) {
         a.node.rotation.set(spin, steer, 0);
       }
     });
+    for (const v of rivalVisuals) {
+      const c = v.r.car;
+      const ct = c.body.translation();
+      const cr = c.body.rotation();
+      v.group.position.set(ct.x, ct.y, ct.z);
+      v.group.quaternion.set(cr.x, cr.y, cr.z, cr.w);
+      WHEELS.forEach((w, i) => {
+        const length = c.controller.wheelSuspensionLength(i) ?? 0.26;
+        const steer = c.controller.wheelSteering(i) ?? 0;
+        const spin = c.controller.wheelRotation(i) ?? 0;
+        v.wheels[i].pivot.position.y = -length;
+        v.wheels[i].pivot.rotation.set(spin, steer, 0);
+        const a = v.artWheels[i];
+        if (a) {
+          a.node.position.y = a.rest.y - (length + MODEL_WHEEL_Y);
+          a.node.rotation.set(spin, steer, 0);
+        }
+      });
+    }
     physics.bricks.forEach((b, i) => {
       const bt = b.body.translation();
       const bq = b.body.rotation();
       brickMeshes[i].position.set(bt.x, bt.y, bt.z);
       brickMeshes[i].quaternion.set(bq.x, bq.y, bq.z, bq.w);
     });
-    dust.update(dt);
+    fx.update(dt);
     tex.waterNormal.offset.x += dt * 0.012;
     tex.waterNormal.offset.y += dt * 0.007;
 
@@ -732,7 +858,9 @@ export async function createGame(canvas, options = {}) {
   function step(now) {
     raf = requestAnimationFrame(step);
     if (!running) return;
-    const frame = Math.min(0.1, (now - last) / 1000);
+    // Catch up to 0.25 s of simulation per frame (15 fixed steps), so game time keeps pace with the clock
+    // down to ~4 fps (software GL in CI, weak devices); below that the game slows down instead of jumping.
+    const frame = Math.min(MAX_CATCH_UP, (now - last) / 1000);
     last = now;
     acc += frame;
     while (acc >= fixed) {
@@ -747,11 +875,64 @@ export async function createGame(canvas, options = {}) {
     });
     state.kmh = Math.round(state.speed * 3.6);
     state.bricksDown = physics.bricks.filter(isBrickDown).length;
+    state.countdown = Math.max(0, countdown);
+    const order = standings();
+    state.position = order.findIndex((x) => x.you) + 1;
+    state.split = race.lastSplit;
+    const pt = car.body.translation();
+    state.player.x = pt.x;
+    state.player.z = pt.z;
+    state.player.heading = Math.atan2(car.forward.x, car.forward.z);
+    rivals.list.forEach((r, i) => {
+      const t = r.car.body.translation();
+      Object.assign(state.rivals[i], { x: t.x, z: t.z, lap: r.race.lap, gate: r.race.nextGate, finished: r.race.finished, respawns: r.respawns, detours: r.detours, elapsed: r.race.elapsed });
+    });
+    if (nav) state.nav.obstacles = nav.obstacleCount;
+    state.fx.ready = fx.efk.ready;
+    state.fx.played = fx.efk.playing;
     for (const fn of listeners) fn(state);
     if (mode.current === "art") composer.render();
     else renderer.render(scene, camera);
+    if (!lazyStarted) startLazyLoads();
   }
   raf = requestAnimationFrame(step);
+
+  // Everything new in Brick Rally 2 loads after the first frame: the navmesh, Effekseer, the textures.
+  let lazyStarted = false;
+  function startLazyLoads() {
+    lazyStarted = true;
+    state.firstFrameAt = performance.now();
+    if (options.lazy === false) return;
+    const later = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 300));
+    later(() => {
+      if (rivalCount && options.nav !== false) {
+        import("./nav.js")
+          .then(({ createNav }) => createNav(course))
+          .then((n) => {
+            nav = n;
+            Object.assign(state.nav, { ready: true, buildMs: Math.round(n.buildMs), wasmMs: Math.round(n.wasmMs) });
+          })
+          .catch((error) => {
+            state.nav.error = String(error);
+            console.warn("navmesh did not build; rivals drive through bricks", error);
+          });
+      }
+      if (options.fx !== false) fx.loadEffekseer(renderer).then(() => (state.fx.error = fx.efk.error));
+      if (options.textures !== false) {
+        import("./ground.js")
+          .then(async (ground) => {
+            const tex = await ground.loadGround(renderer, assets.textures);
+            const art = (mesh) => swaps.find((s) => s.mesh === mesh).materials.art;
+            ground.texturedTerrain(art(terrain.mesh), tex, TERRAIN.size);
+            ground.texturedRoad(art(roads.road), tex);
+            ground.texturedRock(art(rockMesh), tex);
+            state.textures = true;
+            applyMode(mode.current);
+          })
+          .catch((error) => console.warn("ground textures did not load; keeping flat colours", error));
+      }
+    });
+  }
 
   const io = new IntersectionObserver(([entry]) => {
     running = entry.isIntersecting && !document.hidden;
@@ -780,7 +961,12 @@ export async function createGame(canvas, options = {}) {
     },
     respawn,
     restart,
+    skipCountdown() {
+      countdown = 0;
+    },
+    // Stops the race where it stands (tests, quitting): the order is the current running order.
     endRace() {
+      state.podium = podium();
       race.finished = true;
     },
     carPosition() {
@@ -798,6 +984,8 @@ export async function createGame(canvas, options = {}) {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", onKey);
+      fx.dispose();
+      nav?.destroy();
       renderer.dispose();
     },
   };

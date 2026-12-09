@@ -222,7 +222,7 @@
   import { mountGame } from "../demo/src/mount.js";
   import { game as strings } from "./i18n/en.json";
   const stage = document.querySelector(".stage");
-  const game = await mountGame(document.getElementById("demo"), { attract: true, strings, carModel: "./models/brick-car.glb" });
+  const game = await mountGame(document.getElementById("demo"), { attract: true, strings, assets: { models: "./models/", textures: "./textures/", effekseer: "./effekseer/" } });
   document.querySelector("[data-drive]").addEventListener("click", () => {
     stage.classList.add("is-driving");
     game.setAutopilot(false);

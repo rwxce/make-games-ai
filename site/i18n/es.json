@@ -121,12 +121,12 @@
   },
   "game": {
     "locale": "es-ES",
-    "canvas": "Brick Rally: una carrera con un coche de ladrillos alrededor de una isla",
+    "canvas": "Brick Rally: una carrera contra tres coches de ladrillos rivales alrededor de una isla",
     "lap": "Vuelta",
     "time": "Tiempo",
     "best": "Mejor",
     "howTo": "Cómo se juega",
-    "goal": "Tres vueltas. Cruza las líneas en orden: la que brilla es la siguiente. Revienta el muro de ladrillos y pasa por encima de las flechas amarillas para coger un turbo.",
+    "goal": "Tres vueltas contra tres rivales. Cruza las líneas en orden: la que brilla es la siguiente. Revienta el muro de ladrillos y pasa por encima de las flechas amarillas para coger un turbo.",
     "keySpace": "Espacio",
     "keyAccelerate": "Acelerar",
     "keyBrake": "Frenar y, después, marcha atrás",
@@ -149,6 +149,13 @@
     "finished": "Carrera terminada",
     "score": "{laps} vueltas en {time} s · mejor vuelta {best} s · {bricks} ladrillos derribados",
     "raceAgain": "Otra carrera",
-    "loading": "Construyendo la isla…"
+    "loading": "Construyendo la isla…",
+    "position": "Pos",
+    "map": "Mapa del circuito",
+    "go": "¡Ya!",
+    "gate": "Línea {n}",
+    "you": "Tú",
+    "place": "{place} de {total}",
+    "stillRacing": "en carrera"
   }
 }

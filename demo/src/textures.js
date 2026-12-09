@@ -66,27 +66,10 @@ function normalFrom(height, size, strength) {
   }, { srgb: false });
 }
 
+// Small procedural maps for bark and water. The ground, road and rocks use the Material Maker KTX2
+// textures (site/public/textures), loaded after the first frame by game.js.
 export function makeTextures() {
   const S = 256;
-
-  const grain = fbm(S, 11, [32, 8, 2, 1], [0.35, 0.3, 0.2, 0.15]);
-  const wear = tileNoise(S, 64, 5);
-  const asphalt = toTexture(S, (x, y, i) => {
-    const lane = Math.exp(-(((x / S - 0.32) * 9) ** 2)) + Math.exp(-(((x / S - 0.68) * 9) ** 2));
-    const stone = grain[i] > 0.72 ? 0.18 : 0;
-    const v = 0.78 + (grain[i] - 0.5) * 0.45 + stone - lane * 0.16 * (0.6 + wear[i]);
-    return [v * 255, v * 255, v * 255];
-  });
-  const asphaltNormal = normalFrom(grain, S, 3.5);
-
-  const blades = fbm(S, 23, [16, 4, 2, 1], [0.3, 0.3, 0.25, 0.15]);
-  const patches = tileNoise(S, 128, 9);
-  const grass = toTexture(S, (x, y, i) => {
-    const v = 0.82 + (blades[i] - 0.5) * 0.5 + (patches[i] - 0.5) * 0.2;
-    const warm = (patches[i] - 0.5) * 0.12;
-    return [Math.min(255, (v + warm) * 255), Math.min(255, v * 255), Math.min(255, (v - warm) * 255)];
-  });
-  const grassNormal = normalFrom(blades, S, 2.2);
 
   const barkNoise = new Float32Array(S * S);
   const streaks = tileNoise(S, 8, 31);
@@ -97,16 +80,9 @@ export function makeTextures() {
   });
   const barkNormal = normalFrom(barkNoise, S, 4);
 
-  const stoneHeight = fbm(S, 41);
-  const rock = toTexture(S, (x, y, i) => {
-    const v = 0.75 + (stoneHeight[i] - 0.5) * 0.6;
-    return [v * 255, v * 255, v * 255];
-  });
-  const rockNormal = normalFrom(stoneHeight, S, 5);
-
   const waves = fbm(S, 53, [64, 32, 16], [0.5, 0.3, 0.2]);
   const waterNormal = normalFrom(waves, S, 6);
   waterNormal.repeat.set(40, 40);
 
-  return { asphalt, asphaltNormal, grass, grassNormal, bark, barkNormal, rock, rockNormal, waterNormal };
+  return { bark, barkNormal, waterNormal };
 }

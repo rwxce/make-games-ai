@@ -24,4 +24,9 @@ export default defineConfig({
     },
   },
   server: { port: 5173 },
+  resolve: {
+    // recast-navigation's init() falls back to the inlined (base64) wasm build; point that import at the
+    // split build so only the separate .wasm ships (demo/src/nav.js loads it explicitly anyway).
+    alias: [{ find: /^@recast-navigation\/wasm$/, replacement: "@recast-navigation/wasm/wasm" }],
+  },
 });

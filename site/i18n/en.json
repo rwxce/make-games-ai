@@ -121,12 +121,12 @@
   },
   "game": {
     "locale": "en-US",
-    "canvas": "Brick Rally: race a brick car around an island",
+    "canvas": "Brick Rally: race three rival brick cars around an island",
     "lap": "Lap",
     "time": "Time",
     "best": "Best",
     "howTo": "How to play",
-    "goal": "Three laps. Cross the lines in order: the glowing one is next. Smash the brick wall, and drive over the yellow arrows for a boost.",
+    "goal": "Three laps against three rivals. Cross the lines in order: the glowing one is next. Smash the brick wall, and drive over the yellow arrows for a boost.",
     "keySpace": "Space",
     "keyAccelerate": "Accelerate",
     "keyBrake": "Brake, then reverse",
@@ -149,6 +149,13 @@
     "finished": "Finished",
     "score": "{laps} laps in {time} s · best lap {best} s · {bricks} bricks down",
     "raceAgain": "Race again",
-    "loading": "Building the island…"
+    "loading": "Building the island…",
+    "position": "Pos",
+    "map": "Track map",
+    "go": "Go!",
+    "gate": "Line {n}",
+    "you": "You",
+    "place": "{place} of {total}",
+    "stillRacing": "racing"
   }
 }

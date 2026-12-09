@@ -1,0 +1,398 @@
+{
+	"connections": [
+		{
+			"from": "voronoi_1",
+			"from_port": 1,
+			"to": "warp_3",
+			"to_port": 0
+		},
+		{
+			"from": "perlin_2",
+			"from_port": 0,
+			"to": "warp_3",
+			"to_port": 1
+		},
+		{
+			"from": "warp_3",
+			"from_port": 0,
+			"to": "colorize_5",
+			"to_port": 0
+		},
+		{
+			"from": "fbm2_4",
+			"from_port": 0,
+			"to": "blend_6",
+			"to_port": 0
+		},
+		{
+			"from": "colorize_5",
+			"from_port": 0,
+			"to": "blend_6",
+			"to_port": 1
+		},
+		{
+			"from": "fbm2_4",
+			"from_port": 0,
+			"to": "colorize_7",
+			"to_port": 0
+		},
+		{
+			"from": "colorize_5",
+			"from_port": 0,
+			"to": "colorize_8",
+			"to_port": 0
+		},
+		{
+			"from": "colorize_8",
+			"from_port": 0,
+			"to": "blend_9",
+			"to_port": 0
+		},
+		{
+			"from": "colorize_7",
+			"from_port": 0,
+			"to": "blend_9",
+			"to_port": 1
+		},
+		{
+			"from": "blend_9",
+			"from_port": 0,
+			"to": "Material",
+			"to_port": 0
+		},
+		{
+			"from": "blend_6",
+			"from_port": 0,
+			"to": "colorize_10",
+			"to_port": 0
+		},
+		{
+			"from": "colorize_10",
+			"from_port": 0,
+			"to": "Material",
+			"to_port": 2
+		},
+		{
+			"from": "colorize_5",
+			"from_port": 0,
+			"to": "colorize_11",
+			"to_port": 0
+		},
+		{
+			"from": "colorize_11",
+			"from_port": 0,
+			"to": "Material",
+			"to_port": 5
+		},
+		{
+			"from": "blend_6",
+			"from_port": 0,
+			"to": "normal_map2_12",
+			"to_port": 0
+		},
+		{
+			"from": "normal_map2_12",
+			"from_port": 0,
+			"to": "Material",
+			"to_port": 4
+		}
+	],
+	"label": "Graph",
+	"name": "rock",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"nodes": [
+		{
+			"name": "Material",
+			"type": "material",
+			"node_position": {
+				"x": 0,
+				"y": 0
+			},
+			"parameters": {
+				"albedo_color": {
+					"r": 1,
+					"g": 1,
+					"b": 1,
+					"a": 1,
+					"type": "Color"
+				},
+				"metallic": 0,
+				"roughness": 1,
+				"emission_energy": 1,
+				"normal": 1,
+				"ao": 1,
+				"depth_scale": 0.5,
+				"flags_transparent": false,
+				"sss": 0,
+				"size": 9
+			}
+		},
+		{
+			"name": "voronoi_1",
+			"type": "voronoi",
+			"node_position": {
+				"x": 200,
+				"y": 0
+			},
+			"parameters": {
+				"scale_x": 5,
+				"scale_y": 5,
+				"stretch_x": 1,
+				"stretch_y": 1,
+				"intensity": 0.8,
+				"randomness": 1
+			}
+		},
+		{
+			"name": "perlin_2",
+			"type": "perlin",
+			"node_position": {
+				"x": 400,
+				"y": 0
+			},
+			"parameters": {
+				"scale_x": 4,
+				"scale_y": 4,
+				"iterations": 3,
+				"persistence": 0.65
+			}
+		},
+		{
+			"name": "warp_3",
+			"type": "warp",
+			"node_position": {
+				"x": 600,
+				"y": 0
+			},
+			"parameters": {
+				"mode": 0,
+				"amount": 0.25,
+				"eps": 0.05
+			}
+		},
+		{
+			"name": "fbm2_4",
+			"type": "fbm2",
+			"node_position": {
+				"x": 800,
+				"y": 0
+			},
+			"parameters": {
+				"noise": 1,
+				"scale_x": 8,
+				"scale_y": 8,
+				"folds": 0,
+				"iterations": 7,
+				"persistence": 0.62,
+				"offset": 0
+			}
+		},
+		{
+			"name": "colorize_5",
+			"type": "colorize",
+			"node_position": {
+				"x": 1000,
+				"y": 0
+			},
+			"parameters": {
+				"gradient": {
+					"interpolation": 1,
+					"type": "Gradient",
+					"points": [
+						{
+							"pos": 0,
+							"r": 0,
+							"g": 0,
+							"b": 0,
+							"a": 1
+						},
+						{
+							"pos": 0.12,
+							"r": 1,
+							"g": 1,
+							"b": 1,
+							"a": 1
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "blend_6",
+			"type": "blend",
+			"node_position": {
+				"x": 0,
+				"y": 160
+			},
+			"parameters": {
+				"blend_type": 2,
+				"amount": 0.75
+			}
+		},
+		{
+			"name": "colorize_7",
+			"type": "colorize",
+			"node_position": {
+				"x": 200,
+				"y": 160
+			},
+			"parameters": {
+				"gradient": {
+					"interpolation": 1,
+					"type": "Gradient",
+					"points": [
+						{
+							"pos": 0,
+							"r": 0.24,
+							"g": 0.22,
+							"b": 0.2,
+							"a": 1
+						},
+						{
+							"pos": 0.45,
+							"r": 0.42,
+							"g": 0.39,
+							"b": 0.35,
+							"a": 1
+						},
+						{
+							"pos": 0.7,
+							"r": 0.52,
+							"g": 0.5,
+							"b": 0.46,
+							"a": 1
+						},
+						{
+							"pos": 1,
+							"r": 0.36,
+							"g": 0.33,
+							"b": 0.29,
+							"a": 1
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "colorize_8",
+			"type": "colorize",
+			"node_position": {
+				"x": 400,
+				"y": 160
+			},
+			"parameters": {
+				"gradient": {
+					"interpolation": 1,
+					"type": "Gradient",
+					"points": [
+						{
+							"pos": 0,
+							"r": 0.35,
+							"g": 0.35,
+							"b": 0.35,
+							"a": 1
+						},
+						{
+							"pos": 1,
+							"r": 1,
+							"g": 1,
+							"b": 1,
+							"a": 1
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "blend_9",
+			"type": "blend",
+			"node_position": {
+				"x": 600,
+				"y": 160
+			},
+			"parameters": {
+				"blend_type": 2,
+				"amount": 1
+			}
+		},
+		{
+			"name": "colorize_10",
+			"type": "colorize",
+			"node_position": {
+				"x": 800,
+				"y": 160
+			},
+			"parameters": {
+				"gradient": {
+					"interpolation": 1,
+					"type": "Gradient",
+					"points": [
+						{
+							"pos": 0,
+							"r": 0.95,
+							"g": 0.95,
+							"b": 0.95,
+							"a": 1
+						},
+						{
+							"pos": 1,
+							"r": 0.68,
+							"g": 0.68,
+							"b": 0.68,
+							"a": 1
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "colorize_11",
+			"type": "colorize",
+			"node_position": {
+				"x": 1000,
+				"y": 160
+			},
+			"parameters": {
+				"gradient": {
+					"interpolation": 1,
+					"type": "Gradient",
+					"points": [
+						{
+							"pos": 0,
+							"r": 0.45,
+							"g": 0.45,
+							"b": 0.45,
+							"a": 1
+						},
+						{
+							"pos": 1,
+							"r": 1,
+							"g": 1,
+							"b": 1,
+							"a": 1
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "normal_map2_12",
+			"type": "normal_map2",
+			"node_position": {
+				"x": 0,
+				"y": 320
+			},
+			"parameters": {
+				"buffer": 1,
+				"param2": 0,
+				"size": 9,
+				"strength": 1
+			}
+		}
+	],
+	"parameters": {},
+	"type": "graph"
+}
