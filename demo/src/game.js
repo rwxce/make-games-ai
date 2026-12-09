@@ -603,9 +603,9 @@ export async function createGame(canvas, options = {}) {
   const state = {
     ready: true, mode: mode.current, artCar: false, autopilot: !!options.attract,
     lap: 1, laps: LAPS, gate: 1, gates: GATES, checkpoint: 0, elapsed: 0, lapTime: 0, lastLap: 0, bestLap: best,
-    finished: false, speed: 0, kmh: 0, bricksDown: 0, totalBricks: physics.bricks.length, respawns: 0, boostedAt: -10,
+    finished: false, speed: 0, kmh: 0, throttle: 0, drifting: false, slip: 0, grounded: 4, bricksDown: 0, totalBricks: physics.bricks.length, respawns: 0, boostedAt: -10,
     countdown, position: rivalCount + 1, racers: rivalCount + 1, split: null, podium: null, player: { x: 0, z: 0, heading: 0 },
-    rivals: rivals.list.map((r) => ({ name: r.name, color: r.color, x: 0, z: 0, lap: 1, finished: false, respawns: 0, detours: 0 })),
+    rivals: rivals.list.map((r) => ({ name: r.name, color: r.color, x: 0, z: 0, speed: 0, lap: 1, finished: false, respawns: 0, detours: 0 })),
     nav: { ready: false, buildMs: 0, obstacles: 0, error: null }, fx: { ready: false, error: null, played: 0 }, textures: false, finishes: 0, lastRace: null,
   };
   applyMode(mode.current);
@@ -613,6 +613,12 @@ export async function createGame(canvas, options = {}) {
   const input = { forward: 0, steer: 0, drift: false };
   const keys = new Set();
   const listeners = new Set();
+  // Game events for sound (audio.js) and anything else that wants them: countdown, go, gate, lap, finish, brick,
+  // boost, splash, hit, respawn, pause, resume, dispose.
+  const events = new Set();
+  const emit = (type, detail = {}) => {
+    for (const fn of events) fn(type, detail);
+  };
   const keyInput = () => {
     input.forward = (keys.has("ArrowUp") || keys.has("KeyW") ? 1 : 0) - (keys.has("ArrowDown") || keys.has("KeyS") ? 1 : 0);
     input.steer = (keys.has("ArrowLeft") || keys.has("KeyA") ? 1 : 0) - (keys.has("ArrowRight") || keys.has("KeyD") ? 1 : 0);
@@ -643,6 +649,8 @@ export async function createGame(canvas, options = {}) {
   function respawn() {
     car.place(respawnPose());
     state.respawns += 1;
+    teleported = true;
+    emit("respawn");
   }
 
   function restart() {
@@ -654,8 +662,10 @@ export async function createGame(canvas, options = {}) {
     rivals.restart();
     stuck.reset();
     countdown = state.autopilot ? 0 : COUNTDOWN;
+    lastCount = 0;
     state.podium = null;
     car.place(playerPose());
+    teleported = true;
     camera.position.set(0, 0, 0);
     snapCamera = true;
     paintGates();
@@ -691,21 +701,38 @@ export async function createGame(canvas, options = {}) {
 
   const allCars = () => [car, ...rivals.list.map((r) => r.car)];
   const hold = { forward: 0, steer: 0, drift: false };
+  let lastDrive = hold;
+  let lastCount = 0; // so the first step (and a restart) announces the 3
+  let teleported = false;
+  let wetFor = -1;
 
   function physicsStep() {
     const p = car.body.translation();
     const along = car.speedAlong();
     const racing = countdown <= 0;
     if (!racing) countdown -= fixed;
+    const count = Math.ceil(Math.max(0, countdown));
+    if (count !== lastCount) emit(count > 0 ? "countdown" : "go", { n: count });
+    lastCount = count;
+    // Before GO the throttle only revs the engine (heard, not driven).
     const drive = !racing || race.finished ? hold : state.autopilot ? autopilot(course, race, p, car.forward, along) : input;
+    lastDrive = !racing && !state.autopilot ? { ...hold, forward: Math.max(0, input.forward) } : drive;
     car.update(drive, fixed);
     rivals.beforeStep(nav, fixed, !racing);
+    let boosted = false;
     if (racing) {
       if (applyBoosts(playerBoosts, car, fixed)) {
         state.boostedAt = race.elapsed;
         fx.boost(carGroup);
+        boosted = true;
+        emit("boost", { you: true });
       }
-      rivalVisuals.forEach((v) => applyBoosts(v.r.boosts, v.r.car, fixed) && fx.boost(v.group));
+      rivalVisuals.forEach((v) => {
+        if (!applyBoosts(v.r.boosts, v.r.car, fixed)) return;
+        fx.boost(v.group);
+        const t = v.r.car.body.translation();
+        emit("boost", { you: false, x: t.x, z: t.z });
+      });
     }
     world.step();
     if (racing) {
@@ -722,6 +749,7 @@ export async function createGame(canvas, options = {}) {
           localStorage.setItem(BEST_KEY, String(best));
         } catch {}
       }
+      if (event) emit(event, event === "finish" ? { place: state.podium.find((x) => x.you).place } : {});
       if (event === "finish" && state.autopilot) return restart();
       if (event) paintGates();
       if (!race.finished && stuck(car, drive, fixed)) respawn();
@@ -745,11 +773,14 @@ export async function createGame(canvas, options = {}) {
         b.burst = true;
         const t = b.body.translation();
         fx.burst(t.x, t.y, t.z, palettes.art.bricks[b.tint % palettes.art.bricks.length]);
+        emit("brick", { x: t.x, y: t.y, z: t.z });
       }
     });
     const v = car.body.linvel();
     const dv = Math.hypot(v.x - lastVel.x, v.y - lastVel.y, v.z - lastVel.z);
     if (dv > 2.2) shake = Math.min(1, shake + dv * 0.08);
+    if (dv > 2.2 && !boosted && !teleported) emit("hit", { dv });
+    teleported = false;
     lastVel.set(v.x, v.y, v.z);
     const sliding = drive.drift || Math.abs(drive.steer) > 0.7;
     if (Math.abs(along) > 8 && sliding && car.grounded() > 2 && Math.random() < (coarse ? 0.3 : 0.6)) {
@@ -762,7 +793,15 @@ export async function createGame(canvas, options = {}) {
       const t = c.body.translation();
       const cv = c.body.linvel();
       const speed = Math.hypot(cv.x, cv.z);
-      if (t.y < WATER_LEVEL + 0.6 && t.y > WATER_LEVEL - 1.5 && speed > 2 && Math.random() < 0.5) fx.splash(t.x, WATER_LEVEL, t.z, speed);
+      const wet = t.y < WATER_LEVEL + 0.6 && t.y > WATER_LEVEL - 1.5 && speed > 2;
+      if (wet && Math.random() < 0.5) fx.splash(t.x, WATER_LEVEL, t.z, speed);
+      // The player's car: a splash on the way in, then one every 0.7 s while it ploughs through.
+      if (c !== car) continue;
+      if (!wet) wetFor = -1;
+      else if (wetFor < 0 || wetFor > 0.7) {
+        wetFor = 0;
+        emit("splash", { speed });
+      } else wetFor += fixed;
     }
   }
 
@@ -874,6 +913,11 @@ export async function createGame(canvas, options = {}) {
       speed: Math.abs(car.speedAlong()), mode: mode.current,
     });
     state.kmh = Math.round(state.speed * 3.6);
+    const pv = car.body.linvel();
+    state.throttle = lastDrive.forward;
+    state.drifting = !!lastDrive.drift && state.speed > 6;
+    state.slip = Math.abs(pv.x * -car.forward.z + pv.z * car.forward.x);
+    state.grounded = car.grounded();
     state.bricksDown = physics.bricks.filter(isBrickDown).length;
     state.countdown = Math.max(0, countdown);
     const order = standings();
@@ -885,7 +929,8 @@ export async function createGame(canvas, options = {}) {
     state.player.heading = Math.atan2(car.forward.x, car.forward.z);
     rivals.list.forEach((r, i) => {
       const t = r.car.body.translation();
-      Object.assign(state.rivals[i], { x: t.x, z: t.z, lap: r.race.lap, gate: r.race.nextGate, finished: r.race.finished, respawns: r.respawns, detours: r.detours, elapsed: r.race.elapsed });
+      const rv = r.car.body.linvel();
+      Object.assign(state.rivals[i], { x: t.x, z: t.z, speed: Math.hypot(rv.x, rv.z), lap: r.race.lap, gate: r.race.nextGate, finished: r.race.finished, respawns: r.respawns, detours: r.detours, elapsed: r.race.elapsed });
     });
     if (nav) state.nav.obstacles = nav.obstacleCount;
     state.fx.ready = fx.efk.ready;
@@ -934,15 +979,14 @@ export async function createGame(canvas, options = {}) {
     });
   }
 
-  const io = new IntersectionObserver(([entry]) => {
-    running = entry.isIntersecting && !document.hidden;
-    last = performance.now();
-  });
-  io.observe(canvas);
-  const onVisibility = () => {
-    running = !document.hidden;
+  const setRunning = (next) => {
+    if (next !== running) emit(next ? "resume" : "pause");
+    running = next;
     last = performance.now();
   };
+  const io = new IntersectionObserver(([entry]) => setRunning(entry.isIntersecting && !document.hidden));
+  io.observe(canvas);
+  const onVisibility = () => setRunning(!document.hidden);
   document.addEventListener("visibilitychange", onVisibility);
 
   return {
@@ -968,6 +1012,7 @@ export async function createGame(canvas, options = {}) {
     endRace() {
       state.podium = podium();
       race.finished = true;
+      emit("finish", { place: state.podium.find((x) => x.you).place });
     },
     carPosition() {
       const t = car.body.translation();
@@ -977,7 +1022,16 @@ export async function createGame(canvas, options = {}) {
       listeners.add(fn);
       return () => listeners.delete(fn);
     },
+    // Game events (see `emit` above); returns an unsubscribe function.
+    on(fn) {
+      events.add(fn);
+      return () => events.delete(fn);
+    },
+    emit,
+    // Set by mount.js once audio.js loads: { state, play, toggle, setMuted, setVolume, record, renderOffline }.
+    audio: null,
     dispose() {
+      emit("dispose");
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();

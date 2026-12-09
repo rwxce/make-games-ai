@@ -39,6 +39,10 @@ The Basis Universal transcoder (Apache-2.0, Binomial LLC) that decodes the KTX2 
 
 The ground textures come from this project's own Material Maker graphs (`assets-src/*.ptex`); the car is this project's own Blender model. No other third-party 3D models, textures or sounds are included.
 
+## Sound and music
+
+None of it is third-party, and there are no audio files: `demo/src/audio.js` synthesizes every sound at runtime with the browser's Web Audio API (oscillators, filtered noise, a step sequencer for the music). The music track, its melody and the effects are this project's own work under the repository's licence. No samples (Kenney or otherwise) are included.
+
 ## Vendored skill
 
 `skills/rig-modular-characters/` is copied unchanged from [MengTo/Skills](https://github.com/MengTo/Skills/tree/01f34ac1041b4a528c9128e99d4daf31133fb646/agent-skills/3d/rig-modular-characters) at commit `01f34ac`, under the MIT License, Copyright (c) 2026 Meng To. Its `LICENSE` file is kept next to it. The motion sources it cites (CMU, Flare, 0 A.D., Quaternius) carry their own terms, listed in its `MOVEMENT.md` and `REFERENCES.md`.
