@@ -41,7 +41,9 @@ The ground textures come from this project's own Material Maker graphs (`assets-
 
 ## Sound and music
 
-None of it is third-party, and there are no audio files: `demo/src/audio.js` synthesizes every sound at runtime with the browser's Web Audio API (oscillators, filtered noise, a step sequencer for the music). The music track, its melody and the effects are this project's own work under the repository's licence. No samples (Kenney or otherwise) are included.
+Everything you hear by default is synthesized at runtime by `demo/src/audio.js` and `demo/src/engine-sound.js` with the browser's Web Audio API (oscillators, filtered noise, an AudioWorklet for the engine's exhaust pulses, a step sequencer for the music). The music, its melody and the effects are this project's own work under the repository's licence.
+
+One audio file ships, used only by the alternative engine sound `?engine=c` (not the default): `site/public/audio/engine-loop.wav`, `loop_0.wav` from [racing car engine sound loops](https://opengameart.org/content/racing-car-engine-sound-loops) by domasx2 on OpenGameArt, licensed **CC0**, downsampled to 22 kHz mono. The author states it was cut from a public-domain recording ("start up car with seat belt warning beep", pdsounds.org) and remade from that public-domain source after an earlier version was questioned in the comments. CC0 needs no attribution; this note is for provenance.
 
 ## Vendored skill
 

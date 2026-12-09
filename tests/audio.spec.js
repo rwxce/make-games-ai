@@ -120,6 +120,19 @@ test("game events play the right sounds", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("the engine sound variants load behind the ?engine= flag", async ({ page }) => {
+  for (const kind of ["a", "b", "c"]) {
+    const errors = await ready(page, `${LOGIC}&engine=${kind}`);
+    await page.locator("canvas.game-canvas").click();
+    await expect.poll(async () => (await audioState(page)).engine.kind, { message: `engine ${kind} loads` }).toBe(kind);
+    await expect.poll(async () => (await audioState(page)).rivalVoices).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
+  }
+  await page.goto(LOGIC);
+  await page.waitForFunction(() => window.__game?.audio);
+  expect((await audioState(page)).engine.kind, "the default is a, the pulse worklet").toBe("a");
+});
+
 test("the sound pauses with the tab", async ({ page }) => {
   await ready(page);
   await page.locator("canvas.game-canvas").click();
@@ -213,4 +226,85 @@ test("records a lap with sound", async ({ page }, info) => {
   } catch (error) {
     console.warn("ffmpeg missing or failed; lap.wav and lap.webm stay separate", String(error).slice(0, 300));
   }
+});
+
+// RECORD_ENGINES=1 RECORD_GPU=1 pnpm playtest tests/audio.spec.js -g "engine variants": one scripted 20 s drive
+// (idle, a rev on the grid, full throttle through the gears, lift-off, a handbrake drift), rendered through each
+// engine sound (engine-sound.js) so they can be compared on exactly the same driving. Writes engine-<kind>.wav
+// (engine and tyres only) and engine-<kind>.mp4 (with the effects, no music) to RECORD_OUT or the test's folder.
+test("renders the engine variants on the same drive", async ({ page }, info) => {
+  test.skip(!process.env.RECORD_ENGINES, "set RECORD_ENGINES=1 to render the engine A/B");
+  test.setTimeout(300_000);
+  const out = process.env.RECORD_OUT ?? info.outputPath();
+  await ready(page, process.env.RECORD_PATH ?? "/play.html");
+  await page.waitForTimeout(1500);
+  const flash = () => page.evaluate(() => {
+    const el = Object.assign(document.createElement("div"), { style: "position:fixed;inset:0;background:#fff;z-index:99999" });
+    document.body.append(el);
+    setTimeout(() => el.remove(), 300);
+    const rec = window.__game.audio.recording();
+    return rec ? performance.now() / 1000 - rec.t0 : 0;
+  });
+  await page.evaluate(() => {
+    window.__game.audio.record(true);
+    window.__game.restart();
+  });
+  await flash();
+  const plan = [];
+  const mark = async (what) => plan.push({ t: Math.round((await page.evaluate(() => performance.now() / 1000 - window.__game.audio.recording().t0)) * 10) / 10, what });
+  await mark("idle on the grid");
+  await page.waitForTimeout(1400);
+  await mark("rev on the grid");
+  await page.keyboard.down("ArrowUp");
+  await page.waitForTimeout(500);
+  await page.keyboard.up("ArrowUp");
+  await page.waitForFunction(() => window.__game.state.countdown === 0, null, { timeout: 30_000 });
+  await mark("GO: full throttle through the gears");
+  await page.evaluate(() => window.__game.setAutopilot(true));
+  await page.waitForTimeout(7000);
+  await mark("lift off");
+  await page.evaluate(() => window.__game.setAutopilot(false));
+  await page.waitForTimeout(2200);
+  await mark("throttle + handbrake drift");
+  await page.keyboard.down("ArrowUp");
+  await page.waitForTimeout(600);
+  await page.keyboard.down("Space");
+  await page.keyboard.down("ArrowLeft");
+  await page.waitForTimeout(2200);
+  await page.keyboard.up("Space");
+  await page.keyboard.up("ArrowLeft");
+  await page.waitForTimeout(800);
+  await page.keyboard.up("ArrowUp");
+  await mark("coast");
+  await page.waitForTimeout(2000);
+  const endMark = await flash();
+  await page.waitForTimeout(600);
+  const renders = await page.evaluate(async () => {
+    const audio = window.__game.audio;
+    const rec = audio.recording();
+    const out = {};
+    for (const engine of ["a", "b", "c"]) {
+      out[engine] = {
+        engineOnly: await audio.renderOffline(rec, { engine, music: 0, events: false }),
+        withFx: await audio.renderOffline(rec, { engine, music: 0 }),
+      };
+    }
+    return { out, frames: rec.frames.map((f) => ({ t: Math.round(f.t * 100) / 100, rpm: f.engine.rpm, load: f.engine.load, squeal: Math.round(f.squeal * 100) / 100 })) };
+  });
+  writeFileSync(`${out}/drive-plan.json`, JSON.stringify({ plan, frames: renders.frames }, null, 0).replace(/\},\{/g, "},\n{"));
+  await page.close();
+  const video = `${out}/drive.webm`;
+  await page.video().saveAs(video);
+  const stats = spawnSync("ffmpeg", ["-hide_banner", "-i", video, "-vf", "signalstats,metadata=print:key=lavfi.signalstats.YAVG", "-f", "null", "-"], { encoding: "utf8" }).stderr ?? "";
+  const bright = [...stats.matchAll(/pts_time:([\d.]+)[\s\S]*?YAVG=([\d.]+)/g)].filter((m) => Number(m[2]) > 220).map((m) => Number(m[1]));
+  const [v1, v2] = [bright[0], bright.at(-1)];
+  for (const [engine, r] of Object.entries(renders.out)) {
+    writeFileSync(`${out}/engine-${engine}.wav`, Buffer.from(r.engineOnly, "base64"));
+    const fx = `${out}/engine-${engine}-fx.wav`;
+    writeFileSync(fx, Buffer.from(r.withFx, "base64"));
+    if (v1 === undefined || v2 - v1 < 5) continue;
+    const stretch = endMark / (v2 - v1);
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", String(v1), "-to", String(v2), "-i", video, "-i", fx, "-filter_complex", `[0:v]setpts=(PTS-STARTPTS)*${stretch.toFixed(5)},trim=start=0.35,setpts=PTS-STARTPTS[v];[1:a]atrim=start=0.35,asetpts=PTS-STARTPTS[a]`, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "24", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-shortest", `${out}/engine-${engine}.mp4`]);
+  }
+  console.log("drive plan", JSON.stringify(plan));
 });

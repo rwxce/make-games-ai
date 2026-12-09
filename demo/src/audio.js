@@ -1,10 +1,11 @@
-// Brick Rally's sound, all made with the Web Audio API: no sample files, nothing to license, nothing to download.
+// Brick Rally's sound, all made with the Web Audio API: no sample files (except the optional engine variant c),
+// nothing to license, nothing to download.
 // mount.js imports this file on its own (a separate chunk) once the game is on screen; the AudioContext itself is
 // only created on the first tap, click or game key, because browsers (iOS Safari above all) refuse to start audio
 // without a user gesture.
 //
-// - The engine: two oscillators and filtered noise, pitch and brightness following revs through a five-gear box.
-// - Rivals: a quieter engine each, panned left/right and fading with distance (only the nearest ones get a voice).
+// - The engine (engine-sound.js): exhaust pulses of a 4-cylinder through a 5-speed box; rivals get the same,
+//   darker and quieter, panned left/right and fading with distance (only the nearest ones get a voice).
 // - Tyres: band-passed noise that squeals with sideways slip.
 // - One-shots on the game's events (game.on): 3-2-1-GO, lines, laps, the finish (by podium place), the wall,
 //   bricks, turbo, water, knocks and respawns.
@@ -13,9 +14,10 @@
 // Every patch takes the context and a start time, so the same code renders live and into an OfflineAudioContext
 // (renderOffline: playtests can't capture sound, so they mix the event log to a WAV instead).
 
+import { createEngineVoice, createRevs, DEFAULT_ENGINE, ENGINE_LEVEL, ENGINES, prepareEngine } from "./engine-sound.js";
+
 const PREFS_KEY = "brick-rally-audio";
 const DEFAULTS = { muted: false, music: 0.6, sfx: 0.9 };
-const GEARS = [0, 8, 15, 22, 29, 38]; // m/s where each gear tops out (TOP_SPEED is 38)
 const MIN_GAP = { hit: 0.12, brick: 0.035, crash: 0.6, splash: 0.45, boost: 0.25, count: 0.3 };
 const RIVAL_VOICES = { desktop: 3, coarse: 1 };
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -33,19 +35,6 @@ function savePrefs(prefs) {
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
   } catch {}
-}
-
-// Revs from road speed: each gear sweeps the rev range, so the pitch climbs, drops at a shift and climbs again.
-export function engineNote(speed, throttle) {
-  const s = Math.abs(speed);
-  let gear = 0;
-  while (gear < GEARS.length - 2 && s > GEARS[gear + 1]) gear++;
-  const x = clamp((s - GEARS[gear]) / (GEARS[gear + 1] - GEARS[gear]));
-  const load = clamp(throttle);
-  const rolling = clamp(s / 2);
-  // Standing still the throttle just revs it (you can rev on the grid during the countdown).
-  const rpm = (1 - rolling) * (900 + load * 2600) + rolling * ((gear === 0 ? 1300 + x * 4600 : 2900 + x * 3300) + load * 250);
-  return { rpm, gear: gear + 1, freq: rpm / 30, cutoff: 320 + rpm * 0.22 + load * 1400, gain: 0.04 + load * 0.05 + rolling * x * 0.02 };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -220,70 +209,6 @@ export const SOUNDS = {
   },
 };
 
-// A car engine: sawtooth + square an octave down through a resonant low-pass; the player's adds grit (noise
-// band-passed at twice the firing frequency). Rivals get a stereo panner.
-function createEngine(m, out, { rich = false, pan = false } = {}) {
-  const { ctx } = m;
-  const filter = ctx.createBiquadFilter();
-  filter.type = "lowpass";
-  filter.Q.value = 2.5;
-  filter.frequency.value = 400;
-  const g = ctx.createGain();
-  g.gain.value = 0;
-  const panner = pan && ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-  filter.connect(g);
-  if (panner) g.connect(panner).connect(out);
-  else g.connect(out);
-  const saw = ctx.createOscillator();
-  saw.type = "sawtooth";
-  const sub = ctx.createOscillator();
-  sub.type = "square";
-  const subGain = ctx.createGain();
-  subGain.gain.value = 0.45;
-  saw.connect(filter);
-  sub.connect(subGain).connect(filter);
-  const sources = [saw, sub];
-  let grit = null;
-  let gritBand = null;
-  if (rich) {
-    const second = ctx.createOscillator();
-    second.type = "sawtooth";
-    second.detune.value = 9;
-    const secondGain = ctx.createGain();
-    secondGain.gain.value = 0.5;
-    second.connect(secondGain).connect(filter);
-    sources.push(second);
-    const src = ctx.createBufferSource();
-    src.buffer = m.noise;
-    src.loop = true;
-    gritBand = ctx.createBiquadFilter();
-    gritBand.type = "bandpass";
-    gritBand.Q.value = 3;
-    grit = ctx.createGain();
-    grit.gain.value = 0.25;
-    src.connect(gritBand).connect(grit).connect(g);
-    sources.push(src);
-  }
-  for (const s of sources) s.start(0);
-  return {
-    set({ freq, cutoff, gain, pan: p = 0 }, t, smooth = 0.05) {
-      const f = Math.max(20, freq);
-      saw.frequency.setTargetAtTime(f, t, smooth);
-      sub.frequency.setTargetAtTime(f / 2, t, smooth);
-      if (rich) {
-        sources[2].frequency.setTargetAtTime(f * 2, t, smooth);
-        gritBand.frequency.setTargetAtTime(f * 2, t, smooth);
-      }
-      filter.frequency.setTargetAtTime(cutoff, t, smooth);
-      g.gain.setTargetAtTime(gain, t, smooth * 1.5);
-      if (panner) panner.pan.setTargetAtTime(clamp(p, -1, 1), t, 0.08);
-    },
-    stop() {
-      for (const s of sources) s.stop();
-    },
-  };
-}
-
 // Tyre squeal: narrow band of noise plus a wobbling whine, gain follows sideways slip.
 function createSqueal(m, out) {
   const { ctx } = m;
@@ -375,12 +300,15 @@ function createMusic(m, out) {
 // ---------------------------------------------------------------------------------------------------------------
 // The live player: unlock on a gesture, follow the game, own the HUD button.
 
-export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer: coarse)").matches } = {}) {
+export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer: coarse)").matches, sampleUrl = "./audio/engine-loop.wav", engine: engineKind } = {}) {
+  // Dev flag: ?engine=a|b|c picks the engine sound (see engine-sound.js).
+  const asked = engineKind ?? new URLSearchParams(location.search).get("engine");
+  const kindWanted = ENGINES.includes(asked) ? asked : DEFAULT_ENGINE;
   const AC = window.AudioContext ?? window.webkitAudioContext;
   const prefs = loadPrefs();
   const state = {
     available: !!AC, unlocked: false, context: "none", muted: prefs.muted, music: prefs.music, sfx: prefs.sfx,
-    paused: false, played: {}, log: [], engine: { rpm: 0, gear: 1 }, rivalVoices: 0, error: null,
+    paused: false, played: {}, log: [], engine: { rpm: 0, gear: 1, kind: kindWanted }, rivalVoices: 0, error: null,
   };
   let ctx = null;
   let m = null;
@@ -393,6 +321,10 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
   let lastBrick = -10;
   let throttle = 0;
   let recording = null;
+  let engineKindUsed = null;
+  const revs = createRevs();
+  const rivalRevs = game.state.rivals.map(() => createRevs());
+  let lastFrameAt = performance.now();
 
   const now = () => performance.now() / 1000;
   const syncState = () => {
@@ -414,11 +346,18 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
       if (navigator.audioSession) navigator.audioSession.type = "ambient";
     } catch {}
     m = createMixer(ctx, prefs);
-    engine = createEngine(m, m.sfx, { rich: true });
     squeal = createSqueal(m, m.sfx);
     const voices = Math.min(game.state.rivals.length, coarse ? RIVAL_VOICES.coarse : RIVAL_VOICES.desktop);
-    rivalVoices = Array.from({ length: voices }, () => createEngine(m, m.sfx, { pan: true }));
-    state.rivalVoices = voices;
+    // The engine's worklet (or sample) loads asynchronously: a few silent milliseconds after the first tap.
+    const forCtx = ctx;
+    prepareEngine(ctx, kindWanted, sampleUrl).then(({ kind, sample }) => {
+      if (ctx !== forCtx) return;
+      engineKindUsed = kind;
+      state.engine.kind = kind;
+      engine = createEngineVoice(m, m.sfx, kind, { sample });
+      rivalVoices = Array.from({ length: voices }, (_, i) => createEngineVoice(m, m.sfx, kind, { rival: true, pan: true, sample, seed: i + 2 }));
+      state.rivalVoices = voices;
+    });
     music = createMusic(m, m.music);
     m.duck.gain.setValueAtTime(0, ctx.currentTime);
     m.duck.gain.setTargetAtTime(1, ctx.currentTime + 0.3, 0.6);
@@ -557,38 +496,44 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
 
   // Continuous voices, once per rendered frame.
   function frame(s) {
+    const nowMs = performance.now();
+    const dt = Math.min(0.1, (nowMs - lastFrameAt) / 1000);
+    lastFrameAt = nowMs;
     const target = s.finished ? 0 : Math.max(0, s.throttle ?? 0);
-    throttle += (target - throttle) * (target > throttle ? 0.25 : 0.12);
-    const n = engineNote(s.speed, throttle);
-    state.engine = { rpm: Math.round(n.rpm), gear: n.gear };
+    throttle += (target - throttle) * (1 - Math.exp(-dt / (target > throttle ? 0.05 : 0.09)));
+    const r = revs.update(s.speed, throttle, dt);
+    state.engine.rpm = Math.round(r.rpm);
+    state.engine.gear = r.gear;
     const down = (s.grounded ?? 4) >= 2;
     const slip = clamp(((s.slip ?? 0) - 3.5) / 6) * clamp(s.speed / 8);
     const squealAmount = down ? Math.max(slip, s.drifting ? 0.45 + 0.4 * clamp((s.slip ?? 0) / 8) : 0) : 0;
     const fwd = { x: Math.sin(s.player.heading), z: Math.cos(s.player.heading) };
     const rivals = s.rivals
-      .map((r) => {
-        const dx = r.x - s.player.x;
-        const dz = r.z - s.player.z;
+      .map((rv, i) => {
+        const dx = rv.x - s.player.x;
+        const dz = rv.z - s.player.z;
         const d = Math.hypot(dx, dz) || 1;
-        return { r, d, pan: (dx * -fwd.z + dz * fwd.x) / d };
+        const load = rv.finished ? 0 : 1;
+        return { rpm: rivalRevs[i].update(rv.speed ?? 0, load, dt).rpm, load, d, pan: (dx * -fwd.z + dz * fwd.x) / d };
       })
       .sort((a, b) => a.d - b.d)
       .slice(0, rivalVoices.length || (recording ? 3 : 0))
-      .map(({ r, d, pan }) => {
-        const rn = engineNote(r.speed ?? 0, r.finished ? 0 : 1);
-        return { freq: rn.freq, cutoff: rn.cutoff * 0.7, gain: (rn.gain * 0.55) / (1 + (d / 7) ** 2), pan };
-      });
-    const params = { engine: { freq: n.freq, cutoff: n.cutoff, gain: n.gain * (s.countdown > 0 || s.speed > 0.2 || throttle > 0.05 ? 1 : 0.8) }, squeal: squealAmount, rivals };
+      .map(({ rpm, load, d, pan }) => ({ rpm: Math.round(rpm), load, gain: Math.round((0.5 / (1 + (d / 7) ** 2)) * 1000) / 1000, pan: Math.round(pan * 100) / 100 }));
+    const params = { engine: { rpm: Math.round(r.rpm), load: Math.round(throttle * 100) / 100, gain: 1 }, squeal: squealAmount, rivals };
     if (recording) {
       const t = now() - recording.t0;
       const lastFrame = recording.frames.at(-1);
-      if (!lastFrame || t - lastFrame.t >= 0.05) recording.frames.push({ t, ...params });
+      if (!lastFrame || t - lastFrame.t >= 0.03) recording.frames.push({ t, ...params });
     }
     if (!ctx || ctx.state !== "running") return;
     const t = ctx.currentTime;
-    engine.set(params.engine, t);
+    const level = ENGINE_LEVEL[engineKindUsed] ?? 0;
+    engine?.set({ ...params.engine, gain: level }, t);
     squeal.set(params.squeal, t);
-    rivalVoices.forEach((v, i) => v.set(rivals[i] ?? { freq: 60, cutoff: 300, gain: 0 }, t, 0.08));
+    rivalVoices.forEach((v, i) => {
+      const rv = rivals[i];
+      v.set(rv ? { ...rv, gain: rv.gain * level } : { rpm: 900, load: 0, gain: 0 }, t);
+    });
   }
   const offUpdate = game.onUpdate(frame);
 
@@ -684,25 +629,30 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
   }
 
   // Mixes a recording (api.record) into a WAV: the same patches, the same music, rendered faster than real time.
-  async function renderOffline(rec = recording, { sampleRate = 32000, duration, music: musicLevel = prefs.music, sfx: sfxLevel = prefs.sfx } = {}) {
+  async function renderOffline(rec = recording, { sampleRate = 32000, duration, music: musicLevel = prefs.music, sfx: sfxLevel = prefs.sfx, engine: kind = engineKindUsed ?? kindWanted, events = true } = {}) {
     const OAC = window.OfflineAudioContext ?? window.webkitOfflineAudioContext;
     if (!OAC || !rec) return null;
     const length = Math.ceil((duration ?? (rec.frames.at(-1)?.t ?? 1) + 2) * sampleRate);
     const off = new OAC({ numberOfChannels: 2, length, sampleRate });
     const om = createMixer(off, { music: musicLevel, sfx: sfxLevel });
-    const oEngine = createEngine(om, om.sfx, { rich: true });
+    const ready = await prepareEngine(off, kind, sampleUrl);
+    const level = ENGINE_LEVEL[ready.kind];
+    const oEngine = createEngineVoice(om, om.sfx, ready.kind, { sample: ready.sample });
     const oSqueal = createSqueal(om, om.sfx);
-    const oRivals = [0, 1, 2].map(() => createEngine(om, om.sfx, { pan: true }));
+    const oRivals = [0, 1, 2].map((i) => createEngineVoice(om, om.sfx, ready.kind, { rival: true, pan: true, sample: ready.sample, seed: i + 2 }));
     const end = length / sampleRate;
     const oMusic = createMusic(om, om.music);
     oMusic.start(0.3);
     oMusic.scheduleUntil(end);
     for (const f of rec.frames) {
-      oEngine.set(f.engine, f.t);
+      oEngine.set({ ...f.engine, gain: level }, f.t);
       oSqueal.set(f.squeal, f.t);
-      oRivals.forEach((v, i) => v.set(f.rivals[i] ?? { freq: 60, cutoff: 300, gain: 0 }, f.t, 0.08));
+      oRivals.forEach((v, i) => {
+        const rv = f.rivals[i];
+        v.set(rv ? { ...rv, gain: rv.gain * level } : { rpm: 900, load: 0, gain: 0 }, f.t);
+      });
     }
-    for (const e of rec.events) {
+    for (const e of events ? rec.events : []) {
       if (e.t >= end) continue;
       const duck = SOUNDS[e.name](om, om.sfx, e.t, e.opts);
       if (duck) om.duckMusic(e.t, duck);

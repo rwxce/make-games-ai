@@ -134,7 +134,7 @@ export async function mountGame(root, { mode = "art", attract = false, strings =
   window.__game = game;
   // Sound is its own chunk; the AudioContext waits for the first tap or key (see audio.js).
   import("./audio.js")
-    .then(({ createAudio }) => (game.audio = createAudio(root, game)))
+    .then(({ createAudio }) => (game.audio = createAudio(root, game, { sampleUrl: new URL("../audio/engine-loop.wav", new URL(assets.models ?? "./models/", location.href)).href })))
     .catch((error) => console.warn("audio did not load; playing without sound", error));
 
   const $ = (sel) => root.querySelector(sel);
