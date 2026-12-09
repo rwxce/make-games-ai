@@ -35,7 +35,15 @@
     "testingBody": "El piloto que ves arriba también corre en la CI. Tiene que pasar los puntos de control antes de que se publique una versión, cronometrado con el tiempo del juego para que una máquina lenta no pueda provocar un falso fallo.",
     "artTag": "Arte",
     "artTitle": "Un coche de Blender con ruedas que se mueven",
-    "artBody": "Modelado con Blender MCP, con cada rueda en su propio nodo para que gire, cambie de dirección y acompañe a la suspensión."
+    "artBody": "Modelado con Blender MCP, con cada rueda en su propio nodo para que gire, cambie de dirección y acompañe a la suspensión.",
+    "vizPhysicsChip": "raycast × 4",
+    "vizWorldMesh": "malla",
+    "vizWorldCollider": "colisión",
+    "vizWorldChip": "los mismos números",
+    "vizTestingLabel": "PILOTO AUTOMÁTICO · CI",
+    "vizTestingPass": "SUPERADO",
+    "vizTestingTime": "cronometrado con el tiempo del juego",
+    "vizTestingChip": "en cada versión"
   },
   "method": {
     "eyebrow": "El método",
@@ -52,7 +60,21 @@
     "artTitle": "Arte que encaja",
     "artBody": "Cambia las cajas por modelos gratuitos de Kenney o Quaternius, a la escala de tu jugador, para que el coche nunca acabe del tamaño de una casa.",
     "polishTitle": "Pulir y grabar",
-    "polishBody": "Brillo y posprocesado, modelos más ligeros y clips de la IA jugando, listos para publicar."
+    "polishBody": "Brillo y posprocesado, modelos más ligeros y clips de la IA jugando, listos para publicar.",
+    "vizPrompt": "un coche de rally dando vueltas a una isla",
+    "vizWins": "¿cómo se gana?",
+    "vizLoses": "¿cómo se pierde?",
+    "vizControl": "¿qué controlas?",
+    "vizLevel": "NIVEL_01 · JUGABLE",
+    "vizSpeed": "velocidad",
+    "vizGrip": "agarre",
+    "vizDrift": "derrape",
+    "vizReload": "recarga en caliente",
+    "vizScore": "puntuación ok · capturas guardadas",
+    "vizFails": "¿falla? vuelve al 03",
+    "vizPlayer": "jugador",
+    "vizHouse": "del tamaño de una casa",
+    "vizFits": "a la escala del jugador"
   },
   "stack": {
     "eyebrow": "Las herramientas",
@@ -77,7 +99,13 @@
     "effekseerTag": "Opcional · efectos",
     "effekseerBody": "Explosiones, fuego y humo hechos con un editor de efectos gratuito y reproducidos en el navegador.",
     "blenderTag": "Cuando ningún pack lo tiene",
-    "blenderBody": "Tu agente modela en Blender la pieza que falta y la coloca en tu nivel."
+    "blenderBody": "Tu agente modela en Blender la pieza que falta y la coloca en tu nivel.",
+    "vizRigid": "sólido rígido",
+    "vizRaw": "sin efectos",
+    "vizBloom": "bloom + viñeta",
+    "vizDriving": "LA IA CONDUCE",
+    "vizDevice": "en el dispositivo",
+    "vizLevel": "→ a tu nivel"
   },
   "routes": {
     "eyebrow": "Tres caminos",

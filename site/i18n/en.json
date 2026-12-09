@@ -35,7 +35,15 @@
     "testingBody": "The driver you see above also runs in CI. It has to clear the checkpoints before a build ships, timed on game time so slow machines can't fake a failure.",
     "artTag": "Art",
     "artTitle": "A Blender car with moving wheels",
-    "artBody": "Modelled through Blender MCP, with each wheel split into its own node so it spins, steers and rides the suspension."
+    "artBody": "Modelled through Blender MCP, with each wheel split into its own node so it spins, steers and rides the suspension.",
+    "vizPhysicsChip": "ray-cast × 4",
+    "vizWorldMesh": "mesh",
+    "vizWorldCollider": "collider",
+    "vizWorldChip": "same numbers",
+    "vizTestingLabel": "AUTOPILOT · CI",
+    "vizTestingPass": "PASS",
+    "vizTestingTime": "timed on game time",
+    "vizTestingChip": "every build"
   },
   "method": {
     "eyebrow": "The method",
@@ -52,7 +60,21 @@
     "artTitle": "Art that fits",
     "artBody": "Swap boxes for free Kenney or Quaternius models, scaled to your player, so the car is never the size of a house.",
     "polishTitle": "Polish and film",
-    "polishBody": "Glow and post-processing, smaller models, and clips of the AI playing, ready to post."
+    "polishBody": "Glow and post-processing, smaller models, and clips of the AI playing, ready to post.",
+    "vizPrompt": "a rally car racing round an island",
+    "vizWins": "what wins?",
+    "vizLoses": "what loses?",
+    "vizControl": "what do you control?",
+    "vizLevel": "LEVEL_01 · PLAYABLE",
+    "vizSpeed": "speed",
+    "vizGrip": "grip",
+    "vizDrift": "drift",
+    "vizReload": "hot reload",
+    "vizScore": "score ok · screenshots saved",
+    "vizFails": "fails? back to 03",
+    "vizPlayer": "player",
+    "vizHouse": "size of a house",
+    "vizFits": "scaled to the player"
   },
   "stack": {
     "eyebrow": "The stack",
@@ -77,7 +99,13 @@
     "effekseerTag": "Optional · effects",
     "effekseerBody": "Explosions, fire and smoke made in a free effects editor, played in the browser.",
     "blenderTag": "When no pack has it",
-    "blenderBody": "Your agent models the missing piece in Blender, then drops it into your level."
+    "blenderBody": "Your agent models the missing piece in Blender, then drops it into your level.",
+    "vizRigid": "rigid body",
+    "vizRaw": "raw",
+    "vizBloom": "bloom + vignette",
+    "vizDriving": "AI DRIVING",
+    "vizDevice": "on device",
+    "vizLevel": "→ your level"
   },
   "routes": {
     "eyebrow": "Three routes",

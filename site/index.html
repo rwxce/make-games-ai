@@ -88,10 +88,85 @@
       <span class="eyebrow" data-reveal data-i18n="notes.eyebrow">Inside the demo</span>
       <h2 data-reveal data-i18n="notes.title">One island, four tricks the skill teaches.</h2>
       <div class="notes">
-        <article class="note-card" data-reveal style="--i:0"><span class="tag" data-i18n="notes.physicsTag">Physics</span><h3 data-i18n="notes.physicsTitle">Real suspension</h3><p data-i18n="notes.physicsBody">Rapier's ray-cast vehicle: four wheels on springs, grip that lets go when you pull the handbrake, and bricks that are real rigid bodies.</p></article>
-        <article class="note-card" data-reveal style="--i:1"><span class="tag" data-i18n="notes.worldTag">World</span><h3 data-i18n="notes.worldTitle">An island from one function</h3><p data-i18n="notes.worldBody">One height function shapes the hills around the road. The same numbers feed the collision and the mesh, so what you see is what you hit.</p></article>
-        <article class="note-card star" data-reveal style="--i:2"><span class="tag" data-i18n="notes.testingTag">Testing</span><h3 data-i18n="notes.testingTitle">The autopilot is the playtest</h3><p data-i18n="notes.testingBody">The driver you see above also runs in CI. It has to clear the checkpoints before a build ships, timed on game time so slow machines can't fake a failure.</p></article>
-        <article class="note-card" data-reveal style="--i:3"><span class="tag" data-i18n="notes.artTag">Art</span><h3 data-i18n="notes.artTitle">A Blender car with moving wheels</h3><p data-i18n="notes.artBody">Modelled through Blender MCP, with each wheel split into its own node so it spins, steers and rides the suspension.</p></article>
+        <article class="note-card" data-reveal style="--i:0">
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 256 200">
+              <g class="a-road"><path d="M-128 170q32-12 64 0t64 0t64 0t64 0t64 0t64 0t64 0V200H-128Z" fill="#22153a"/><path d="M-128 170q32-12 64 0t64 0t64 0t64 0t64 0t64 0t64 0" fill="none" stroke="#3a2a5c" stroke-width="3"/></g>
+              <g class="a-fall fb"><rect x="208" y="146" width="24" height="13" rx="2" fill="#ffc53d"/><rect x="212" y="142" width="6" height="4" rx="1" fill="#ffc53d"/><rect x="222" y="142" width="6" height="4" rx="1" fill="#ffc53d"/></g>
+              <g class="a-fall fb" style="animation-delay:1.3s"><rect x="222" y="130" width="24" height="13" rx="2" fill="#ff4d6d"/><rect x="226" y="126" width="6" height="4" rx="1" fill="#ff4d6d"/><rect x="236" y="126" width="6" height="4" rx="1" fill="#ff4d6d"/></g>
+              <g class="a-dash" stroke="#ff5a1f" stroke-width="1.5" stroke-dasharray="4 5"><path d="M58 112V168M190 112V168"/></g>
+              <g fill="none" stroke="#c9b9e6" stroke-width="2" stroke-linejoin="round"><polyline class="a-spring" points="84,110 78,115 90,120 78,125 90,130 78,135 90,140 84,145"/><polyline class="a-spring" points="164,110 158,115 170,120 158,125 170,130 158,135 170,140 164,145"/></g>
+              <g class="a-bob"><rect x="94" y="52" width="10" height="6" rx="1.5" fill="#ff5a1f"/><rect x="134" y="52" width="10" height="6" rx="1.5" fill="#ff5a1f"/><rect x="86" y="57" width="66" height="28" rx="6" fill="#ff5a1f"/><rect x="96" y="63" width="46" height="14" rx="3" fill="#170d26"/><rect x="54" y="82" width="140" height="30" rx="8" fill="#ff5a1f"/><rect x="60" y="92" width="12" height="6" rx="2" fill="#ffc53d"/></g>
+              <g><circle cx="84" cy="154" r="14" fill="#1e0f08" stroke="#3a2a5c" stroke-width="2"/><g class="a-spin fb"><circle cx="84" cy="154" r="4" fill="#fff6ec"/><path d="M84 144v20M74 154h20" stroke="#fff6ec" stroke-width="1.5" opacity=".5"/></g></g>
+              <g><circle cx="164" cy="154" r="14" fill="#1e0f08" stroke="#3a2a5c" stroke-width="2"/><g class="a-spin fb"><circle cx="164" cy="154" r="4" fill="#fff6ec"/><path d="M164 144v20M154 154h20" stroke="#fff6ec" stroke-width="1.5" opacity=".5"/></g></g>
+            </svg>
+            <span class="viz-chip" data-i18n="notes.vizPhysicsChip">ray-cast × 4</span>
+          </div>
+          <div class="card-body"><span class="tag" data-i18n="notes.physicsTag">Physics</span><h3 data-i18n="notes.physicsTitle">Real suspension</h3><p data-i18n="notes.physicsBody">Rapier's ray-cast vehicle: four wheels on springs, grip that lets go when you pull the handbrake, and bricks that are real rigid bodies.</p></div>
+        </article>
+        <article class="note-card" data-reveal style="--i:1">
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 256 200">
+              <polygon points="0,130 26,112 51,98 77,106 102,124 128,136 154,128 179,104 205,88 230,96 256,118 256,200 0,200" fill="#22153a"/>
+              <path d="M26 112V200M51 98V200M77 106V200M102 124V200M128 136V200M154 128V200M179 104V200M205 88V200M230 96V200M0 130L26 200M26 112L51 200M51 98L77 200M77 106L102 200M102 124L128 200M128 136L154 200M154 128L179 200M179 104L205 200M205 88L230 200M230 96L256 200" stroke="#3a2a5c"/>
+              <g class="a-scan"><path d="M0 40V200" stroke="#ffc53d" opacity=".45"/><circle cy="40" r="3" fill="#ffc53d"/></g>
+              <polyline points="0,130 26,112 51,98 77,106 102,124 128,136 154,128 179,104 205,88 230,96 256,118" fill="none" stroke="#ff5a1f" stroke-width="3" stroke-linejoin="round"/>
+              <polyline class="a-march" points="0,130 26,112 51,98 77,106 102,124 128,136 154,128 179,104 205,88 230,96 256,118" fill="none" stroke="#ffc53d" stroke-width="2" stroke-dasharray="5 4"/>
+              <g class="a-vtx" fill="#fff6ec"><circle cx="26" cy="112" r="2.5"/><circle cx="51" cy="98" r="2.5"/><circle cx="77" cy="106" r="2.5"/><circle cx="102" cy="124" r="2.5"/><circle cx="128" cy="136" r="2.5"/><circle cx="154" cy="128" r="2.5"/><circle cx="179" cy="104" r="2.5"/><circle cx="205" cy="88" r="2.5"/><circle cx="230" cy="96" r="2.5"/></g>
+              <circle class="a-ride" r="7" fill="#fff6ec" stroke="#170d26" stroke-width="2"/>
+              <text x="14" y="62" font-size="15" font-weight="700" fill="#ffc53d">heightAt(x, z)</text>
+              <g font-size="9" fill="#c9b9e6"><path d="M160 22h16" stroke="#ff5a1f" stroke-width="3"/><text x="182" y="25" data-i18n="notes.vizWorldMesh">mesh</text><path d="M160 38h16" stroke="#ffc53d" stroke-width="2" stroke-dasharray="4 3"/><text x="182" y="41" data-i18n="notes.vizWorldCollider">collider</text></g>
+            </svg>
+            <span class="viz-chip is-bottom" data-i18n="notes.vizWorldChip">same numbers</span>
+          </div>
+          <div class="card-body"><span class="tag" data-i18n="notes.worldTag">World</span><h3 data-i18n="notes.worldTitle">An island from one function</h3><p data-i18n="notes.worldBody">One height function shapes the hills around the road. The same numbers feed the collision and the mesh, so what you see is what you hit.</p></div>
+        </article>
+        <article class="note-card star" data-reveal style="--i:2">
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 256 200">
+              <path d="M80 40H176A50 50 0 0 1 226 90V110A50 50 0 0 1 176 160H80A50 50 0 0 1 30 110V90A50 50 0 0 1 80 40Z" fill="none" stroke="#3a2a5c" stroke-width="18"/>
+              <path d="M80 40H176A50 50 0 0 1 226 90V110A50 50 0 0 1 176 160H80A50 50 0 0 1 30 110V90A50 50 0 0 1 80 40Z" fill="none" stroke="#fff6ec" stroke-dasharray="4 6" opacity=".3"/>
+              <g>
+                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(128 40)" style="animation-delay:.35s"/>
+                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(182.6 40.4) rotate(8)" style="animation-delay:.75s"/>
+                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(223 73) rotate(70)" style="animation-delay:1.15s"/>
+                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(223 127) rotate(110)" style="animation-delay:1.55s"/>
+                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(182.6 159.6) rotate(172)" style="animation-delay:1.95s"/>
+                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(128 160)" style="animation-delay:2.35s"/>
+                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(73.4 159.6) rotate(188)" style="animation-delay:2.75s"/>
+                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(33 127) rotate(250)" style="animation-delay:3.15s"/>
+                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(33 73) rotate(290)" style="animation-delay:3.55s"/>
+                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(73.4 40.4) rotate(352)" style="animation-delay:3.95s"/>
+              </g>
+              <rect class="a-lap" x="-5" y="-3" width="10" height="6" rx="2" fill="#9b5de5" style="animation-delay:-3.25s;--at:12%"/>
+              <rect class="a-lap" x="-5" y="-3" width="10" height="6" rx="2" fill="#00bbf9" style="animation-delay:-3.6s;--at:22%"/>
+              <rect class="a-lap" x="-5" y="-3" width="10" height="6" rx="2" fill="#ff4d6d" style="animation-delay:-.4s;--at:40%"/>
+              <g class="a-lap glow" style="--at:31%"><rect x="-7" y="-4" width="14" height="8" rx="2" fill="#ff5a1f"/><rect x="2" y="-3" width="3" height="6" rx="1" fill="#fff6ec"/></g>
+              <text x="128" y="80" text-anchor="middle" font-size="9" letter-spacing="1.2" fill="#c9b9e6" data-i18n="notes.vizTestingLabel">AUTOPILOT · CI</text>
+              <g class="a-pass"><rect x="80" y="92" width="96" height="22" rx="11" fill="#ff5a1f"/><text x="128" y="107" text-anchor="middle" font-size="10" font-weight="700" fill="#1e0f08">✓ <tspan data-i18n="notes.vizTestingPass">PASS</tspan></text></g>
+              <text x="128" y="132" text-anchor="middle" font-size="7.5" fill="#8f7fb0" data-i18n="notes.vizTestingTime">timed on game time</text>
+            </svg>
+            <span class="viz-chip is-hot" data-i18n="notes.vizTestingChip">every build</span>
+          </div>
+          <div class="card-body"><span class="tag" data-i18n="notes.testingTag">Testing</span><h3 data-i18n="notes.testingTitle">The autopilot is the playtest</h3><p data-i18n="notes.testingBody">The driver you see above also runs in CI. It has to clear the checkpoints before a build ships, timed on game time so slow machines can't fake a failure.</p></div>
+        </article>
+        <article class="note-card" data-reveal style="--i:3">
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 256 200">
+              <g class="a-lbl" stroke="#c9b9e6" stroke-dasharray="2 3"><path d="M44 118v32M118 118v32"/></g>
+              <rect x="56" y="62" width="10" height="6" rx="1.5" fill="#ff5a1f"/><rect x="92" y="62" width="10" height="6" rx="1.5" fill="#ff5a1f"/><rect x="46" y="67" width="66" height="26" rx="5" fill="#ff5a1f"/><rect x="56" y="73" width="46" height="13" rx="2" fill="#170d26"/><rect x="16" y="90" width="130" height="28" rx="6" fill="#ff5a1f"/>
+              <text class="a-lbl" x="81" y="52" text-anchor="middle" font-size="9" fill="#ffc53d">Chassis</text>
+              <g class="a-split"><circle cx="44" cy="126" r="14" fill="#1e0f08" stroke="#fff6ec" stroke-width="1.5"/><g class="a-spin fb"><circle cx="44" cy="126" r="4" fill="#fff6ec"/><path d="M44 116v20M34 126h20" stroke="#fff6ec" stroke-width="1.5" opacity=".5"/></g><text class="a-lbl" x="44" y="156" text-anchor="middle" font-size="9" fill="#ffc53d">WheelRL</text></g>
+              <g class="a-split" style="animation-delay:.12s"><circle cx="118" cy="126" r="14" fill="#1e0f08" stroke="#fff6ec" stroke-width="1.5"/><g class="a-spin fb"><circle cx="118" cy="126" r="4" fill="#fff6ec"/><path d="M118 116v20M108 126h20" stroke="#fff6ec" stroke-width="1.5" opacity=".5"/></g><text class="a-lbl" x="118" y="156" text-anchor="middle" font-size="9" fill="#ffc53d">WheelFL</text></g>
+              <rect x="166" y="40" width="80" height="146" rx="8" fill="#22153a" stroke="#3a2a5c"/>
+              <text x="174" y="56" font-size="8" letter-spacing="1" fill="#8f7fb0">OUTLINER</text>
+              <rect class="a-hl" x="167" y="100" width="78" height="76" fill="#ff5a1f"/>
+              <g font-size="9" fill="#fff6ec"><path d="M174 70h6l-3 4z" fill="#c9b9e6"/><text x="184" y="74">BrickCar</text><rect x="184" y="84" width="6" height="6" rx="1" fill="#ff5a1f"/><text x="194" y="90">Chassis</text><g fill="#ffc53d"><rect x="184" y="102" width="6" height="6" rx="3"/><rect x="184" y="120" width="6" height="6" rx="3"/><rect x="184" y="138" width="6" height="6" rx="3"/><rect x="184" y="156" width="6" height="6" rx="3"/></g><text x="194" y="108">WheelFL</text><text x="194" y="126">WheelFR</text><text x="194" y="144">WheelRL</text><text x="194" y="162">WheelRR</text></g>
+            </svg>
+            <span class="viz-chip">Blender MCP</span>
+          </div>
+          <div class="card-body"><span class="tag" data-i18n="notes.artTag">Art</span><h3 data-i18n="notes.artTitle">A Blender car with moving wheels</h3><p data-i18n="notes.artBody">Modelled through Blender MCP, with each wheel split into its own node so it spins, steers and rides the suspension.</p></div>
+        </article>
       </div>
     </div>
   </section>
@@ -102,12 +177,97 @@
       <h2 data-i18n="method.title">Code is the rules. Art comes later.</h2>
       <p class="sub" data-i18n="method.sub">Most AI-made games stall at grey boxes because nobody painted the art. This skill turns that into a plan: one check-in per step, and you approve each one before it moves on.</p>
       <ol class="steps" data-reveal>
-        <li><h3 data-i18n="method.describeTitle">Describe it</h3><p data-i18n="method.describeBody">One sentence is enough: "a rally car racing round an island". Your agent asks what wins, what loses and what you control.</p></li>
-        <li><h3 data-i18n="method.greyTitle">Grey boxes</h3><p data-i18n="method.greyBody">A playable level with plain shapes in minutes. Walk, jump, shoot and score work before anything looks good.</p></li>
-        <li><h3 data-i18n="method.funTitle">Make it fun</h3><p data-i18n="method.funBody">Tune speed, timing and feel while changes are cheap. Every save reloads in place with Vite.</p></li>
-        <li><h3 data-i18n="method.playtestTitle">An AI plays it</h3><p data-i18n="method.playtestBody">Playwright drives the controls, checks the score and saves screenshots. A broken build never reaches you.</p></li>
-        <li><h3 data-i18n="method.artTitle">Art that fits</h3><p data-i18n="method.artBody">Swap boxes for free Kenney or Quaternius models, scaled to your player, so the car is never the size of a house.</p></li>
-        <li><h3 data-i18n="method.polishTitle">Polish and film</h3><p data-i18n="method.polishBody">Glow and post-processing, smaller models, and clips of the AI playing, ready to post.</p></li>
+        <li>
+          <div class="viz viz-chat" aria-hidden="true">
+            <p class="chat-you"><span class="a-type" data-i18n="method.vizPrompt">a rally car racing round an island</span></p>
+            <p class="chat-dots a-think"><i></i><i></i><i></i></p>
+            <p class="chat-asks"><span class="a-ask" data-i18n="method.vizWins">what wins?</span><span class="a-ask" style="animation-delay:.25s" data-i18n="method.vizLoses">what loses?</span><span class="a-ask" style="animation-delay:.5s" data-i18n="method.vizControl">what do you control?</span></p>
+          </div>
+          <div class="card-body"><h3 data-i18n="method.describeTitle">Describe it</h3><p data-i18n="method.describeBody">One sentence is enough: "a rally car racing round an island". Your agent asks what wins, what loses and what you control.</p></div>
+        </li>
+        <li>
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 352 170">
+              <text x="16" y="26" font-size="10" letter-spacing="1" fill="#8f7fb0" data-i18n="method.vizLevel">LEVEL_01 · PLAYABLE</text>
+              <rect x="20" y="128" width="96" height="42" fill="#5d5470"/><rect x="20" y="128" width="96" height="4" fill="#a79fb5"/>
+              <rect x="128" y="104" width="76" height="66" fill="#6f6585"/><rect x="128" y="104" width="76" height="4" fill="#a79fb5"/>
+              <rect x="216" y="80" width="62" height="90" fill="#8a8299"/><rect x="216" y="80" width="62" height="4" fill="#bdb6c8"/>
+              <rect x="290" y="118" width="48" height="52" fill="#5d5470"/><rect x="290" y="118" width="48" height="4" fill="#a79fb5"/>
+              <g class="a-coin"><rect x="160" y="70" width="10" height="10" fill="#ffc53d" transform="rotate(45 165 75)"/></g>
+              <g class="a-coin" style="animation-name:v-coin2"><rect x="242" y="46" width="10" height="10" fill="#ffc53d" transform="rotate(45 247 51)"/></g>
+              <g class="a-spin slow fb"><rect x="300" y="92" width="16" height="16" fill="none" stroke="#ff4d6d" stroke-width="2"/></g>
+              <g class="a-jump"><rect x="50" y="104" width="16" height="24" rx="8" fill="#ff5a1f"/><rect x="58" y="110" width="5" height="4" rx="1" fill="#1e0f08"/></g>
+            </svg>
+          </div>
+          <div class="card-body"><h3 data-i18n="method.greyTitle">Grey boxes</h3><p data-i18n="method.greyBody">A playable level with plain shapes in minutes. Walk, jump, shoot and score work before anything looks good.</p></div>
+        </li>
+        <li>
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 352 170">
+              <g font-size="11" fill="#c9b9e6"><text x="20" y="40" data-i18n="method.vizSpeed">speed</text><text x="20" y="80" data-i18n="method.vizGrip">grip</text><text x="20" y="120" data-i18n="method.vizDrift">drift</text></g>
+              <g stroke-linecap="round" stroke-width="5"><path d="M96 36H316M96 76H316M96 116H316" stroke="#3a2a5c"/><path class="a-fill" d="M96 36H316" stroke="#ff5a1f"/><path class="a-fill" d="M96 76H316" stroke="#ff5a1f" style="--from:.65;--to:.35;animation-duration:3.8s"/><path class="a-fill" d="M96 116H316" stroke="#ff5a1f" style="--from:.2;--to:.7;animation-duration:2.6s"/></g>
+              <g fill="#fff6ec" stroke="#170d26" stroke-width="2"><circle class="a-knob" cx="96" cy="36" r="8"/><circle class="a-knob" cx="96" cy="76" r="8" style="--from:.65;--to:.35;animation-duration:3.8s"/><circle class="a-knob" cx="96" cy="116" r="8" style="--from:.2;--to:.7;animation-duration:2.6s"/></g>
+            </svg>
+            <span class="viz-chip is-reload" data-i18n="method.vizReload">hot reload</span>
+          </div>
+          <div class="card-body"><h3 data-i18n="method.funTitle">Make it fun</h3><p data-i18n="method.funBody">Tune speed, timing and feel while changes are cheap. Every save reloads in place with Vite.</p></div>
+        </li>
+        <li class="star">
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 352 170">
+              <g font-size="12" font-weight="700" fill="#fff6ec" text-anchor="middle">
+                <rect class="a-key" x="52" y="26" width="32" height="30" rx="6" stroke="#3a2a5c"/><text x="68" y="46">W</text>
+                <rect class="a-key" x="16" y="62" width="32" height="30" rx="6" stroke="#3a2a5c" style="animation-delay:.8s"/><text x="32" y="82">A</text>
+                <rect class="a-key" x="52" y="62" width="32" height="30" rx="6" stroke="#3a2a5c" style="animation-delay:1.6s"/><text x="68" y="82">S</text>
+                <rect class="a-key" x="88" y="62" width="32" height="30" rx="6" stroke="#3a2a5c" style="animation-delay:1.2s"/><text x="104" y="82">D</text>
+              </g>
+              <g class="a-shot fb"><rect x="144" y="26" width="58" height="44" rx="4" fill="#0d0718" stroke="#3a2a5c"/><rect x="144" y="26" width="58" height="20" rx="4" fill="#3a2a5c" opacity=".6"/><path d="M150 70L170 48L186 70" fill="#22153a"/><rect x="166" y="56" width="10" height="6" rx="1" fill="#ff5a1f"/></g>
+              <g class="a-shot fb" style="animation-delay:.5s"><rect x="210" y="26" width="58" height="44" rx="4" fill="#0d0718" stroke="#3a2a5c"/><rect x="210" y="26" width="58" height="20" rx="4" fill="#3a2a5c" opacity=".6"/><path d="M216 70L240 46L262 70" fill="#22153a"/><rect x="236" y="58" width="10" height="6" rx="1" fill="#ff5a1f"/></g>
+              <g class="a-shot fb" style="animation-delay:1s"><rect x="276" y="26" width="58" height="44" rx="4" fill="#0d0718" stroke="#3a2a5c"/><rect x="276" y="26" width="58" height="20" rx="4" fill="#3a2a5c" opacity=".6"/><path d="M282 70L300 52L328 70" fill="#22153a"/><rect x="304" y="60" width="10" height="6" rx="1" fill="#ff5a1f"/></g>
+              <g fill="#ff5a1f"><circle class="a-ok fb" cx="198" cy="30" r="8" style="animation-delay:.1s"/><circle class="a-ok fb" cx="264" cy="30" r="8" style="animation-delay:.6s"/><circle class="a-ok fb" cx="330" cy="30" r="8" style="animation-delay:1.1s"/></g>
+              <g fill="none" stroke="#1e0f08" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="a-ok" d="M194 30l3 3 5-6" style="animation-delay:.1s"/><path class="a-ok" d="M260 30l3 3 5-6" style="animation-delay:.6s"/><path class="a-ok" d="M326 30l3 3 5-6" style="animation-delay:1.1s"/></g>
+              <g font-size="11"><text x="16" y="114" fill="#8f7fb0">$ pnpm playtest</text><text x="16" y="134" fill="#fff6ec" data-i18n="method.vizScore">score ok · screenshots saved</text></g>
+              <rect x="206" y="142" width="132" height="20" rx="10" fill="none" stroke="#ffc53d" stroke-dasharray="3 3"/>
+              <text x="272" y="155.5" text-anchor="middle" font-size="9" fill="#ffc53d" data-i18n="method.vizFails">fails? back to 03</text>
+            </svg>
+          </div>
+          <div class="card-body"><h3 data-i18n="method.playtestTitle">An AI plays it</h3><p data-i18n="method.playtestBody">Playwright drives the controls, checks the score and saves screenshots. A broken build never reaches you.</p></div>
+        </li>
+        <li>
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 352 170">
+              <text x="16" y="26" font-size="10" fill="#8f7fb0">kit/scale-fit.js</text>
+              <path d="M0 142H352" stroke="#3a2a5c" stroke-width="2"/>
+              <path d="M30 142V62M26 142h8M26 122h6M26 102h8M26 82h6M26 62h8" stroke="#3a2a5c"/>
+              <rect x="104" y="104" width="16" height="38" rx="8" fill="#c9b9e6"/>
+              <text x="112" y="96" text-anchor="middle" font-size="9" fill="#c9b9e6" data-i18n="method.vizPlayer">player</text>
+              <rect class="a-box" x="166" y="106" width="92" height="36" fill="#8a8299"/>
+              <g class="a-car"><rect x="166" y="112" width="92" height="20" rx="4" fill="#ff5a1f"/><rect x="184" y="96" width="50" height="18" rx="4" fill="#ff5a1f"/><rect x="192" y="100" width="34" height="9" rx="2" fill="#170d26"/><circle cx="186" cy="133" r="9" fill="#1e0f08"/><circle cx="186" cy="133" r="3" fill="#fff6ec"/><circle cx="238" cy="133" r="9" fill="#1e0f08"/><circle cx="238" cy="133" r="3" fill="#fff6ec"/></g>
+              <g class="a-big"><rect x="182" y="22" width="156" height="22" rx="11" fill="#22153a" stroke="#ff4d6d"/><text x="260" y="37" text-anchor="middle" font-size="10" fill="#ff4d6d" data-i18n="method.vizHouse">size of a house</text></g>
+              <g class="a-fit"><rect x="182" y="22" width="156" height="22" rx="11" fill="#22153a" stroke="#ffc53d"/><text x="260" y="37" text-anchor="middle" font-size="10" fill="#ffc53d" data-i18n="method.vizFits">scaled to the player</text></g>
+            </svg>
+          </div>
+          <div class="card-body"><h3 data-i18n="method.artTitle">Art that fits</h3><p data-i18n="method.artBody">Swap boxes for free Kenney or Quaternius models, scaled to your player, so the car is never the size of a house.</p></div>
+        </li>
+        <li>
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 352 170">
+              <defs><filter id="viz-blur-9" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter><radialGradient id="viz-vignette" r="70%"><stop offset="55%" stop-color="#170d26" stop-opacity="0"/><stop offset="100%" stop-color="#170d26" stop-opacity=".9"/></radialGradient></defs>
+              <path d="M-10 118Q120 92 176 100T362 86" fill="none" stroke="#3a2a5c" stroke-width="10"/>
+              <circle class="a-bloom fb" cx="176" cy="78" r="26" fill="#ff5a1f" filter="url(#viz-blur-9)"/><circle cx="176" cy="78" r="9" fill="#ffc53d"/>
+              <circle class="a-bloom fb" cx="96" cy="64" r="14" fill="#ff4d6d" filter="url(#viz-blur-9)" style="animation-delay:.8s"/><circle cx="96" cy="64" r="4" fill="#fff6ec"/>
+              <circle class="a-bloom fb" cx="262" cy="58" r="14" fill="#ffc53d" filter="url(#viz-blur-9)" style="animation-delay:1.4s"/><circle cx="262" cy="58" r="4" fill="#fff6ec"/>
+              <rect width="352" height="170" fill="url(#viz-vignette)"/>
+              <path d="M20 34V18h16M316 18h16v16M332 108v16h-16M36 124H20v-16" fill="none" stroke="#fff6ec" stroke-width="2"/>
+              <circle class="a-rec" cx="48" cy="32" r="4.5" fill="#ff4d6d"/>
+              <text x="58" y="36" font-size="10" font-weight="700" fill="#fff6ec">REC</text>
+              <text x="322" y="36" text-anchor="end" font-size="10" fill="#c9b9e6">clip_01.webm</text>
+              <rect x="40" y="144" width="272" height="8" rx="4" fill="#3a2a5c"/><rect x="40" y="144" width="70" height="8" rx="4" fill="#ff5a1f"/><rect x="118" y="144" width="96" height="8" rx="4" fill="#ffc53d"/><rect x="222" y="144" width="56" height="8" rx="4" fill="#ff4d6d"/>
+              <rect class="a-head" x="39" y="138" width="2" height="20" fill="#fff6ec"/>
+            </svg>
+          </div>
+          <div class="card-body"><h3 data-i18n="method.polishTitle">Polish and film</h3><p data-i18n="method.polishBody">Glow and post-processing, smaller models, and clips of the AI playing, ready to post.</p></div>
+        </li>
       </ol>
     </div>
   </section>
@@ -118,16 +278,146 @@
       <h2 data-i18n="stack.title">Nine free libraries do the heavy lifting.</h2>
       <p class="sub" data-i18n="stack.sub">All open source, all in the browser. The skill pins exact versions and only adds the optional ones when your game needs them.</p>
       <div class="cards" data-reveal>
-        <a class="card" href="https://threejs.org/"><span class="tag" data-i18n="stack.threeTag">Drawing</span><h3>Three.js</h3><p data-i18n="stack.threeBody">Renders the 3D world with WebGL, right in the browser.</p></a>
-        <a class="card" href="https://rapier.rs/"><span class="tag" data-i18n="stack.rapierTag">Physics</span><h3>Rapier</h3><p data-i18n="stack.rapierBody">The car rides on real suspension and every brick is a rigid body. Rapier does the math.</p></a>
-        <a class="card" href="https://github.com/pmndrs/postprocessing"><span class="tag" data-i18n="stack.postTag">Look</span><h3>postprocessing</h3><p data-i18n="stack.postBody">The glow. Bloom and vignette in a single pass.</p></a>
-        <a class="card" href="https://vite.dev/"><span class="tag" data-i18n="stack.viteTag">Speed</span><h3>Vite</h3><p data-i18n="stack.viteBody">Hit save and the game updates before you look up.</p></a>
-        <a class="card star" href="https://playwright.dev/"><span class="tag" data-i18n="stack.playwrightTag">The trick</span><h3>Playwright</h3><p data-i18n="stack.playwrightBody">The AI plays your game to test it and films the clips for your videos.</p></a>
-        <a class="card" href="https://meshoptimizer.org/"><span class="tag" data-i18n="stack.meshoptTag">Optional</span><h3>meshoptimizer</h3><p data-i18n="stack.meshoptBody">Shrinks 3D models so the game loads fast.</p></a>
-        <a class="card" href="https://huggingface.co/docs/transformers.js"><span class="tag" data-i18n="stack.transformersTag">Optional</span><h3>Transformers.js</h3><p data-i18n="stack.transformersBody">Runs AI models on the player's own computer, such as turning a photo into a game piece.</p></a>
-        <a class="card" href="https://github.com/isaac-mason/recast-navigation-js"><span class="tag" data-i18n="stack.recastTag">Optional · enemies</span><h3>Recast</h3><p data-i18n="stack.recastBody">Navmesh pathfinding, the library Godot uses inside. Enemies find their way round obstacles that appear mid-game.</p></a>
-        <a class="card" href="https://github.com/effekseer/EffekseerForWebGL"><span class="tag" data-i18n="stack.effekseerTag">Optional · effects</span><h3>Effekseer</h3><p data-i18n="stack.effekseerBody">Explosions, fire and smoke made in a free effects editor, played in the browser.</p></a>
-        <a class="card" href="https://www.blender.org/lab/mcp-server/"><span class="tag" data-i18n="stack.blenderTag">When no pack has it</span><h3>Blender MCP</h3><p data-i18n="stack.blenderBody">Your agent models the missing piece in Blender, then drops it into your level.</p></a>
+        <a class="card" href="https://threejs.org/">
+          <div class="viz" aria-hidden="true">
+            <div class="cube-scene"><div class="a-cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            <span class="viz-note">WebGL</span>
+          </div>
+          <div class="card-body"><span class="tag" data-i18n="stack.threeTag">Drawing</span><h3>Three.js</h3><p data-i18n="stack.threeBody">Renders the 3D world with WebGL, right in the browser.</p></div>
+        </a>
+        <a class="card" href="https://rapier.rs/">
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 256 120">
+              <path d="M0 104H256" stroke="#3a2a5c" stroke-width="2"/>
+              <g fill="#ff4d6d"><rect x="54" y="88" width="30" height="16" rx="2"/><rect x="58" y="84" width="7" height="4" rx="1"/><rect x="73" y="84" width="7" height="4" rx="1"/></g>
+              <g fill="#ffc53d"><rect x="66" y="68" width="30" height="16" rx="2"/><rect x="70" y="64" width="7" height="4" rx="1"/><rect x="85" y="64" width="7" height="4" rx="1"/></g>
+              <ellipse class="a-shadow fb" cx="158" cy="105" rx="18" ry="3"/>
+              <g class="a-drop fb" fill="#ff5a1f"><rect x="143" y="88" width="30" height="16" rx="2"/><rect x="147" y="84" width="7" height="4" rx="1"/><rect x="162" y="84" width="7" height="4" rx="1"/></g>
+              <text x="248" y="20" text-anchor="end" font-size="10" fill="#8f7fb0" data-i18n="stack.vizRigid">rigid body</text>
+            </svg>
+          </div>
+          <div class="card-body"><span class="tag" data-i18n="stack.rapierTag">Physics</span><h3>Rapier</h3><p data-i18n="stack.rapierBody">The car rides on real suspension and every brick is a rigid body. Rapier does the math.</p></div>
+        </a>
+        <a class="card" href="https://github.com/pmndrs/postprocessing">
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 256 120">
+              <defs><filter id="viz-blur-10" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="10"/></filter><radialGradient id="viz-vignette-2" cx="75%" r="60%"><stop offset="40%" stop-color="#0d0718" stop-opacity="0"/><stop offset="100%" stop-color="#0d0718" stop-opacity=".95"/></radialGradient></defs>
+              <rect x="128" width="128" height="120" fill="#0d0718"/>
+              <circle cx="64" cy="56" r="13" fill="#ffc53d"/><circle cx="64" cy="56" r="22" fill="none" stroke="#ff5a1f" stroke-width="2"/>
+              <circle class="a-bloom fb" cx="192" cy="56" r="30" fill="#ff5a1f" filter="url(#viz-blur-10)"/>
+              <circle cx="192" cy="56" r="13" fill="#fff6ec"/><circle cx="192" cy="56" r="22" fill="none" stroke="#ffc53d" stroke-width="2"/>
+              <rect x="128" width="128" height="120" fill="url(#viz-vignette-2)"/>
+              <path d="M128 0V120" stroke="#fff6ec" stroke-width="1.5" stroke-dasharray="3 4"/>
+              <g font-size="10" text-anchor="middle"><text x="64" y="106" fill="#8f7fb0" data-i18n="stack.vizRaw">raw</text><text x="192" y="106" fill="#ffc53d" data-i18n="stack.vizBloom">bloom + vignette</text></g>
+            </svg>
+          </div>
+          <div class="card-body"><span class="tag" data-i18n="stack.postTag">Look</span><h3>postprocessing</h3><p data-i18n="stack.postBody">The glow. Bloom and vignette in a single pass.</p></div>
+        </a>
+        <a class="card" href="https://vite.dev/">
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 256 120">
+              <g class="a-press"><rect class="a-cap" x="18" y="40" width="62" height="38" rx="8" stroke="#3a2a5c" stroke-width="1.5" fill="#22153a"/><rect x="18" y="74" width="62" height="4" rx="2" fill="#3a2a5c"/><text x="49" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#fff6ec">⌘ S</text></g>
+              <g stroke="#c9b9e6" stroke-width="2" fill="none"><path class="a-dash" d="M88 59H118" stroke-dasharray="4 3"/><path d="M114 54l6 5-6 5" stroke-linecap="round" stroke-linejoin="round"/></g>
+              <rect x="128" y="22" width="112" height="76" rx="7" fill="#0d0718" stroke="#3a2a5c"/>
+              <g fill="#3a2a5c"><circle cx="138" cy="32" r="2.5"/><circle cx="146" cy="32" r="2.5"/><circle cx="154" cy="32" r="2.5"/><rect x="188" y="54" width="40" height="5" rx="2.5"/><rect x="188" y="64" width="30" height="5" rx="2.5"/><rect x="188" y="74" width="36" height="5" rx="2.5"/></g>
+              <rect class="a-sweep" x="128" y="40" width="112" height="2" fill="#ffc53d"/>
+              <rect class="a-swap" x="140" y="52" width="40" height="34" rx="4" fill="#ff5a1f"/>
+            </svg>
+          </div>
+          <div class="card-body"><span class="tag" data-i18n="stack.viteTag">Speed</span><h3>Vite</h3><p data-i18n="stack.viteBody">Hit save and the game updates before you look up.</p></div>
+        </a>
+        <a class="card star wide" href="https://playwright.dev/">
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 546 120">
+              <defs><clipPath id="viz-film"><rect x="250" y="10" width="286" height="100" rx="6"/></clipPath></defs>
+              <rect x="12" y="12" width="222" height="96" rx="8" fill="#0d0718" stroke="#3a2a5c"/>
+              <path d="M62 34H184A26 26 0 0 1 210 60A26 26 0 0 1 184 86H62A26 26 0 0 1 36 60A26 26 0 0 1 62 34Z" fill="none" stroke="#3a2a5c" stroke-width="10"/>
+              <rect class="a-loop" x="-6" y="-3.5" width="12" height="7" rx="2" fill="#ff5a1f"/>
+              <circle class="a-rec" cx="26" cy="24" r="4" fill="#ff4d6d"/>
+              <text x="34" y="27" font-size="9" font-weight="700" fill="#fff6ec">REC</text>
+              <text x="122" y="64" text-anchor="middle" font-size="9" letter-spacing="1" fill="#c9b9e6" data-i18n="stack.vizDriving">AI DRIVING</text>
+              <rect class="a-flash" x="12" y="12" width="222" height="96" rx="8" fill="#fff6ec"/>
+              <g clip-path="url(#viz-film)">
+                <rect x="250" y="10" width="286" height="100" fill="#0d0718"/>
+                <g class="a-film">
+                  <path d="M254 14h8v6h-8zM288 14h8v6h-8zM322 14h8v6h-8zM356 14h8v6h-8zM390 14h8v6h-8zM424 14h8v6h-8zM458 14h8v6h-8zM492 14h8v6h-8zM526 14h8v6h-8zM560 14h8v6h-8zM594 14h8v6h-8zM628 14h8v6h-8zM662 14h8v6h-8zM254 100h8v6h-8zM288 100h8v6h-8zM322 100h8v6h-8zM356 100h8v6h-8zM390 100h8v6h-8zM424 100h8v6h-8zM458 100h8v6h-8zM492 100h8v6h-8zM526 100h8v6h-8zM560 100h8v6h-8zM594 100h8v6h-8zM628 100h8v6h-8zM662 100h8v6h-8z" fill="#22153a"/>
+                  <g fill="#22153a"><rect x="256" y="26" width="60" height="68" rx="4"/><rect x="324" y="26" width="60" height="68" rx="4"/><rect x="392" y="26" width="60" height="68" rx="4"/><rect x="460" y="26" width="60" height="68" rx="4"/><rect x="528" y="26" width="60" height="68" rx="4"/><rect x="596" y="26" width="60" height="68" rx="4"/></g>
+                  <g fill="#3a2a5c"><path d="M256 80Q286 60 316 70V94H256Z"/><path d="M324 74Q354 84 384 64V94H324Z"/><path d="M392 70Q422 58 452 78V94H392Z"/><path d="M460 82Q490 66 520 72V94H460Z"/><path d="M528 80Q558 60 588 70V94H528Z"/><path d="M596 74Q626 84 656 64V94H596Z"/></g>
+                  <g fill="#ff5a1f"><rect x="276" y="70" width="12" height="7" rx="2"/><rect x="350" y="72" width="12" height="7" rx="2"/><rect x="416" y="66" width="12" height="7" rx="2"/><rect x="484" y="72" width="12" height="7" rx="2"/><rect x="548" y="70" width="12" height="7" rx="2"/><rect x="622" y="72" width="12" height="7" rx="2"/></g>
+                  <circle cx="370" cy="40" r="5" fill="#ffc53d"/><circle cx="642" cy="40" r="5" fill="#ffc53d"/><rect x="500" y="36" width="10" height="10" fill="#ff4d6d" transform="rotate(20 505 41)"/>
+                </g>
+              </g>
+              <text x="528" y="32" text-anchor="end" font-size="9" fill="#ffc53d">clip.webm</text>
+            </svg>
+          </div>
+          <div class="card-body"><span class="tag" data-i18n="stack.playwrightTag">The trick</span><h3>Playwright</h3><p data-i18n="stack.playwrightBody">The AI plays your game to test it and films the clips for your videos.</p></div>
+        </a>
+        <a class="card" href="https://meshoptimizer.org/">
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 256 120">
+              <g class="a-dense" fill="none" stroke="#ff5a1f"><polygon points="128,14 176,38 176,82 128,106 80,82 80,38" fill="rgba(255,90,31,.08)"/><path d="M128 14V106M80 38L176 82M176 38L80 82M104 26V94M152 26V94M80 60H176M104 26L176 60M152 26L80 60M104 94L176 60M152 94L80 60M128 14L80 60M128 14L176 60M128 106L80 60M128 106L176 60"/></g>
+              <g class="a-sparse" fill="none" stroke="#ffc53d" stroke-width="1.5"><polygon points="128,14 176,38 176,82 128,106 80,82 80,38" fill="rgba(255,197,61,.08)"/><path d="M128 14V106M80 38L128 60L176 38M80 82L128 60L176 82"/></g>
+              <rect x="196" y="40" width="44" height="8" rx="4" fill="#3a2a5c"/><rect class="a-bar" x="196" y="40" width="44" height="8" rx="4" fill="#ff5a1f"/>
+              <text x="196" y="64" font-size="9" fill="#8f7fb0">.glb</text>
+            </svg>
+          </div>
+          <div class="card-body"><span class="tag" data-i18n="stack.meshoptTag">Optional</span><h3>meshoptimizer</h3><p data-i18n="stack.meshoptBody">Shrinks 3D models so the game loads fast.</p></div>
+        </a>
+        <a class="card" href="https://huggingface.co/docs/transformers.js">
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 256 120">
+              <defs><clipPath id="viz-photo"><rect x="22" y="30" width="64" height="64" rx="8"/></clipPath></defs>
+              <g clip-path="url(#viz-photo)"><rect x="22" y="30" width="64" height="64" fill="#3a2a5c"/><circle cx="66" cy="48" r="7" fill="#ffc53d"/><path d="M22 94L44 62L60 80L70 70L86 94Z" fill="#ff5a1f"/><g class="a-scanline" fill="#fff6ec"><rect x="22" y="30" width="64" height="2"/><rect x="22" y="30" width="64" height="10" opacity=".12"/></g></g>
+              <g fill="#c9b9e6"><circle class="a-dot" cx="104" cy="62" r="3"/><circle class="a-dot" cx="116" cy="62" r="3" style="animation-delay:.2s"/><circle class="a-dot" cx="128" cy="62" r="3" style="animation-delay:.4s"/></g>
+              <g class="a-pop"><path d="M180 34L208 48L180 62L152 48Z" fill="#ffc53d"/><path d="M152 48L180 62V92L152 78Z" fill="#ff5a1f"/><path d="M208 48L180 62V92L208 78Z" fill="#ff4d6d"/></g>
+              <text x="248" y="20" text-anchor="end" font-size="10" fill="#8f7fb0" data-i18n="stack.vizDevice">on device</text>
+            </svg>
+          </div>
+          <div class="card-body"><span class="tag" data-i18n="stack.transformersTag">Optional</span><h3>Transformers.js</h3><p data-i18n="stack.transformersBody">Runs AI models on the player's own computer, such as turning a photo into a game piece.</p></div>
+        </a>
+        <a class="card" href="https://github.com/isaac-mason/recast-navigation-js">
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 256 120">
+              <rect x="10" y="14" width="236" height="92" fill="rgba(201,185,230,.05)"/>
+              <path d="M10 14L70 60L10 106M70 60L128 14M70 60L128 106M128 14L186 60L128 106M186 60L246 14M186 60L246 106M70 60H186" stroke="#3a2a5c" fill="none"/>
+              <rect class="a-wall fb" x="110" y="44" width="36" height="52" rx="3" fill="#5d5470" stroke="#8a8299"/>
+              <path class="a-route" d="M28 86H92L112 30H150L170 86H226" fill="none" stroke="#ffc53d" stroke-width="2" stroke-dasharray="4 4"/>
+              <circle cx="226" cy="86" r="7" fill="#ff5a1f"/><circle cx="226" cy="86" r="2.5" fill="#1e0f08"/>
+              <g class="a-seek"><circle r="6" fill="#ff4d6d"/><circle cx="2" r="2" fill="#1e0f08"/></g>
+            </svg>
+          </div>
+          <div class="card-body"><span class="tag" data-i18n="stack.recastTag">Optional · enemies</span><h3>Recast</h3><p data-i18n="stack.recastBody">Navmesh pathfinding, the library Godot uses inside. Enemies find their way round obstacles that appear mid-game.</p></div>
+        </a>
+        <a class="card" href="https://github.com/effekseer/EffekseerForWebGL">
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 256 120">
+              <defs><filter id="viz-blur-6" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+              <circle class="a-shock fb" cx="128" cy="62" r="20" fill="none" stroke="#ffc53d" stroke-width="2"/>
+              <circle class="a-core fb" cx="128" cy="62" r="18" fill="#ff5a1f" filter="url(#viz-blur-6)"/>
+              <g class="a-burst">
+                <circle cx="128" cy="62" r="3.5" fill="#ffc53d" style="--dx:70px;--dy:-8px"/><circle cx="128" cy="62" r="3" fill="#ff5a1f" style="--dx:52px;--dy:-42px"/><rect x="125" y="59" width="6" height="6" fill="#ff4d6d" style="--dx:18px;--dy:-52px"/><circle cx="128" cy="62" r="3.5" fill="#fff6ec" style="--dx:-22px;--dy:-50px"/><circle cx="128" cy="62" r="3" fill="#ffc53d" style="--dx:-58px;--dy:-32px"/><rect x="125" y="59" width="6" height="6" fill="#ff5a1f" style="--dx:-74px;--dy:4px"/><circle cx="128" cy="62" r="3" fill="#ff4d6d" style="--dx:-54px;--dy:38px"/><circle cx="128" cy="62" r="3.5" fill="#ffc53d" style="--dx:-12px;--dy:50px"/><rect x="125" y="59" width="6" height="6" fill="#fff6ec" style="--dx:28px;--dy:48px"/><circle cx="128" cy="62" r="3" fill="#ff5a1f" style="--dx:62px;--dy:32px"/><circle cx="128" cy="62" r="2.5" fill="#ffc53d" style="--dx:92px;--dy:18px;animation-delay:.1s"/><circle cx="128" cy="62" r="2.5" fill="#ff4d6d" style="--dx:-92px;--dy:-16px;animation-delay:.1s"/>
+              </g>
+              <circle cx="128" cy="62" r="5" fill="#fff6ec"/>
+              <text x="248" y="20" text-anchor="end" font-size="10" fill="#8f7fb0">.efk</text>
+            </svg>
+          </div>
+          <div class="card-body"><span class="tag" data-i18n="stack.effekseerTag">Optional · effects</span><h3>Effekseer</h3><p data-i18n="stack.effekseerBody">Explosions, fire and smoke made in a free effects editor, played in the browser.</p></div>
+        </a>
+        <a class="card wide" href="https://www.blender.org/lab/mcp-server/">
+          <div class="viz" aria-hidden="true">
+            <svg viewBox="0 0 546 120">
+              <rect x="12" y="12" width="290" height="96" rx="8" fill="#0d0718" stroke="#3a2a5c"/>
+              <g font-size="9"><text x="24" y="30" fill="#8f7fb0">&gt;&gt;&gt; blender · mcp</text><text x="24" y="54" fill="#fff6ec">bpy.ops.mesh.primitive_cube_add()</text><text x="24" y="74" fill="#fff6ec">bpy.context.object.name = "piece"</text><text x="24" y="94" fill="#ffc53d">bpy.ops.export_scene.gltf(filepath="piece.glb")</text></g>
+              <clipPath id="viz-term"><rect x="12" y="12" width="290" height="96" rx="8"/></clipPath>
+              <g fill="#0d0718" clip-path="url(#viz-term)"><rect class="a-line" x="24" y="44" width="264" height="14"/><rect class="a-line" x="24" y="64" width="264" height="14" style="animation-name:v-line2"/><rect class="a-line" x="24" y="84" width="264" height="14" style="animation-name:v-line3"/></g>
+              <g stroke="#c9b9e6" stroke-width="2" fill="none"><path class="a-dash" d="M310 60H340" stroke-dasharray="4 3"/><path d="M336 55l6 5-6 5" stroke-linecap="round" stroke-linejoin="round"/></g>
+              <g class="a-paint"><path d="M430 34L480 54L430 74L380 54Z" fill="#ffc53d"/><path d="M380 54L430 74V102L380 82Z" fill="#ff5a1f"/><path d="M480 54L430 74V102L480 82Z" fill="#ff4d6d"/><ellipse cx="414" cy="50" rx="9" ry="4.5" fill="#fff6ec" opacity=".85"/><ellipse cx="446" cy="50" rx="9" ry="4.5" fill="#fff6ec" opacity=".85"/></g>
+              <path class="a-draw" d="M430 34L480 54L430 74L380 54ZM380 54V82L430 102L480 82V54M430 74V102" fill="none" stroke="#fff6ec" stroke-width="1.5" stroke-linejoin="round"/>
+              <text x="534" y="30" text-anchor="end" font-size="9" fill="#8f7fb0" data-i18n="stack.vizLevel">→ your level</text>
+            </svg>
+          </div>
+          <div class="card-body"><span class="tag" data-i18n="stack.blenderTag">When no pack has it</span><h3>Blender MCP</h3><p data-i18n="stack.blenderBody">Your agent models the missing piece in Blender, then drops it into your level.</p></div>
+        </a>
       </div>
     </div>
   </section>

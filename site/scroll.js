@@ -25,4 +25,10 @@ const io = new IntersectionObserver((entries) => {
 }, { rootMargin: "0px 0px -10% 0px" });
 document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
 
+// Card illustrations only animate while on screen.
+const vizIo = new IntersectionObserver((entries) => {
+  for (const e of entries) e.target.classList.toggle("is-off", !e.isIntersecting);
+});
+document.querySelectorAll(".viz").forEach((el) => vizIo.observe(el));
+
 export { lenis };
