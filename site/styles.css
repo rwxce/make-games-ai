@@ -179,8 +179,10 @@ footer .brand { color: var(--paper); }
 .stage-copy a, .stage-copy button { pointer-events: auto; }
 .stage-copy h1 { font-size: clamp(38px, 5.4vw, 74px); text-wrap: balance; }
 .stage-copy .lede { color: #e4d8f5; }
-.stage.is-driving .stage-copy { opacity: 0; transform: translateY(24px); }
-.stage.is-driving .stage-copy a, .stage.is-driving .stage-copy button { pointer-events: none; }
+/* The help panel lives inside the game's stacking context, under the hero copy: hide the copy while it is open. */
+.stage.is-driving .stage-copy, .stage:has(.help:not([hidden])) .stage-copy { opacity: 0; transform: translateY(24px); }
+.stage.is-driving .stage-copy a, .stage.is-driving .stage-copy button,
+.stage:has(.help:not([hidden])) .stage-copy a, .stage:has(.help:not([hidden])) .stage-copy button { pointer-events: none; }
 .stage .attract { display: none; }
 .stage .is-attract :is(.gates, .speedo, .touch) { opacity: 0; pointer-events: none; }
 .stage .is-attract .hud-stat { display: none; }
@@ -190,8 +192,9 @@ button.btn-primary { background: var(--accent); color: #1e0f08; }
 @media (max-width: 760px) {
   .stage { height: auto; margin-top: 12px; }
   .stage .game { position: relative; inset: auto; margin: 0 16px; height: 62svh; min-height: 380px; transform: none; border-radius: var(--radius); }
-  .stage-copy, .stage.is-driving .stage-copy { position: static; width: auto; padding: 28px 16px 8px; opacity: 1; transform: none; }
-  .stage.is-driving .stage-copy a, .stage.is-driving .stage-copy button { pointer-events: auto; }
+  .stage-copy, .stage.is-driving .stage-copy, .stage:has(.help:not([hidden])) .stage-copy { position: static; width: auto; padding: 28px 16px 8px; opacity: 1; transform: none; }
+  .stage.is-driving .stage-copy a, .stage.is-driving .stage-copy button,
+  .stage:has(.help:not([hidden])) .stage-copy a, .stage:has(.help:not([hidden])) .stage-copy button { pointer-events: auto; }
   .stage-copy::before { display: none; }
 }
 
