@@ -109,14 +109,7 @@
     "title": "Un prompt, qualsevol agent.",
     "sub": "Copia el prompt i enganxa'l al teu agent de programació. Llegeix l'<a href=\"https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, et pregunta si vols la skill a tots els projectes o només en aquest, i copia dues carpetes de skills, res més. Sense plugins i sense executar cap script d'aquest repositori.",
     "anyAgent": "qualsevol agent que llegeixi carpetes <code>SKILL.md</code>",
-    "agentsLabel": "Funciona amb",
-    "comment": "# enganxa això al teu agent",
-    "then": "# i després, demana-ho",
-    "ask": "Fes-me un joc de ral·lis al voltant d'una illa",
-    "node": "Necessites Node 22 o posterior i pnpm. La primera prova de joc instal·la el navegador de Playwright, uns 150 MB, un sol cop.",
-    "art": "Els paquets d'art no hi van inclosos. El teu agent t'ajuda a baixar-los al teu joc: Kenney és CC0; Quaternius té una llicència pròpia, que permet jocs comercials però no revendre ni redistribuir els models com a recursos.",
-    "characters": "També personatges: una guia que va d'una simple càpsula a un gegant de 100 m, i la skill <code>rig-modular-characters</code> de Meng To per a una producció completa, que s'instal·la al costat. Aquesta pot fer servir serveis de pagament; el teu agent et pregunta abans de gastar res.",
-    "blender": "Blender MCP és opcional i es configura un cop per agent (l'<code>INSTALL.md</code> t'explica com). Executa codi escrit per una IA dins de Blender sense cap protecció; Blender recomana fer-lo servir en un ordinador sense fitxers sensibles."
+    "agentsLabel": "Funciona amb"
   },
   "footer": {
     "text": "MIT · part de <a href=\"https://rwxce.github.io/rwxce/\">rwxce</a> · demo feta amb la mateixa plantilla que et dona la skill"

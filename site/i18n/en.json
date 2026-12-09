@@ -109,14 +109,7 @@
     "title": "One prompt, any agent.",
     "sub": "Copy the prompt and paste it into your coding agent. It reads <a href=\"https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, asks whether you want the skill in every project or only this one, and copies two skill folders, nothing else. No plugin, and no script from this repo runs.",
     "anyAgent": "any agent that reads <code>SKILL.md</code> folders",
-    "agentsLabel": "Works with",
-    "comment": "# paste this into your agent",
-    "then": "# then just ask",
-    "ask": "Make me a rally game round an island",
-    "node": "You need Node 22 or newer and pnpm. The first playtest installs Playwright's browser, about 150 MB, once.",
-    "art": "Art packs are not bundled. Your agent helps you download them into your own game: Kenney is CC0; Quaternius uses its own license, which allows commercial games but not reselling or redistributing the models as assets.",
-    "characters": "Characters too: a guide from a plain capsule to a 100 m giant, and Meng To's <code>rig-modular-characters</code> skill for full production, installed alongside. That one can use paid services; your agent asks before spending anything.",
-    "blender": "Blender MCP is optional and set up once per agent (<code>INSTALL.md</code> shows how). It runs AI-written code inside Blender with no guards; Blender recommends using it on a machine without sensitive files."
+    "agentsLabel": "Works with"
   },
   "footer": {
     "text": "MIT · part of <a href=\"https://rwxce.github.io/rwxce/\">rwxce</a> · demo built with the same starter the skill gives you"
