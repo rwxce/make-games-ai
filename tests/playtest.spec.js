@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { stickToSteer } from "../demo/src/touch.js";
 
 const state = (page) => page.evaluate(() => ({ ...window.__game.state }));
 
@@ -133,33 +134,188 @@ test("the race ends on a podium and offers a rematch", async ({ page }) => {
   expect((await state(page)).lap).toBe(1);
 });
 
+// Records every game.setInput() call, so a test can see what the touch controls send.
+const recordInput = (page) => page.evaluate(() => {
+  window.__inputs = [];
+  const set = window.__game.setInput;
+  window.__game.setInput = (next) => {
+    window.__inputs.push(next);
+    set(next);
+  };
+});
+const lastInput = (page) => page.evaluate(() => Object.assign({}, ...window.__inputs));
+const centre = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+
+test("the stick has a dead zone and a soft centre, and steers left for a push to the left", () => {
+  expect(stickToSteer(0.05)).toBe(0);
+  expect(stickToSteer(-1)).toBe(1);
+  expect(stickToSteer(1)).toBe(-1);
+  expect(stickToSteer(2)).toBe(-1);
+  expect(Math.abs(stickToSteer(0.5)), "half way gives less than half lock").toBeLessThan(0.5);
+  expect(Math.abs(stickToSteer(0.5))).toBeGreaterThan(0.25);
+});
+
 test.describe("on a tablet", () => {
   test.use({ viewport: { width: 1080, height: 810 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 
-  test("on-screen keys show up on both sides and the gas pedal drives", async ({ page, context }, info) => {
+  test("steer, throttle and drift at once with three thumbs, and the stick re-centres", async ({ page, context }, info) => {
     const errors = await ready(page, LOGIC);
     const gas = page.getByRole("button", { name: "Accelerate" });
-    const left = page.getByRole("button", { name: "Steer left" });
+    const drift = page.getByRole("button", { name: "Drift" });
+    const zone = page.getByRole("application", { name: "Steering: touch and slide" });
     await expect(gas).toBeVisible();
-    await expect(left).toBeVisible();
+    await expect(zone).toBeVisible();
     const g = await gas.boundingBox();
-    const l = await left.boundingBox();
-    expect(l.x, "steering on the left").toBeLessThan(200);
+    const z = await zone.boundingBox();
+    const area = await page.locator(".game").boundingBox();
+    expect(z.x - area.x, "steering on the left").toBeLessThan(2);
+    expect(z.width / area.width, "the stick zone is the left ~45%").toBeCloseTo(0.45, 2);
     expect(g.x, "pedals on the right").toBeGreaterThan(1080 - 200);
+    for (const b of [g, await drift.boundingBox(), await page.getByRole("button", { name: "Brake and reverse" }).boundingBox()]) {
+      expect(Math.min(b.width, b.height), "touch targets of at least 56 px").toBeGreaterThanOrEqual(56);
+    }
     const gameHeight = await page.locator(".game").evaluate((el) => el.getBoundingClientRect().height);
     expect(gameHeight, "the play page fills the screen even with Lenis loaded").toBeGreaterThan(810 - 120);
     expect((await state(page)).racers, "two rivals on touch devices").toBe(3);
+    await expect(page.locator("[data-fs-cta]"), "no full screen prompt in landscape").toBeHidden();
     await page.waitForFunction(() => window.__game.state.countdown === 0, null, { timeout: 30_000 });
+    await recordInput(page);
 
     const cdp = await context.newCDPSession(page);
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: g.x + g.width / 2, y: g.y + g.height / 2, id: 1 }] });
-    await untilGameTime(page, 2.5);
+    const touch = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+    const stick = { x: 200, y: 600, id: 1 };
+    const pedal = { ...centre(g), id: 2 };
+    await touch("touchStart", [stick]);
+    await touch("touchStart", [stick, pedal]);
+    await untilGameTime(page, 1.5);
+    const straight = await state(page);
+    expect(straight.kmh, "holding the gas pedal").toBeGreaterThan(15);
+    await touch("touchMove", [{ ...stick, x: 300 }, pedal]);
+    await expect.poll(async () => (await lastInput(page)).steer, { message: "a push right reaches the game as right steer" }).toBeLessThan(-0.9);
     await expect(gas).toHaveAttribute("data-on", "");
-    expect((await state(page)).kmh, "holding the gas pedal").toBeGreaterThan(20);
-    await page.screenshot({ path: info.outputPath("tablet.png") });
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    expect((await lastInput(page)).forward).toBe(1);
+    await expect(page.locator(".game")).toHaveClass(/is-steering/);
+    const d = { ...centre(await drift.boundingBox()), id: 3 };
+    await touch("touchStart", [{ ...stick, x: 300 }, pedal, d]);
+    await expect(drift).toHaveAttribute("data-on", "");
+    expect(await lastInput(page)).toMatchObject({ steer: expect.any(Number), forward: 1, drift: true });
+    await untilGameTime(page, 0.5);
+    await page.screenshot({ path: info.outputPath("tablet-three-thumbs.png") });
+    const turned = await state(page);
+    expect(Math.abs(turned.player.heading - straight.player.heading), "the car turns").toBeGreaterThan(0.05);
+
+    await touch("touchMove", [{ ...stick, x: 210 }, pedal, d]);
+    await expect.poll(async () => (await lastInput(page)).steer, { message: "inside the dead zone" }).toBe(0);
+    await touch("touchEnd", [pedal, d]);
+    await touch("touchEnd", [d]);
+    await touch("touchEnd", []);
+    expect(await lastInput(page)).toMatchObject({ steer: 0, forward: 0, drift: false });
     await expect(gas).not.toHaveAttribute("data-on", "");
+    await expect(page.locator(".game")).not.toHaveClass(/is-steering/);
     expect(errors).toEqual([]);
+  });
+
+  test("a thumb slides from gas to brake without lifting, and left-handed mode swaps the sides", async ({ page, context }) => {
+    await ready(page, LOGIC);
+    await recordInput(page);
+    const g = centre(await page.getByRole("button", { name: "Accelerate" }).boundingBox());
+    const b = centre(await page.getByRole("button", { name: "Brake and reverse" }).boundingBox());
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...g, id: 1 }] });
+    await expect.poll(async () => (await lastInput(page)).forward).toBe(1);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ ...b, id: 1 }] });
+    await expect.poll(async () => (await lastInput(page)).forward).toBe(-1);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect.poll(async () => (await lastInput(page)).forward).toBe(0);
+
+    await page.getByRole("button", { name: "How to play" }).click();
+    await expect(page.getByText("put your left thumb down")).toBeVisible();
+    const swap = page.getByRole("button", { name: "Left-handed: swap the sides" });
+    await swap.click();
+    await expect(swap).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Escape");
+    expect((await page.getByRole("button", { name: "Accelerate" }).boundingBox()).x, "pedals on the left").toBeLessThan(200);
+    expect((await page.locator("[data-stick]").boundingBox()).x, "stick on the right").toBeGreaterThan(500);
+    await page.reload();
+    await page.waitForFunction(() => window.__game?.state.ready, null, { timeout: 60_000 });
+    await expect(page.locator(".game"), "the choice is remembered").toHaveClass(/is-lefty/);
+  });
+});
+
+test.describe("on a phone held upright", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
+
+  test("Play full screen uses the Fullscreen API and asks to turn the phone", async ({ page }, info) => {
+    const errors = await ready(page, LOGIC);
+    await page.evaluate(() => {
+      window.__locks = [];
+      screen.orientation.lock = (o) => (window.__locks.push(o), Promise.reject(new Error("not supported here")));
+    });
+    const go = page.getByRole("button", { name: "Play full screen" });
+    await expect(go).toBeVisible();
+    await page.screenshot({ path: info.outputPath("phone-portrait-cta.png") });
+    await go.click();
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement?.classList.contains("game") ?? false)).toBe(true);
+    expect(await page.evaluate(() => window.__locks), "asks for landscape").toEqual(["landscape"]);
+    await expect(go).toBeHidden();
+    await expect(page.getByText("Turn your phone sideways"), "the lock failed, so the hint stays").toBeVisible();
+    await expect(page.getByText("Add to Home Screen"), "the iPhone hint is only for the fallback").toBeHidden();
+    await page.getByRole("button", { name: "Got it" }).click();
+    const exit = page.getByRole("button", { name: "Exit full screen" });
+    await expect(exit).toBeVisible();
+    await exit.click();
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull();
+    await expect(page.locator(".game")).not.toHaveClass(/is-fs/);
+    await expect(go).toBeVisible();
+    await page.getByRole("button", { name: "Play here" }).click();
+    await expect(go).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test("without a Fullscreen API (iPhone Safari) the game fills the screen anyway", async ({ page }, info) => {
+    await page.addInitScript(() => {
+      delete Element.prototype.requestFullscreen;
+      delete Element.prototype.webkitRequestFullscreen;
+    });
+    const errors = await ready(page, "/ca/play.html?mode=greybox");
+    await page.getByRole("button", { name: "Juga a pantalla completa" }).click();
+    const game = page.locator(".game");
+    await expect(game).toHaveClass(/is-pseudo-fs/);
+    await expect(page.locator(".topbar")).toBeHidden();
+    const box = await game.boundingBox();
+    expect(box).toMatchObject({ x: 0, y: 0, width: 390, height: 844 });
+    await expect(page.getByText("Gira el telèfon de costat")).toBeVisible();
+    await expect(page.getByText("Afegeix a la pantalla d'inici")).toBeVisible();
+    await page.screenshot({ path: info.outputPath("ca-phone-pseudo-fullscreen.png") });
+    await page.getByRole("button", { name: "Surt de la pantalla completa" }).click();
+    await expect(game).not.toHaveClass(/is-pseudo-fs/);
+    await expect(page.locator(".topbar")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe("on a phone held sideways", () => {
+  test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
+
+  test("swipes and pinches on the game neither scroll nor zoom the page", async ({ page, context }) => {
+    await ready(page, LOGIC);
+    const view = () => page.evaluate(() => ({ scale: visualViewport.scale, x: scrollX, y: scrollY, top: visualViewport.offsetTop }));
+    await expect(page.locator("[data-fs-cta]")).toBeHidden();
+    expect((await page.locator(".game").boundingBox()).height, "no site header in the way when sideways").toBeGreaterThan(390 - 30);
+    const cdp = await context.newCDPSession(page);
+    const touch = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+    // Pinch out in the middle of the screen, then swipe up on the stick.
+    await touch("touchStart", [{ x: 400, y: 200, id: 1 }, { x: 440, y: 200, id: 2 }]);
+    for (let i = 1; i <= 10; i++) await touch("touchMove", [{ x: 400 - i * 25, y: 200, id: 1 }, { x: 440 + i * 25, y: 200, id: 2 }]);
+    await touch("touchEnd", []);
+    await page.mouse.wheel(0, 0);
+    await page.touchscreen.tap(422, 200);
+    await page.touchscreen.tap(422, 200);
+    await touch("touchStart", [{ x: 150, y: 330, id: 3 }]);
+    for (let i = 1; i <= 10; i++) await touch("touchMove", [{ x: 150, y: 330 - i * 25, id: 3 }]);
+    await touch("touchEnd", []);
+    await page.waitForTimeout(300);
+    expect(await view()).toEqual({ scale: 1, x: 0, y: 0, top: 0 });
   });
 });
 
