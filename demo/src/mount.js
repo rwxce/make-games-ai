@@ -1,4 +1,5 @@
 import { createGame } from "./game.js";
+import { setupTouch, touchMarkup } from "./touch.js";
 import { game as en } from "../../site/i18n/en.json";
 
 const attr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
@@ -8,12 +9,14 @@ const hex = (n) => `#${n.toString(16).padStart(6, "0")}`;
 // Strings are trusted page copy and may hold inline markup.
 const html = (t) => `
   <canvas class="game-canvas" aria-label="${attr(t.canvas)}"></canvas>
+  ${touchMarkup(t, attr)}
   <div class="hud">
     <div class="hud-stat hud-pos"><span class="hud-label">${t.position}</span><span class="hud-value" data-pos>–</span></div>
     <div class="hud-stat"><span class="hud-label">${t.lap}</span><span class="hud-value" data-lap>1/3</span></div>
     <div class="hud-stat"><span class="hud-label">${t.time}</span><span class="hud-value" data-time>0.0</span></div>
     <div class="hud-stat hud-best"><span class="hud-label">${t.best}</span><span class="hud-value" data-best>–</span></div>
     <button type="button" class="help-btn" data-help aria-expanded="false" aria-controls="game-help" aria-label="${attr(t.howTo)}">?</button>
+    <button type="button" class="help-btn fs-btn" data-fs hidden aria-pressed="false" aria-label="${attr(t.enterFullscreen)}">⤢</button>
   </div>
   <div class="help" id="game-help" role="dialog" aria-label="${attr(t.howTo)}" hidden>
     <p class="help-title">${t.howTo}</p>
@@ -27,6 +30,7 @@ const html = (t) => `
       <dt><kbd>?</kbd></dt><dd>${t.keyHelp}</dd>
     </dl>
     <p class="help-touch">${t.touchHelp}</p>
+    <button type="button" class="help-swap" data-swap aria-pressed="false">${t.swapHands}</button>
     <button type="button" class="help-close" data-help-close>${t.gotIt}</button>
   </div>
   <ol class="gates" aria-hidden="true"></ol>
@@ -42,17 +46,6 @@ const html = (t) => `
     <button type="button" data-mode="art">${t.art}</button>
   </div>
   <button type="button" class="attract" data-attract hidden>${t.attract}</button>
-  <div class="touch" role="group" aria-label="${attr(t.touchControls)}">
-    <div class="touch-steer">
-      <button type="button" data-hold="steer:1" aria-label="${attr(t.steerLeft)}">◀</button>
-      <button type="button" data-hold="steer:-1" aria-label="${attr(t.steerRight)}">▶</button>
-    </div>
-    <div class="touch-pedals">
-      <button type="button" class="drift" data-hold="drift:1" aria-label="${attr(t.drift)}">${t.drift}</button>
-      <button type="button" class="brake" data-hold="forward:-1" aria-label="${attr(t.brake)}">▼</button>
-      <button type="button" class="gas" data-hold="forward:1" aria-label="${attr(t.accelerate)}">▲</button>
-    </div>
-  </div>
   <div class="over" hidden>
     <p class="over-title">${t.finished}</p>
     <p class="over-place"></p>
@@ -153,35 +146,26 @@ export async function mountGame(root, { mode = "art", attract = false, strings =
   attractBadge.addEventListener("click", takeWheel);
   canvas.addEventListener("pointerdown", takeWheel);
 
-  const touchy = window.matchMedia("(any-pointer: coarse)").matches || navigator.maxTouchPoints > 0;
-  root.classList.toggle("has-touch", touchy);
-  root.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "touch") root.classList.add("has-touch");
-  });
-
-  root.querySelectorAll("[data-hold]").forEach((b) => {
-    const [axis, value] = b.dataset.hold.split(":");
-    const set = (on) => {
-      b.toggleAttribute("data-on", on);
-      game.setInput({ [axis]: on ? (axis === "drift" ? true : Number(value)) : axis === "drift" ? false : 0 });
-    };
-    b.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      try {
-        b.setPointerCapture(e.pointerId);
-      } catch {}
-      set(true);
-    });
-    b.addEventListener("contextmenu", (e) => e.preventDefault());
-    for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, () => set(false));
-  });
   const help = $(".help");
   const helpButton = $("[data-help]");
   const setHelp = (open) => {
     help.hidden = !open;
     helpButton.setAttribute("aria-expanded", String(open));
   };
+  const touch = setupTouch(root, game, t, {
+    onTouchStart: () => {
+      takeWheel();
+      setHelp(false);
+    },
+  });
+  const touchy = window.matchMedia("(any-pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+  root.classList.toggle("has-touch", touchy);
+  root.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "touch" || root.classList.contains("has-touch")) return;
+    root.classList.add("has-touch");
+    touch.sync();
+  });
+  touch.sync();
   helpButton.addEventListener("click", (e) => {
     e.stopPropagation();
     setHelp(help.hidden);
