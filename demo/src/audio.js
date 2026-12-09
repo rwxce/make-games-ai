@@ -340,10 +340,10 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
       state.error = String(error);
       return false;
     }
-    // iOS 17+: "ambient" follows the ring/silent switch and mixes with the player's own music, like most games.
-    // Older iOS ignores it and Web Audio is silent with the switch on; either way the game keeps running.
+    // iOS 17+: "playback" plays with the ring/silent switch on (most phones are on silent, and "ambient" left
+    // the game mute there); the speaker button is the way to turn it off. Older iOS ignores this.
     try {
-      if (navigator.audioSession) navigator.audioSession.type = "ambient";
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
     } catch {}
     m = createMixer(ctx, prefs);
     squeal = createSqueal(m, m.sfx);
@@ -395,13 +395,18 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
   const controls = root.querySelector("[data-sound]")?.closest(".sound") ?? null;
   const onGesture = (e) => {
     if (controls && controls.contains(e.target)) return; // the sound button handles itself
+    // A finger going down is not a user activation in Safari: a context made there stays suspended. Wait for
+    // the pointerup / touchend / click of the same tap.
+    if (e.type === "pointerdown" && e.pointerType !== "mouse") return;
     wake();
   };
   const GAME_KEYS = /^(Arrow|Key[WASDRM]$|Space|Enter)/;
   const onKeyGesture = (e) => {
     if (GAME_KEYS.test(e.code)) wake();
   };
-  for (const type of ["pointerdown", "pointerup", "touchend", "click"]) root.addEventListener(type, onGesture, { capture: true, passive: true });
+  // The whole stage, not just the game: the home page's Take the wheel button sits on the game but outside it.
+  const area = root.closest(".stage") ?? root;
+  for (const type of ["pointerdown", "pointerup", "touchend", "click"]) area.addEventListener(type, onGesture, { capture: true, passive: true });
   window.addEventListener("keydown", onKeyGesture, { capture: true });
 
   const onVisibility = () => {
@@ -419,6 +424,8 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
 
   const api = {
     state,
+    // For other buttons that start the game: call it inside their click handler.
+    unlock: wake,
     // Every sound goes through here (tests spy on it). Logged even when muted or locked, so the timeline is complete.
     play(name, opts = {}) {
       if (!SOUNDS[name]) return false;
@@ -619,7 +626,7 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
     offEvents();
     offUpdate();
     clearInterval(musicTimer);
-    for (const type of ["pointerdown", "pointerup", "touchend", "click"]) root.removeEventListener(type, onGesture, { capture: true });
+    for (const type of ["pointerdown", "pointerup", "touchend", "click"]) area.removeEventListener(type, onGesture, { capture: true });
     window.removeEventListener("keydown", onKeyGesture, { capture: true });
     window.removeEventListener("keydown", onKey);
     document.removeEventListener("visibilitychange", onVisibility);
