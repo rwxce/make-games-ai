@@ -35,7 +35,7 @@
   import "./lang.js";
   import { mountGame } from "../demo/src/mount.js";
   import { game as strings } from "./i18n/en.json";
-  mountGame(document.getElementById("demo"), { strings, carModel: "./models/brick-car.glb" });
+  mountGame(document.getElementById("demo"), { strings, assets: { models: "./models/", textures: "./textures/", effekseer: "./effekseer/" } });
 </script>
 </body>
 </html>

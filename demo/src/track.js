@@ -1,24 +1,28 @@
 import * as THREE from "three";
 
-export const TERRAIN = { size: 280, cells: 140 };
+export const TERRAIN = { size: 380, cells: 190 };
 export const ROAD_HALF = 5.5;
-export const GATES = 8;
+export const GATES = 10;
 export const WATER_LEVEL = 0;
+// The shore, scaled with the terrain (was 96–128 m on the 280 m island).
+export const COAST = [130, 174];
 
+// ~1.16 km: a long straight along the south shore, wide sweepers, one hairpin (north-east).
 const CONTROL = [
-  [0, 64], [36, 60], [64, 36], [70, 2], [52, -30], [22, -44], [0, -62], [-34, -64],
-  [-62, -40], [-66, -6], [-46, 14], [-22, 18], [-30, 42],
+  [-70, -110], [0, -114], [70, -108], [106, -80], [116, -36], [104, 8], [70, 28], [30, 22], [10, -8], [-10, -44],
+  [-42, -62], [-74, -42], [-74, 0], [-46, 26], [-8, 46], [30, 66], [68, 72], [92, 94], [72, 114], [30, 108],
+  [-12, 98], [-56, 88], [-94, 62], [-114, 20], [-114, -30], [-102, -80],
 ];
 
 function elevationAt(t) {
   const a = t * Math.PI * 2;
-  return 6.5 + 2.6 * Math.sin(a * 2 + 0.4) + 1.4 * Math.sin(a * 3 + 1.7);
+  return 6.5 + 2.8 * Math.sin(a * 3 + 0.4) + 1.5 * Math.sin(a * 5 + 1.7);
 }
 
 function hills(x, z) {
   const base = 6 + 4.2 * Math.sin(x * 0.043) * Math.cos(z * 0.05) + 2.6 * Math.sin(x * 0.11 + z * 0.07) + 1.3 * Math.sin(z * 0.19 - x * 0.13);
   const r = Math.hypot(x, z);
-  const coast = 1 - THREE.MathUtils.smoothstep(r, 96, 128);
+  const coast = 1 - THREE.MathUtils.smoothstep(r, COAST[0], COAST[1]);
   return base * coast - 7 * (1 - coast);
 }
 
@@ -100,25 +104,25 @@ export function buildCourse() {
 
   const at = (fraction) => samples[Math.round(fraction * count) % count];
   const features = {
-    wall: at(0.31),
-    ramp: at(0.565),
-    boosts: [at(0.09), at(0.43), at(0.8)],
+    wall: at(0.555),
+    ramp: at(0.735),
+    boosts: [at(0.05), at(0.2), at(0.88)],
   };
 
   const random = mulberry32(7);
   const props = { trees: [], rocks: [] };
-  for (let tries = 0; tries < 6000 && props.trees.length < 320; tries++) {
-    const x = (random() - 0.5) * 230;
-    const z = (random() - 0.5) * 230;
+  for (let tries = 0; tries < 12000 && props.trees.length < 560; tries++) {
+    const x = (random() - 0.5) * 320;
+    const z = (random() - 0.5) * 320;
     const near = nearest(x, z, 4);
     if (near && near.distance < ROAD_HALF + 5) continue;
     const y = heightAt(x, z);
     if (y < WATER_LEVEL + 1.2) continue;
     props.trees.push({ x, y, z, scale: 0.8 + random() * 0.9, spin: random() * Math.PI * 2, tint: random(), nearRoad: !near || near.distance < 26 });
   }
-  for (let tries = 0; tries < 3000 && props.rocks.length < 90; tries++) {
-    const x = (random() - 0.5) * 250;
-    const z = (random() - 0.5) * 250;
+  for (let tries = 0; tries < 6000 && props.rocks.length < 160; tries++) {
+    const x = (random() - 0.5) * 340;
+    const z = (random() - 0.5) * 340;
     const near = nearest(x, z, 4);
     if (near && near.distance < ROAD_HALF + 3) continue;
     const y = heightAt(x, z);
@@ -129,8 +133,17 @@ export function buildCourse() {
   return { curve, samples, count, nearest, heightAt, heights, gates, features, props };
 }
 
-export function spawnPose(course, index = 6) {
+// Starting grid: rivals ahead in two columns, the player on the last slot (index into this list).
+export const GRID = [
+  { index: 46, offset: -2.6 },
+  { index: 36, offset: 2.6 },
+  { index: 26, offset: -2.6 },
+  { index: 16, offset: 2.6 },
+];
+export const PLAYER_SLOT = GRID.length - 1;
+
+export function spawnPose(course, index = GRID[PLAYER_SLOT].index, offset = GRID[PLAYER_SLOT].offset) {
   const s = course.samples[index % course.count];
   const yaw = Math.atan2(s.tangent.x, s.tangent.z);
-  return { position: { x: s.p.x, y: s.p.y + 1.2, z: s.p.z }, rotation: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw) };
+  return { position: { x: s.p.x + s.side.x * offset, y: s.p.y + 1.2, z: s.p.z + s.side.z * offset }, rotation: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw) };
 }

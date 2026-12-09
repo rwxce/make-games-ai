@@ -3,20 +3,26 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.1.1",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "node scripts/build-locales.mjs && vite",
     "build:locales": "node scripts/build-locales.mjs",
     "build:site": "node scripts/build-locales.mjs && vite build",
-    "preview": "vite preview --port 4173 --strictPort",
+    "preview": "vite preview --port ${PORT:-4173} --strictPort",
     "playtest": "playwright test",
     "check:template": "node scripts/check-template.mjs",
-    "sim": "node scripts/sim-handling.mjs && node scripts/sim-lap.mjs && node scripts/sim-stress.mjs"
+    "sim": "node scripts/sim-handling.mjs && node scripts/sim-lap.mjs && node scripts/sim-stress.mjs && node scripts/sim-rivals.mjs",
+    "assets": "scripts/build-assets.sh",
+    "fetch:effekseer": "scripts/fetch-effekseer.sh"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
+    "@recast-navigation/wasm": "0.44.0",
     "lenis": "1.3.29",
     "postprocessing": "6.39.6",
+    "recast-navigation": "0.44.0",
     "three": "0.187.0"
   },
   "devDependencies": {

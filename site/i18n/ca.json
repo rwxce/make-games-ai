@@ -121,12 +121,12 @@
   },
   "game": {
     "locale": "ca-ES",
-    "canvas": "Brick Rally: una cursa amb un cotxe de maons al voltant d'una illa",
+    "canvas": "Brick Rally: una cursa contra tres cotxes de maons rivals al voltant d'una illa",
     "lap": "Volta",
     "time": "Temps",
     "best": "Millor",
     "howTo": "Com es juga",
-    "goal": "Tres voltes. Creua les línies en ordre: la que brilla és la següent. Esbotza el mur de maons i passa per sobre de les fletxes grogues per agafar embranzida.",
+    "goal": "Tres voltes contra tres rivals. Creua les línies en ordre: la que brilla és la següent. Esbotza el mur de maons i passa per sobre de les fletxes grogues per agafar embranzida.",
     "keySpace": "Espai",
     "keyAccelerate": "Accelerar",
     "keyBrake": "Frenar i, després, marxa enrere",
@@ -149,6 +149,13 @@
     "finished": "Cursa acabada",
     "score": "{laps} voltes en {time} s · millor volta {best} s · {bricks} maons a terra",
     "raceAgain": "Una altra cursa",
-    "loading": "Construint l'illa…"
+    "loading": "Construint l'illa…",
+    "position": "Pos",
+    "map": "Mapa del circuit",
+    "go": "Som-hi!",
+    "gate": "Línia {n}",
+    "you": "Tu",
+    "place": "{place} de {total}",
+    "stillRacing": "en cursa"
   }
 }

@@ -82,3 +82,12 @@ export function rebuildWall(bricks, wallQuat) {
     body.sleep();
   }
 }
+
+// Rebuilding the wall drops bricks back in place; wait until no car is close enough to be hit by one.
+export function wallIsClear(physics, course, cars, radius = 14) {
+  const { p } = course.features.wall;
+  return cars.every((car) => {
+    const t = car.body.translation();
+    return Math.hypot(t.x - p.x, t.z - p.z) > radius;
+  });
+}
