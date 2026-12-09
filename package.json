@@ -5,8 +5,9 @@
   "packageManager": "pnpm@11.1.1",
   "engines": { "node": ">=22" },
   "scripts": {
-    "dev": "vite",
-    "build:site": "vite build",
+    "dev": "node scripts/build-locales.mjs && vite",
+    "build:locales": "node scripts/build-locales.mjs",
+    "build:site": "node scripts/build-locales.mjs && vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "playtest": "playwright test",
     "check:template": "node scripts/check-template.mjs",

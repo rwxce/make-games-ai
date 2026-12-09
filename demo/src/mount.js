@@ -1,61 +1,69 @@
 import { createGame } from "./game.js";
+import { game as en } from "../../site/i18n/en.json";
 
-const html = `
-  <canvas class="game-canvas" aria-label="Brick Rally: race a brick car around an island"></canvas>
+const attr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+const fill = (template, vars) => template.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+
+// Strings are trusted page copy (site/i18n/*.json) and may hold inline markup.
+const html = (t) => `
+  <canvas class="game-canvas" aria-label="${attr(t.canvas)}"></canvas>
   <div class="hud">
-    <div class="hud-stat"><span class="hud-label">Lap</span><span class="hud-value" data-lap>1/3</span></div>
-    <div class="hud-stat"><span class="hud-label">Time</span><span class="hud-value" data-time>0.0</span></div>
-    <div class="hud-stat hud-best"><span class="hud-label">Best</span><span class="hud-value" data-best>–</span></div>
-    <button type="button" class="help-btn" data-help aria-expanded="false" aria-controls="game-help" aria-label="How to play">?</button>
+    <div class="hud-stat"><span class="hud-label">${t.lap}</span><span class="hud-value" data-lap>1/3</span></div>
+    <div class="hud-stat"><span class="hud-label">${t.time}</span><span class="hud-value" data-time>0.0</span></div>
+    <div class="hud-stat hud-best"><span class="hud-label">${t.best}</span><span class="hud-value" data-best>–</span></div>
+    <button type="button" class="help-btn" data-help aria-expanded="false" aria-controls="game-help" aria-label="${attr(t.howTo)}">?</button>
   </div>
-  <div class="help" id="game-help" role="dialog" aria-label="How to play" hidden>
-    <p class="help-title">How to play</p>
-    <p class="help-goal">Three laps. Cross the lines in order: the glowing one is next. Smash the brick wall, and drive over the yellow arrows for a boost.</p>
+  <div class="help" id="game-help" role="dialog" aria-label="${attr(t.howTo)}" hidden>
+    <p class="help-title">${t.howTo}</p>
+    <p class="help-goal">${t.goal}</p>
     <dl class="keys">
-      <dt><kbd>W</kbd><kbd>↑</kbd></dt><dd>Accelerate</dd>
-      <dt><kbd>S</kbd><kbd>↓</kbd></dt><dd>Brake, then reverse</dd>
-      <dt><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd></dt><dd>Steer</dd>
-      <dt><kbd>Space</kbd></dt><dd>Drift (handbrake): hold it into a bend, steer, let go</dd>
-      <dt><kbd>R</kbd></dt><dd>Back to the last line you crossed</dd>
-      <dt><kbd>?</kbd></dt><dd>Show or hide this help</dd>
+      <dt><kbd>W</kbd><kbd>↑</kbd></dt><dd>${t.keyAccelerate}</dd>
+      <dt><kbd>S</kbd><kbd>↓</kbd></dt><dd>${t.keyBrake}</dd>
+      <dt><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd></dt><dd>${t.keySteer}</dd>
+      <dt><kbd>${t.keySpace}</kbd></dt><dd>${t.keyDrift}</dd>
+      <dt><kbd>R</kbd></dt><dd>${t.keyReset}</dd>
+      <dt><kbd>?</kbd></dt><dd>${t.keyHelp}</dd>
     </dl>
-    <p class="help-touch">On a tablet or phone: ◀ ▶ steer on the left; gas ▲, brake ▼ and Drift on the right.</p>
-    <button type="button" class="help-close" data-help-close>Got it</button>
+    <p class="help-touch">${t.touchHelp}</p>
+    <button type="button" class="help-close" data-help-close>${t.gotIt}</button>
   </div>
   <ol class="gates" aria-hidden="true"></ol>
   <div class="speedo" aria-hidden="true"><span data-kmh>0</span><small>km/h</small></div>
-  <div class="mode" role="group" aria-label="Look">
-    <button type="button" data-mode="greybox">Grey boxes</button>
-    <button type="button" data-mode="art">With art</button>
+  <div class="mode" role="group" aria-label="${attr(t.look)}">
+    <button type="button" data-mode="greybox">${t.greybox}</button>
+    <button type="button" data-mode="art">${t.art}</button>
   </div>
-  <button type="button" class="attract" data-attract hidden>Autopilot is driving · <strong>press any key or tap to take the wheel</strong></button>
-  <div class="touch" role="group" aria-label="Touch controls">
+  <button type="button" class="attract" data-attract hidden>${t.attract}</button>
+  <div class="touch" role="group" aria-label="${attr(t.touchControls)}">
     <div class="touch-steer">
-      <button type="button" data-hold="steer:1" aria-label="Steer left">◀</button>
-      <button type="button" data-hold="steer:-1" aria-label="Steer right">▶</button>
+      <button type="button" data-hold="steer:1" aria-label="${attr(t.steerLeft)}">◀</button>
+      <button type="button" data-hold="steer:-1" aria-label="${attr(t.steerRight)}">▶</button>
     </div>
     <div class="touch-pedals">
-      <button type="button" class="drift" data-hold="drift:1" aria-label="Drift">Drift</button>
-      <button type="button" class="brake" data-hold="forward:-1" aria-label="Brake and reverse">▼</button>
-      <button type="button" class="gas" data-hold="forward:1" aria-label="Accelerate">▲</button>
+      <button type="button" class="drift" data-hold="drift:1" aria-label="${attr(t.drift)}">${t.drift}</button>
+      <button type="button" class="brake" data-hold="forward:-1" aria-label="${attr(t.brake)}">▼</button>
+      <button type="button" class="gas" data-hold="forward:1" aria-label="${attr(t.accelerate)}">▲</button>
     </div>
   </div>
   <div class="over" hidden>
-    <p class="over-title">Finished</p>
+    <p class="over-title">${t.finished}</p>
     <p class="over-score"></p>
-    <button type="button" data-restart>Race again</button>
+    <button type="button" data-restart>${t.raceAgain}</button>
   </div>
-  <div class="loading">Building the island…</div>
+  <div class="loading">${t.loading}</div>
 `;
 
-const fmt = (s) => (s ? s.toFixed(1) : "–");
-
-export async function mountGame(root, { mode = "art", attract = false } = {}) {
+// `strings` overrides the English copy key by key (see site/i18n/en.json "game").
+// `carModel` is resolved against the page, so pages in a subfolder pass their own path.
+export async function mountGame(root, { mode = "art", attract = false, strings = {}, carModel } = {}) {
+  const t = { ...en, ...strings };
+  const tenths = new Intl.NumberFormat(t.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const fmt = (s) => (s ? tenths.format(s) : "–");
   root.classList.add("game");
-  root.innerHTML = html;
+  root.innerHTML = html(t);
   const canvas = root.querySelector("canvas");
   const params = new URLSearchParams(location.search);
-  const game = await createGame(canvas, { mode: params.get("mode") ?? mode, attract: params.has("attract") ? params.get("attract") !== "0" : attract });
+  const game = await createGame(canvas, { mode: params.get("mode") ?? mode, attract: params.has("attract") ? params.get("attract") !== "0" : attract, carModel });
   root.querySelector(".loading").remove();
   window.__game = game;
 
@@ -132,7 +140,7 @@ export async function mountGame(root, { mode = "art", attract = false } = {}) {
   const kmh = $("[data-kmh]");
   game.onUpdate((s) => {
     lap.textContent = `${s.lap}/${s.laps}`;
-    time.textContent = s.lapTime.toFixed(1);
+    time.textContent = tenths.format(s.lapTime);
     best.textContent = fmt(s.bestLap);
     kmh.textContent = s.kmh;
     dots.forEach((d, i) => {
@@ -143,7 +151,7 @@ export async function mountGame(root, { mode = "art", attract = false } = {}) {
     root.classList.toggle("is-attract", s.autopilot);
     if (s.finished && over.hidden && !s.autopilot) {
       over.hidden = false;
-      over.querySelector(".over-score").textContent = `${s.laps} laps in ${s.elapsed.toFixed(1)} s · best lap ${fmt(s.bestLap)} s · ${s.bricksDown} bricks down`;
+      over.querySelector(".over-score").textContent = fill(t.score, { laps: s.laps, time: tenths.format(s.elapsed), best: fmt(s.bestLap), bricks: s.bricksDown });
     }
   });
   return game;
