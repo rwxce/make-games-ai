@@ -504,9 +504,12 @@
   import { mountGame } from "../demo/src/mount.js";
   import { game as strings } from "./i18n/en.json";
   const stage = document.querySelector(".stage");
-  const game = await mountGame(document.getElementById("demo"), { attract: true, strings, assets: { models: "./models/", textures: "./textures/", effekseer: "./effekseer/" } });
+  const game = await mountGame(document.getElementById("demo"), { attract: true, fullscreenCta: false, strings, assets: { models: "./models/", textures: "./textures/", effekseer: "./effekseer/" } });
+  const touchScreen = () => document.querySelector(".game").classList.contains("has-touch");
   document.querySelector("[data-drive]").addEventListener("click", () => {
     stage.classList.add("is-driving");
+    // On a phone or tablet the race goes full screen (and asks for landscape), like play.html's big button.
+    if (touchScreen()) return game.enterFullscreen();
     game.setAutopilot(false);
     game.restart();
     document.querySelector(".game-canvas").focus();

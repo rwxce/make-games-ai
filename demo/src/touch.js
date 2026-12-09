@@ -3,7 +3,7 @@
 // Every control tracks its own pointerId, so steering, throttle and drift work at the same time.
 
 const DEAD_ZONE = 0.1;
-const CURVE = 1.5; // >1 softens small corrections near the centre; full lock is still at the edge
+const CURVE = 2.2; // >1 softens corrections near the centre (half way is ~17% lock), full lock is still at the edge for drifts
 const LEFTY_KEY = "brick-rally:lefty";
 const IOS_TIP_KEY = "brick-rally:ios-tip-seen";
 
@@ -33,7 +33,6 @@ export const touchMarkup = (t, attr) => `
   </div>
   <div class="fs-cta" data-fs-cta hidden>
     <button type="button" class="fs-go" data-fs-enter>${t.fullscreen}</button>
-    <button type="button" class="fs-skip" data-fs-skip>${t.playHere}</button>
   </div>
   <div class="fs-rotate" data-fs-rotate hidden>
     <span class="fs-phone" aria-hidden="true"></span>
@@ -46,12 +45,12 @@ export const touchMarkup = (t, attr) => `
     <button type="button" data-fs-tip-ok>${t.gotIt}</button>
   </div>`;
 
-export function setupTouch(root, game, t, { onTouchStart }) {
+export function setupTouch(root, game, t, { onTouchStart, cta: offerFullscreen = true }) {
   const $ = (sel) => root.querySelector(sel);
   const setInput = (next) => game.setInput(next);
   const portrait = window.matchMedia("(orientation: portrait)");
   // Upright and not full screen, the game is part of a page that scrolls: until the player commits
-  // ("Play here", a pedal, Drift or full screen) the stick zone lets vertical swipes scroll the page.
+  // (a pedal, Drift or full screen) the stick zone lets vertical swipes scroll the page.
   // Sideways or full screen, the stick is live straight away.
   const arm = () => root.classList.add("is-armed");
   const stickLive = () => root.classList.contains("is-fs") || root.classList.contains("is-armed") || !portrait.matches;
@@ -61,7 +60,7 @@ export function setupTouch(root, game, t, { onTouchStart }) {
   const base = $(".stick-base");
   const knob = $(".stick-knob");
   let stick = null; // { id, ox, oy, r }
-  const radius = () => Math.max(42, Math.min(68, root.clientHeight * 0.13));
+  const radius = () => Math.max(56, Math.min(90, root.clientHeight * 0.17)); // a long throw: finer steering per millimetre
   const local = (e) => {
     const r = zone.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
@@ -216,7 +215,6 @@ export function setupTouch(root, game, t, { onTouchStart }) {
   const canFullscreen = () => !!(root.requestFullscreen || root.webkitRequestFullscreen);
   const fsElement = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
   let pseudo = false;
-  let skipped = false;
   let rotateDismissed = false;
   let tipSeen = false;
   try {
@@ -244,7 +242,7 @@ export function setupTouch(root, game, t, { onTouchStart }) {
     root.classList.toggle("is-fs", on);
     root.classList.toggle("is-pseudo-fs", pseudo);
     document.documentElement.classList.toggle("game-fs", on);
-    cta.hidden = !(touch && portrait.matches && !on && !skipped && !standalone);
+    cta.hidden = !(offerFullscreen && touch && portrait.matches && !on && !standalone);
     rotate.hidden = !(on && portrait.matches && !rotateDismissed);
     ios.hidden = !pseudo || standalone;
     // Sideways in the fallback, say once (until dismissed) how to get real full screen on an iPhone.
@@ -288,12 +286,6 @@ export function setupTouch(root, game, t, { onTouchStart }) {
   }
 
   $("[data-fs-enter]").addEventListener("click", enter);
-  $("[data-fs-skip]").addEventListener("click", () => {
-    skipped = true;
-    arm();
-    onTouchStart();
-    sync();
-  });
   $("[data-fs-tip-ok]").addEventListener("click", () => {
     tipSeen = true;
     try {

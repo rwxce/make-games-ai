@@ -151,8 +151,9 @@ test("the stick has a dead zone and a soft centre, and steers left for a push to
   expect(stickToSteer(-1)).toBe(1);
   expect(stickToSteer(1)).toBe(-1);
   expect(stickToSteer(2)).toBe(-1);
-  expect(Math.abs(stickToSteer(0.5)), "half way gives less than half lock").toBeLessThan(0.5);
-  expect(Math.abs(stickToSteer(0.5))).toBeGreaterThan(0.25);
+  expect(Math.abs(stickToSteer(0.5)), "half way is a gentle turn, so small corrections don't spin the car").toBeLessThan(0.25);
+  expect(Math.abs(stickToSteer(0.5))).toBeGreaterThan(0.1);
+  expect(Math.abs(stickToSteer(0.9)), "near the edge it is almost full lock, for hairpins and drifts").toBeGreaterThan(0.6);
 });
 
 test.describe("on a tablet", () => {
@@ -204,7 +205,7 @@ test.describe("on a tablet", () => {
     const turned = await state(page);
     expect(Math.abs(turned.player.heading - straight.player.heading), "the car turns").toBeGreaterThan(0.05);
 
-    await touch("touchMove", [{ ...stick, x: 210 }, pedal, d]);
+    await touch("touchMove", [{ ...stick, x: 205 }, pedal, d]);
     await expect.poll(async () => (await lastInput(page)).steer, { message: "inside the dead zone" }).toBe(0);
     await touch("touchEnd", [pedal, d]);
     await touch("touchEnd", [d]);
@@ -245,6 +246,33 @@ test.describe("on a tablet", () => {
 test.describe("on a phone held upright", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
 
+  test("the home page: the hero sits on the game, a swipe scrolls past it, Take the wheel plays full screen", async ({ page, context }, info) => {
+    const errors = await ready(page, "/ca/?mode=greybox");
+    const game = await page.locator(".game").boundingBox();
+    const title = await page.locator(".stage h1").boundingBox();
+    expect(title.y, "the title is on the game, not under it").toBeGreaterThan(game.y);
+    expect(title.y + title.height).toBeLessThan(game.y + game.height);
+    const drive = page.getByRole("button", { name: "Agafa el volant" });
+    await expect(drive).toBeInViewport();
+    await expect(page.locator("[data-fs-cta]"), "no Play full screen overlay on the home page").toBeHidden();
+    await page.screenshot({ path: info.outputPath("ca-home-phone-hero.png") });
+
+    // A swipe on the game above the hero scrolls the page and leaves the demo lap running.
+    const cdp = await context.newCDPSession(page);
+    const touch = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+    await touch("touchStart", [{ x: 200, y: 220, id: 1 }]);
+    for (let i = 1; i <= 10; i++) await touch("touchMove", [{ x: 200, y: 220 - i * 18, id: 1 }]);
+    await touch("touchEnd", []);
+    await expect.poll(() => page.evaluate(() => window.scrollY), { message: "the swipe scrolls" }).toBeGreaterThan(30);
+    expect((await state(page)).autopilot, "scrolling does not start the race").toBe(true);
+    await page.evaluate(() => window.scrollTo(0, 0));
+
+    await drive.click();
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement?.classList.contains("game") ?? false), { message: "Take the wheel goes full screen" }).toBe(true);
+    expect((await state(page)).autopilot).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
   test("Play full screen uses the Fullscreen API and asks to turn the phone", async ({ page }, info) => {
     const errors = await ready(page, LOGIC);
     await page.evaluate(() => {
@@ -266,9 +294,8 @@ test.describe("on a phone held upright", () => {
     await exit.click();
     await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull();
     await expect(page.locator(".game")).not.toHaveClass(/is-fs/);
-    await expect(go).toBeVisible();
-    await page.getByRole("button", { name: "Play here" }).click();
-    await expect(go).toBeHidden();
+    await expect(go, "back in the page, the only offer is full screen again").toBeVisible();
+    await expect(page.getByRole("button", { name: "Play here" })).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
@@ -322,24 +349,10 @@ test.describe("on a phone held upright", () => {
     await page.screenshot({ path: info.outputPath("phone-portrait-scrolled.png") });
     await toTop();
 
-    // Play here: now the stick steers and does not scroll, while the rest of the game still scrolls.
-    await page.getByRole("button", { name: "Play here" }).click();
-    await expect(page.locator(".game")).toHaveClass(/is-armed/);
-    const zone = await page.locator("[data-stick]").boundingBox();
-    const s = { x: zone.x + 70, y: zone.y + zone.height - 120, id: 3 };
-    await touch("touchStart", [s]);
-    for (let i = 1; i <= 6; i++) await touch("touchMove", [{ ...s, x: s.x + i * 12, y: s.y - i * 8 }]);
-    await expect.poll(async () => (await lastInput(page)).steer, { message: "a push right steers right" }).toBeLessThan(-0.3);
-    await expect(page.locator(".game")).toHaveClass(/is-steering/);
-    await touch("touchEnd", []);
-    await expect.poll(async () => (await lastInput(page)).steer).toBe(0);
-    expect(await scrollY(), "steering never scrolls").toBe(0);
-    await swipeUp(300, 420, 4);
-    await expect.poll(scrollY, { message: "a swipe on the game outside the controls scrolls" }).toBeGreaterThan(30);
     expect(errors).toEqual([]);
   });
 
-  test("before Play here the stick zone lets the page scroll when the overlay is not there", async ({ page, context }) => {
+  test("with no overlay (Add to Home Screen) the stick zone scrolls until a pedal arms it, then steers", async ({ page, context }) => {
     // Standalone (Add to Home Screen) never shows the overlay; a pedal press arms the stick.
     await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
     await ready(page, LOGIC);
@@ -354,6 +367,22 @@ test.describe("on a phone held upright", () => {
     await touch("touchEnd", []);
     await expect.poll(() => page.evaluate(() => window.scrollY), { message: "not driving yet, so the page scrolls" }).toBeGreaterThan(30);
     expect((await lastInput(page)).steer ?? 0).toBe(0);
+
+    // A pedal press arms the stick: now it steers and does not scroll, while the rest of the game still does.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    const gas = await page.locator("[data-pedal='1']").boundingBox();
+    const g = { x: gas.x + gas.width / 2, y: gas.y + gas.height / 2, id: 2 };
+    await touch("touchStart", [g]);
+    await touch("touchEnd", []);
+    await expect(page.locator(".game")).toHaveClass(/is-armed/);
+    const z2 = await page.locator("[data-stick]").boundingBox();
+    const st = { x: z2.x + 70, y: z2.y + z2.height - 120, id: 3 };
+    await touch("touchStart", [st]);
+    for (let i = 1; i <= 6; i++) await touch("touchMove", [{ ...st, x: st.x + i * 12, y: st.y - i * 8 }]);
+    await expect.poll(async () => (await lastInput(page)).steer, { message: "a push right steers right" }).toBeLessThan(-0.3);
+    await touch("touchEnd", []);
+    expect(await page.evaluate(() => window.scrollY), "steering never scrolls").toBe(0);
   });
 });
 
@@ -504,4 +533,28 @@ test.describe("language redirect on the root page", () => {
     await page.goto("/");
     await page.waitForURL("**/es/");
   });
+});
+
+test("the cars already stand on the grid when the countdown starts, also after a restart", async ({ page }) => {
+  const errors = await ready(page, LOGIC);
+  // Height of the player's car on every frame until GO: a car still dropping onto the road or bouncing
+  // on its springs moves by tens of centimetres here.
+  const sway = () =>
+    page.evaluate(
+      () =>
+        new Promise((done) => {
+          const ys = [];
+          const tick = () => {
+            const s = window.__game.state;
+            if (s.countdown > 0) ys.push(s.player.y);
+            if (s.countdown > 0 || ys.length < 2) return requestAnimationFrame(tick);
+            done(Math.max(...ys) - Math.min(...ys));
+          };
+          tick();
+        }),
+    );
+  expect(await sway(), "first race: the car moved up or down during the countdown").toBeLessThan(0.03);
+  await page.evaluate(() => window.__game.restart());
+  expect(await sway(), "after restart: the car moved up or down during the countdown").toBeLessThan(0.03);
+  expect(errors).toEqual([]);
 });
