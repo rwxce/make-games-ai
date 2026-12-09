@@ -75,7 +75,7 @@ class BrickEngine extends AudioWorkletProcessor {
         this.phase -= 1;
         this.cyl = (this.cyl + 1) & 3;
         this.jitter = (this.rand() - 0.5) * 0.07;
-        const amp = size * this.weights[this.cyl] * (0.85 + this.rand() * 0.3) * (0.55 + 0.45 * load);
+        const amp = size * this.weights[this.cyl] * (0.85 + this.rand() * 0.3) * (0.7 + 0.3 * load);
         this.pulses.push({ t: 0, amp });
         if (this.pulses.length > 6) this.pulses.shift();
       }
@@ -185,12 +185,12 @@ function createExhaust(m, out, { rival = false, pan = false } = {}) {
     input,
     set({ rpm, load, gain, pan: p = 0 }, t) {
       const x = (rpm - IDLE) / (REDLINE - IDLE);
-      const cutoff = (300 + load * 1000 + x * 250) * (rival ? 0.6 : 1); // ~300 Hz lifted, ~1.5 kHz flat out
+      const cutoff = (300 + load * 600 + x * 250) * (rival ? 0.6 : 1); // ~300 Hz lifted, ~1.1 kHz flat out
       lowpass.frequency.setTargetAtTime(cutoff, t, 0.06);
-      input.gain.setTargetAtTime(1 + load * 0.6, t, 0.06);
+      input.gain.setTargetAtTime(1 + load * 0.25, t, 0.06); // a little more bite under load, not a roar
       level.gain.setTargetAtTime(gain, t, 0.07);
       if (panner) panner.pan.setTargetAtTime(clamp(p, -1, 1), t, 0.08);
-      intake?.gain.setTargetAtTime(load * (0.15 + 0.85 * x) * 0.05 * (gain > 0 ? 1 : 0), t, 0.08);
+      intake?.gain.setTargetAtTime(load * (0.15 + 0.85 * x) * 0.02 * (gain > 0 ? 1 : 0), t, 0.08);
     },
   };
 }
@@ -311,4 +311,4 @@ export async function prepareEngine(ctx, kind, sampleUrl) {
 }
 
 // Loudness per kind, so switching variants doesn't change the mix (measured on the A/B renders).
-export const ENGINE_LEVEL = { a: 0.11, b: 0.07, c: 0.055 }; // about 4 dB under the first mix, so the music carries
+export const ENGINE_LEVEL = { a: 0.095, b: 0.07, c: 0.055 }; // about 4 dB under the first mix, so the music carries

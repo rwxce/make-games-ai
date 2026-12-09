@@ -106,11 +106,11 @@ test("game events play the right sounds", async ({ page }) => {
   });
   const heard = () => page.evaluate(() => window.__heard);
 
-  // Real events: the 3-2-1-GO, then R.
+  // Real events: the 5-4-3-2-1-GO, then R.
   await page.evaluate(() => window.__game.restart());
-  // CI's software GL can run the 3 s countdown slower than real time: wait for GO itself.
+  // CI's software GL can run the 5 s countdown slower than real time: wait for GO itself.
   await page.waitForFunction(() => window.__heard.includes("go"), null, { timeout: 60_000, polling: 100 });
-  expect(await heard()).toEqual(["count", "count", "count", "go"]);
+  expect(await heard()).toEqual(["count", "count", "count", "count", "count", "go"]);
   await page.keyboard.press("KeyR");
   await expect.poll(heard).toContain("respawn");
 
@@ -155,6 +155,27 @@ test("the engine sound variants load behind the ?engine= flag", async ({ page })
   await page.goto(LOGIC);
   await page.waitForFunction(() => window.__game?.audio);
   expect((await audioState(page)).engine.kind, "the default is a, the pulse worklet").toBe("a");
+});
+
+test("backing up: the reverse gears whine and the engine revs with the pedal", async ({ page }) => {
+  const errors = await ready(page);
+  await page.locator("canvas.game-canvas").click();
+  await page.waitForFunction(() => window.__game.state.countdown === 0, null, { timeout: 60_000 });
+  await page.evaluate(() => window.__game.audio.record(true));
+  await page.keyboard.down("ArrowDown");
+  await page.waitForFunction(() => window.__game.state.reversing && window.__game.state.speed > 2, null, { timeout: 30_000 });
+  await page.waitForTimeout(500);
+  const backing = await page.evaluate(() => window.__game.audio.recording().frames.at(-1));
+  await page.keyboard.up("ArrowDown");
+  expect(backing.reverse, "the whine is up while rolling backwards").toBeGreaterThan(0.5);
+  expect(backing.engine.load, "the brake pedal is the throttle in reverse").toBeGreaterThan(0.3);
+  // Forward again: no whine.
+  await page.keyboard.down("ArrowUp");
+  await page.waitForFunction(() => !window.__game.state.reversing && window.__game.state.speed > 3, null, { timeout: 30_000 });
+  await page.waitForTimeout(300);
+  expect((await page.evaluate(() => window.__game.audio.recording().frames.at(-1))).reverse).toBe(0);
+  await page.keyboard.up("ArrowUp");
+  expect(errors).toEqual([]);
 });
 
 test("the sound pauses with the tab", async ({ page }) => {
@@ -214,7 +235,7 @@ test("records a lap with sound", async ({ page }, info) => {
     window.__game.restart();
   });
   await flash();
-  // You see 3-2-1-GO as a player would; then the autopilot takes the wheel.
+  // You see 5-4-3-2-1-GO as a player would; then the autopilot takes the wheel.
   await page.waitForFunction(() => window.__game.state.countdown === 0, null, { timeout: 30_000 });
   await page.waitForTimeout(600);
   await page.evaluate(() => window.__game.setAutopilot(true));

@@ -27,7 +27,7 @@ test("the autopilot clears checkpoints on the real build", async ({ page }, info
 
   const start = await state(page);
   expect(start).toMatchObject({ lap: 1, gate: 1, checkpoint: 0, finished: false, bricksDown: 0, autopilot: false, racers: 4, position: 4 });
-  expect(start.countdown, "the race opens with a 3-2-1").toBeGreaterThan(0);
+  expect(start.countdown, "the race opens with a 5-4-3-2-1").toBeGreaterThan(0);
   await page.screenshot({ path: info.outputPath("art-start.png") });
 
   await page.getByRole("button", { name: "Grey boxes" }).click();
@@ -86,7 +86,7 @@ test("Recast turns bricks lying on the road into obstacles", async ({ page }) =>
   await expect.poll(async () => (await state(page)).nav.obstacles, { timeout: 15_000 }).toBeGreaterThan(0);
 });
 
-test("3-2-1 holds the cars, then the race starts", async ({ page }) => {
+test("the 5-4-3-2-1 holds the cars, then the race starts", async ({ page }) => {
   const errors = await ready(page, LOGIC);
   await expect(page.locator(".countdown")).toBeVisible();
   await page.keyboard.down("ArrowUp");

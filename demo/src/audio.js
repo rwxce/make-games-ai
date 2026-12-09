@@ -7,7 +7,7 @@
 // - The engine (engine-sound.js): exhaust pulses of a 4-cylinder through a 5-speed box; rivals get the same,
 //   darker and quieter, panned left/right and fading with distance (only the nearest ones get a voice).
 // - Tyres: band-passed noise that squeals with sideways slip.
-// - One-shots on the game's events (game.on): 3-2-1-GO, lines, laps, the finish (by podium place), the wall,
+// - One-shots on the game's events (game.on): 5-4-3-2-1-GO, lines, laps, the finish (by podium place), the wall,
 //   bricks, turbo, water, knocks and respawns.
 // - Music: a small step sequencer (bass, arpeggio, lead, drums) that ducks under the big effects.
 //
@@ -210,6 +210,40 @@ export const SOUNDS = {
 };
 
 // Tyre squeal: narrow band of noise plus a wobbling whine, gain follows sideways slip.
+// Reverse gear whine: straight-cut reverse gears sing, rising with speed. A sawtooth through a resonant band.
+function createReverse(m, out) {
+  const { ctx } = m;
+  const g = ctx.createGain();
+  g.gain.value = 0;
+  g.connect(out);
+  const osc = ctx.createOscillator();
+  osc.type = "sawtooth";
+  osc.frequency.value = 260;
+  const band = ctx.createBiquadFilter();
+  band.type = "bandpass";
+  band.Q.value = 3;
+  band.frequency.value = 520;
+  const wobble = ctx.createOscillator();
+  wobble.frequency.value = 9;
+  const wobbleDepth = ctx.createGain();
+  wobbleDepth.gain.value = 4;
+  wobble.connect(wobbleDepth).connect(osc.frequency);
+  osc.connect(band).connect(g);
+  for (const o of [osc, wobble]) o.start(0);
+  return {
+    // amount 0..1 (0 when not reversing), speed in m/s
+    set(amount, speed, t) {
+      const f = 240 + Math.min(12, speed) * 60;
+      osc.frequency.setTargetAtTime(f, t, 0.05);
+      band.frequency.setTargetAtTime(f * 2, t, 0.05);
+      g.gain.setTargetAtTime(amount * 0.05, t, amount > 0 ? 0.06 : 0.1);
+    },
+    stop() {
+      for (const o of [osc, wobble]) o.stop();
+    },
+  };
+}
+
 function createSqueal(m, out) {
   const { ctx } = m;
   const g = ctx.createGain();
@@ -314,6 +348,7 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
   let m = null;
   let engine = null;
   let squeal = null;
+  let reverseWhine = null;
   let rivalVoices = [];
   let music = null;
   let musicTimer = 0;
@@ -347,6 +382,7 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
     } catch {}
     m = createMixer(ctx, prefs);
     squeal = createSqueal(m, m.sfx);
+    reverseWhine = createReverse(m, m.sfx);
     const voices = Math.min(game.state.rivals.length, coarse ? RIVAL_VOICES.coarse : RIVAL_VOICES.desktop);
     // The engine's worklet (or sample) loads asynchronously: a few silent milliseconds after the first tap.
     const forCtx = ctx;
@@ -506,7 +542,8 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
     const nowMs = performance.now();
     const dt = Math.min(0.1, (nowMs - lastFrameAt) / 1000);
     lastFrameAt = nowMs;
-    const target = s.finished ? 0 : Math.max(0, s.throttle ?? 0);
+    // Backing up, the brake pedal is the throttle: the engine revs (a bit less) and the reverse gears whine.
+    const target = s.finished ? 0 : s.reversing ? Math.max(0, -(s.throttle ?? 0)) * 0.7 : Math.max(0, s.throttle ?? 0);
     throttle += (target - throttle) * (1 - Math.exp(-dt / (target > throttle ? 0.05 : 0.09)));
     const r = revs.update(s.speed, throttle, dt);
     state.engine.rpm = Math.round(r.rpm);
@@ -526,7 +563,8 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
       .sort((a, b) => a.d - b.d)
       .slice(0, rivalVoices.length || (recording ? 3 : 0))
       .map(({ rpm, load, d, pan }) => ({ rpm: Math.round(rpm), load, gain: Math.round((0.5 / (1 + (d / 7) ** 2)) * 1000) / 1000, pan: Math.round(pan * 100) / 100 }));
-    const params = { engine: { rpm: Math.round(r.rpm), load: Math.round(throttle * 100) / 100, gain: 1 }, squeal: squealAmount, rivals };
+    const reverse = s.reversing && down ? Math.round(clamp(s.speed / 1.5) * 100) / 100 : 0;
+    const params = { engine: { rpm: Math.round(r.rpm), load: Math.round(throttle * 100) / 100, gain: 1 }, squeal: squealAmount, reverse, speed: Math.round(s.speed * 10) / 10, rivals };
     if (recording) {
       const t = now() - recording.t0;
       const lastFrame = recording.frames.at(-1);
@@ -537,6 +575,7 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
     const level = ENGINE_LEVEL[engineKindUsed] ?? 0;
     engine?.set({ ...params.engine, gain: level }, t);
     squeal.set(params.squeal, t);
+    reverseWhine?.set(params.reverse, params.speed, t);
     rivalVoices.forEach((v, i) => {
       const rv = rivals[i];
       v.set(rv ? { ...rv, gain: rv.gain * level } : { rpm: 900, load: 0, gain: 0 }, t);
@@ -646,6 +685,7 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
     const level = ENGINE_LEVEL[ready.kind];
     const oEngine = createEngineVoice(om, om.sfx, ready.kind, { sample: ready.sample });
     const oSqueal = createSqueal(om, om.sfx);
+    const oReverse = createReverse(om, om.sfx);
     const oRivals = [0, 1, 2].map((i) => createEngineVoice(om, om.sfx, ready.kind, { rival: true, pan: true, sample: ready.sample, seed: i + 2 }));
     const end = length / sampleRate;
     const oMusic = createMusic(om, om.music);
@@ -654,6 +694,7 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
     for (const f of rec.frames) {
       oEngine.set({ ...f.engine, gain: level }, f.t);
       oSqueal.set(f.squeal, f.t);
+      oReverse.set(f.reverse ?? 0, f.speed ?? 0, f.t);
       oRivals.forEach((v, i) => {
         const rv = f.rivals[i];
         v.set(rv ? { ...rv, gain: rv.gain * level } : { rpm: 900, load: 0, gain: 0 }, f.t);
