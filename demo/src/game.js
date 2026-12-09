@@ -604,7 +604,7 @@ export async function createGame(canvas, options = {}) {
     ready: true, mode: mode.current, artCar: false, autopilot: !!options.attract,
     lap: 1, laps: LAPS, gate: 1, gates: GATES, checkpoint: 0, elapsed: 0, lapTime: 0, lastLap: 0, bestLap: best,
     finished: false, speed: 0, kmh: 0, throttle: 0, drifting: false, slip: 0, grounded: 4, bricksDown: 0, totalBricks: physics.bricks.length, respawns: 0, boostedAt: -10,
-    countdown, position: rivalCount + 1, racers: rivalCount + 1, split: null, podium: null, player: { x: 0, z: 0, heading: 0 },
+    countdown, position: rivalCount + 1, racers: rivalCount + 1, split: null, podium: null, player: { x: 0, y: 0, z: 0, heading: 0 },
     rivals: rivals.list.map((r) => ({ name: r.name, color: r.color, x: 0, z: 0, speed: 0, lap: 1, finished: false, respawns: 0, detours: 0 })),
     nav: { ready: false, buildMs: 0, obstacles: 0, error: null }, fx: { ready: false, error: null, played: 0 }, textures: false, finishes: 0, lastRace: null,
   };
@@ -666,6 +666,7 @@ export async function createGame(canvas, options = {}) {
     lastCount = 0;
     state.podium = null;
     car.place(playerPose());
+    settle();
     teleported = true;
     camera.position.set(0, 0, 0);
     snapCamera = true;
@@ -706,6 +707,24 @@ export async function createGame(canvas, options = {}) {
   let lastCount = 0; // so the first step (and a restart) announces the 3
   let teleported = false;
   let wetFor = -1;
+
+  // Cars spawn a little above the road; let them drop and the springs settle off screen, so the grid
+  // is already standing still when the countdown (or the attract lap) starts.
+  const SETTLE_STEPS = 90;
+  function settle() {
+    const cars = allCars();
+    for (let i = 0; i < SETTLE_STEPS; i++) {
+      for (const c of cars) c.update(hold, fixed);
+      world.step();
+    }
+    for (const c of cars) {
+      c.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      c.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    }
+    // Only the cars were meant to move: put the brick wall back exactly as it was built.
+    rebuildWall(physics.bricks, physics.wallQuat);
+  }
+  settle();
 
   function physicsStep() {
     const p = car.body.translation();
@@ -927,6 +946,7 @@ export async function createGame(canvas, options = {}) {
     const pt = car.body.translation();
     state.player.x = pt.x;
     state.player.z = pt.z;
+    state.player.y = pt.y;
     state.player.heading = Math.atan2(car.forward.x, car.forward.z);
     rivals.list.forEach((r, i) => {
       const t = r.car.body.translation();
