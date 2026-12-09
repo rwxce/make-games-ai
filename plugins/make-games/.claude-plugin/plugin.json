@@ -1,11 +1,11 @@
 {
   "name": "make-games",
   "displayName": "Make Games",
-  "description": "Build browser games with Claude: intake, a grey-box prototype from a Three.js + Rapier + Vite starter, a fun pass, Playwright playtests where an AI plays every build, free Kenney or Quaternius art scaled to the player, Blender MCP for missing models, rigged characters up to 100 m giants, post-processing polish and vertical clips filmed by the playtest. Includes a guide for Unreal Engine through Epic's official plugin.",
+  "description": "Build browser games with Claude: intake, a grey-box prototype from a Three.js + Rapier + Vite starter, a fun pass, Playwright playtests where an AI plays every build, free Kenney or Quaternius art scaled to the player, Blender MCP for missing models, rigged characters up to 100 m giants, post-processing polish and vertical clips filmed by the playtest. Includes guides for Godot (Jolt, navmesh enemies, Terrain3D, Voxel Tools, Effekseer, headless playtests) and for Unreal Engine through Epic's official plugin.",
   "version": "0.1.0",
   "author": { "name": "rwxce" },
   "homepage": "https://rwxce.github.io/make-games-ai/",
   "repository": "https://github.com/rwxce/make-games-ai",
   "license": "MIT",
-  "keywords": ["games", "threejs", "rapier", "vite", "playwright", "greybox", "playtest", "blender", "unreal", "characters", "rigging"]
+  "keywords": ["games", "threejs", "rapier", "vite", "playwright", "greybox", "playtest", "blender", "godot", "unreal", "characters", "rigging"]
 }

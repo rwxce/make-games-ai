@@ -1,6 +1,6 @@
 ---
 name: make-game
-description: Build a browser game with the user, the way studios do. Grey boxes first, fun before pretty, an AI that playtests every build with Playwright, then free art scaled to fit, Blender MCP for missing models, and clips filmed by the playtest. Use when the user wants to make, prototype or polish a game ("make me a game where…", "turn my grey boxes into real art", "playtest my game", "record a clip of my game"). Also covers the Unreal Engine route through Epic's official plugin.
+description: Build a browser game with the user, the way studios do. Grey boxes first, fun before pretty, an AI that playtests every build with Playwright, then free art scaled to fit, Blender MCP for missing models, and clips filmed by the playtest. Use when the user wants to make, prototype or polish a game ("make me a game where…", "turn my grey boxes into real art", "playtest my game", "record a clip of my game"). Also covers the Godot route (Jolt physics, navmesh enemies, Terrain3D worlds, Voxel Tools destructible ground, Effekseer effects, headless GDScript playtests) and the Unreal Engine route through Epic's official plugin.
 ---
 
 # make-game
@@ -65,6 +65,10 @@ Read `playtest.md` → "Clips". `kit/record-clip.mjs` opens the built game in a 
 
 The template builds static files to `dist/` with relative paths, so it runs on GitHub Pages, Netlify or any static host. Offer a GitHub Pages workflow only if the user wants to publish.
 
+## The Godot route
+
+If the user wants a bigger 3D world than the browser holds comfortably (streamed terrain, ground they can dig, many enemies) and a free, open-source engine, read `godot.md`. It is a guide, not a template: it picks Godot's built-in tools and plugins by feature (physics, enemies, world, destructible ground, noise, effects, textures, lighter meshes) and replaces the Playwright playtest with one headless GDScript test per rule. Web export is possible but limited; if the browser is the main target, stay on the browser route.
+
 ## The Unreal route
 
 If the user wants a full engine, read `unreal.md`; the same method applies with Epic's official Claude Code plugin.
@@ -79,6 +83,7 @@ If the user wants a full engine, read `unreal.md`; the same method applies with 
 | `assets.md` | swapping boxes for models |
 | `blender-mcp.md` | a model does not exist in any pack |
 | `characters.md` | adding animated characters, especially big ones |
+| `godot.md` | the user chooses Godot |
 | `unreal.md` | the user chooses Unreal |
 | `template/` | starting a new game (copy it) |
 | `kit/scale-fit.js` | fitting any model next to the player |

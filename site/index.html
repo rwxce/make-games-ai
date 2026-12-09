@@ -51,8 +51,8 @@
   </section>
 
   <div class="marquee" aria-hidden="true"><div class="marquee-track">
-    <span>Three.js</span><span>Rapier</span><span>postprocessing</span><span>Vite</span><span>Playwright</span><span>Blender MCP</span><span>Kenney</span><span>Quaternius</span><span>meshoptimizer</span><span>Transformers.js</span>
-    <span>Three.js</span><span>Rapier</span><span>postprocessing</span><span>Vite</span><span>Playwright</span><span>Blender MCP</span><span>Kenney</span><span>Quaternius</span><span>meshoptimizer</span><span>Transformers.js</span>
+    <span>Three.js</span><span>Rapier</span><span>postprocessing</span><span>Vite</span><span>Playwright</span><span>Blender MCP</span><span>Kenney</span><span>Quaternius</span><span>meshoptimizer</span><span>Transformers.js</span><span>Recast</span><span>Effekseer</span><span>Godot</span>
+    <span>Three.js</span><span>Rapier</span><span>postprocessing</span><span>Vite</span><span>Playwright</span><span>Blender MCP</span><span>Kenney</span><span>Quaternius</span><span>meshoptimizer</span><span>Transformers.js</span><span>Recast</span><span>Effekseer</span><span>Godot</span>
   </div></div>
 
   <section id="demo-notes">
@@ -87,7 +87,7 @@
   <section id="stack">
     <div class="wrap">
       <span class="eyebrow" data-reveal>The stack</span>
-      <h2>Seven free libraries do the heavy lifting.</h2>
+      <h2>Nine free libraries do the heavy lifting.</h2>
       <p class="sub">All open source, all in the browser. The plugin pins exact versions and only adds the optional ones when your game needs them.</p>
       <div class="cards" data-reveal>
         <a class="card" href="https://threejs.org/"><span class="tag">Drawing</span><h3>Three.js</h3><p>Renders the 3D world with WebGL, right in the browser.</p></a>
@@ -97,6 +97,8 @@
         <a class="card star" href="https://playwright.dev/"><span class="tag">The trick</span><h3>Playwright</h3><p>The AI plays your game to test it and films the clips for your videos.</p></a>
         <a class="card" href="https://meshoptimizer.org/"><span class="tag">Optional</span><h3>meshoptimizer</h3><p>Shrinks 3D models so the game loads fast.</p></a>
         <a class="card" href="https://huggingface.co/docs/transformers.js"><span class="tag">Optional</span><h3>Transformers.js</h3><p>Runs AI models on the player's own computer, such as turning a photo into a game piece.</p></a>
+        <a class="card" href="https://github.com/isaac-mason/recast-navigation-js"><span class="tag">Optional · enemies</span><h3>Recast</h3><p>Navmesh pathfinding, the library Godot uses inside. Enemies find their way round obstacles that appear mid-game.</p></a>
+        <a class="card" href="https://github.com/effekseer/EffekseerForWebGL"><span class="tag">Optional · effects</span><h3>Effekseer</h3><p>Explosions, fire and smoke made in a free effects editor, played in the browser.</p></a>
         <a class="card" href="https://www.blender.org/lab/mcp-server/"><span class="tag">When no pack has it</span><h3>Blender MCP</h3><p>Claude models the missing piece in Blender, then drops it into your level.</p></a>
       </div>
     </div>
@@ -104,11 +106,11 @@
 
   <section id="routes">
     <div class="wrap">
-      <span class="eyebrow" data-reveal>Two routes</span>
-      <h2>Browser by default. Unreal when you want a full engine.</h2>
-      <p class="sub">Same method, two tool chains. The browser route is the one this plugin builds end to end; the Unreal route is a guide for Epic's official Claude Code plugin.</p>
+      <span class="eyebrow" data-reveal>Three routes</span>
+      <h2>Browser by default. Godot or Unreal when you want a full engine.</h2>
+      <p class="sub">Same method, three tool chains. The browser route is the one this plugin builds end to end; Godot and Unreal are guides: Godot picks free tools by feature, Unreal uses Epic's official Claude Code plugin.</p>
       <div class="routes" data-reveal>
-        <div class="route">
+        <div class="route route-main">
           <h3>Browser</h3>
           <p>Starter template, playtests and clips included.</p>
           <div class="flow-scroll"><svg class="flow" viewBox="0 0 620 150" role="img" aria-label="Browser route: describe, grey boxes, AI playtest, art, Blender for missing models, ship to the web">
@@ -122,6 +124,21 @@
             </g>
             <g stroke="#c9b9e6" stroke-width="2" fill="none"><path d="M110 43h18M238 43h18M366 43h18M494 43h18"/><path d="M439 96V66"/><path d="M311 66v20c0 10-6 14-16 14h-80c-10 0-16-4-16-14V66" stroke="#ff5a1f" stroke-dasharray="3 4"/></g>
             <text x="255" y="118" fill="#ff5a1f" font-size="12" text-anchor="middle">fails? back to fun</text>
+          </svg></div>
+        </div>
+        <div class="route">
+          <h3>Godot</h3>
+          <p>Free, open-source engine. Tools picked by feature, and a headless GDScript test for every rule.</p>
+          <div class="flow-scroll"><svg class="flow small" viewBox="0 0 400 150" role="img" aria-label="Godot route: grey boxes, a headless test per rule, then tools by feature: Jolt physics, navmesh enemies, Terrain3D world, optional Effekseer effects">
+            <g font-size="14" fill="#fff6ec">
+              <rect x="0" y="20" width="180" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="90" y="45" text-anchor="middle">Grey boxes</text>
+              <rect x="220" y="20" width="180" height="40" rx="12" fill="#ff5a1f"/><text x="310" y="45" text-anchor="middle" fill="#1e0f08" font-weight="700">godot --headless</text>
+              <rect x="0" y="96" width="88" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="44" y="121" text-anchor="middle" font-size="13">Jolt</text>
+              <rect x="104" y="96" width="88" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="148" y="121" text-anchor="middle" font-size="13">Navmesh</text>
+              <rect x="208" y="96" width="88" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="252" y="121" text-anchor="middle" font-size="13">Terrain3D</text>
+              <rect x="312" y="96" width="88" height="40" rx="12" fill="none" stroke="#3a2a5c" stroke-dasharray="4 4"/><text x="356" y="121" text-anchor="middle" font-size="13" fill="#c9b9e6">Effekseer</text>
+            </g>
+            <g stroke="#c9b9e6" stroke-width="2" fill="none"><path d="M180 40h40"/><path d="M310 60v18M44 96V78H356v18M148 78v18M252 78v18"/></g>
           </svg></div>
         </div>
         <div class="route">
