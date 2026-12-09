@@ -50,6 +50,30 @@ test("sound starts on the first gesture, and the choice (M or the button) surviv
   expect(errors).toEqual([]);
 });
 
+test("on the home page, Take the wheel (outside the game itself) starts the sound", async ({ page }) => {
+  const errors = await ready(page, "/?mode=greybox");
+  expect((await audioState(page)).context).toBe("none");
+  await page.locator("[data-drive]").click();
+  await expect.poll(async () => (await audioState(page)).context, { message: "the button is a gesture on the stage" }).toBe("running");
+  expect(errors).toEqual([]);
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+
+  test("a finger going down is not enough (Safari would leave the context suspended), the tap's end starts it", async ({ page, context }) => {
+    const errors = await ready(page);
+    const cdp = await context.newCDPSession(page);
+    const pt = { x: 420, y: 160, id: 1 };
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [pt] });
+    await page.waitForTimeout(300);
+    expect((await audioState(page)).context, "no context made on touchstart / pointerdown").toBe("none");
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect.poll(async () => (await audioState(page)).context).toBe("running");
+    expect(errors).toEqual([]);
+  });
+});
+
 test("holding the speaker opens music and effects volume, saved too", async ({ page }) => {
   await ready(page);
   const button = page.getByRole("button", { name: "Sound", exact: true });
