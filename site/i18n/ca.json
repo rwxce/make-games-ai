@@ -35,7 +35,15 @@
     "testingBody": "El pilot que veus a dalt també corre a la CI. Ha de superar els punts de control abans que es publiqui una versió, cronometrat amb el temps del joc perquè una màquina lenta no pugui provocar un fals error.",
     "artTag": "Art",
     "artTitle": "Un cotxe de Blender amb rodes que es mouen",
-    "artBody": "Modelat amb Blender MCP, amb cada roda en un node propi perquè giri, s'orienti amb la direcció i acompanyi la suspensió."
+    "artBody": "Modelat amb Blender MCP, amb cada roda en un node propi perquè giri, s'orienti amb la direcció i acompanyi la suspensió.",
+    "vizPhysicsChip": "raycast × 4",
+    "vizWorldMesh": "malla",
+    "vizWorldCollider": "col·lisió",
+    "vizWorldChip": "els mateixos números",
+    "vizTestingLabel": "PILOT AUTOMÀTIC · CI",
+    "vizTestingPass": "SUPERAT",
+    "vizTestingTime": "cronometrat amb el temps del joc",
+    "vizTestingChip": "a cada versió"
   },
   "method": {
     "eyebrow": "El mètode",
@@ -52,7 +60,21 @@
     "artTitle": "Art que hi encaixa",
     "artBody": "Canvia les caixes per models gratuïts de Kenney o Quaternius, a l'escala del teu jugador, perquè el cotxe no acabi sent tan gran com una casa.",
     "polishTitle": "Polir i gravar",
-    "polishBody": "Resplendor i postprocessat, models més lleugers i clips de la IA jugant, a punt per publicar."
+    "polishBody": "Resplendor i postprocessat, models més lleugers i clips de la IA jugant, a punt per publicar.",
+    "vizPrompt": "un cotxe de ral·li fent voltes a una illa",
+    "vizWins": "com es guanya?",
+    "vizLoses": "com es perd?",
+    "vizControl": "què controles?",
+    "vizLevel": "NIVELL_01 · JUGABLE",
+    "vizSpeed": "velocitat",
+    "vizGrip": "adherència",
+    "vizDrift": "derrapada",
+    "vizReload": "recàrrega en calent",
+    "vizScore": "puntuació ok · captures desades",
+    "vizFails": "falla? torna al 03",
+    "vizPlayer": "jugador",
+    "vizHouse": "tan gran com una casa",
+    "vizFits": "a l'escala del jugador"
   },
   "stack": {
     "eyebrow": "Les eines",
@@ -77,7 +99,13 @@
     "effekseerTag": "Opcional · efectes",
     "effekseerBody": "Explosions, foc i fum fets amb un editor d'efectes gratuït i reproduïts al navegador.",
     "blenderTag": "Quan cap paquet no ho té",
-    "blenderBody": "El teu agent modela a Blender la peça que falta i la col·loca al teu nivell."
+    "blenderBody": "El teu agent modela a Blender la peça que falta i la col·loca al teu nivell.",
+    "vizRigid": "sòlid rígid",
+    "vizRaw": "sense efectes",
+    "vizBloom": "bloom + vinyeta",
+    "vizDriving": "LA IA CONDUEIX",
+    "vizDevice": "al dispositiu",
+    "vizLevel": "→ al teu nivell"
   },
   "routes": {
     "eyebrow": "Tres camins",
