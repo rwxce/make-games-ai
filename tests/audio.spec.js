@@ -84,8 +84,9 @@ test("game events play the right sounds", async ({ page }) => {
 
   // Real events: the 3-2-1-GO, then R.
   await page.evaluate(() => window.__game.restart());
-  await page.waitForFunction(() => window.__game.state.countdown === 0, null, { timeout: 30_000 });
-  await expect.poll(heard).toEqual(["count", "count", "count", "go"]);
+  // CI's software GL can run the 3 s countdown slower than real time: wait for GO itself.
+  await page.waitForFunction(() => window.__heard.includes("go"), null, { timeout: 60_000, polling: 100 });
+  expect(await heard()).toEqual(["count", "count", "count", "go"]);
   await page.keyboard.press("KeyR");
   await expect.poll(heard).toContain("respawn");
 

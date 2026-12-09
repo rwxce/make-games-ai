@@ -662,6 +662,7 @@ export async function createGame(canvas, options = {}) {
     rivals.restart();
     stuck.reset();
     countdown = state.autopilot ? 0 : COUNTDOWN;
+    state.countdown = countdown; // now, not on the next frame: callers may wait on it
     lastCount = 0;
     state.podium = null;
     car.place(playerPose());
