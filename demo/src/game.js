@@ -603,7 +603,7 @@ export async function createGame(canvas, options = {}) {
   const state = {
     ready: true, mode: mode.current, artCar: false, autopilot: !!options.attract,
     lap: 1, laps: LAPS, gate: 1, gates: GATES, checkpoint: 0, elapsed: 0, lapTime: 0, lastLap: 0, bestLap: best,
-    finished: false, speed: 0, kmh: 0, throttle: 0, drifting: false, slip: 0, grounded: 4, bricksDown: 0, totalBricks: physics.bricks.length, respawns: 0, boostedAt: -10,
+    finished: false, speed: 0, kmh: 0, throttle: 0, reversing: false, drifting: false, slip: 0, grounded: 4, bricksDown: 0, totalBricks: physics.bricks.length, respawns: 0, boostedAt: -10,
     countdown, position: rivalCount + 1, racers: rivalCount + 1, split: null, podium: null, player: { x: 0, y: 0, z: 0, heading: 0 },
     rivals: rivals.list.map((r) => ({ name: r.name, color: r.color, x: 0, z: 0, speed: 0, lap: 1, finished: false, respawns: 0, detours: 0 })),
     nav: { ready: false, buildMs: 0, obstacles: 0, error: null }, fx: { ready: false, error: null, played: 0 }, textures: false, finishes: 0, lastRace: null,
@@ -935,6 +935,7 @@ export async function createGame(canvas, options = {}) {
     state.kmh = Math.round(state.speed * 3.6);
     const pv = car.body.linvel();
     state.throttle = lastDrive.forward;
+    state.reversing = car.speedAlong() < -0.5; // rolling backwards (the reverse gear whine in audio.js)
     state.drifting = !!lastDrive.drift && state.speed > 6;
     state.slip = Math.abs(pv.x * -car.forward.z + pv.z * car.forward.x);
     state.grounded = car.grounded();
