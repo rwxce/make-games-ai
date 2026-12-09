@@ -14,7 +14,7 @@ export async function loadGround(renderer, base = "./textures/") {
     MATERIALS.flatMap((m) => ["albedo", "orm", "normal"].map(async (k) => {
       const t = await loader.loadAsync(`${base}${m}_${k}.ktx2`);
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.anisotropy = 8;
+      t.anisotropy = 4;
       return [`${m}_${k}`, t];
     })),
   );
@@ -53,11 +53,13 @@ export function texturedTerrain(material, tex, size) {
           vec3 w = vec3((1.0 - sand) * (1.0 - rock), sand * (1.0 - rock), rock);
           return w / max(w.x + w.y + w.z, 1e-3);
         }`)
+      // One ORM fetch per material feeds both roughness (G) and AO (R): every map shares the same UVs.
       .replace("#include <map_fragment>", `vec3 gw = groundWeights();
-        diffuseColor *= texture2D(map, vMapUv) * gw.x + texture2D(sandMap, vMapUv) * gw.y + texture2D(rockMap, vMapUv) * gw.z;`)
-      .replace("#include <roughnessmap_fragment>", `float roughnessFactor = roughness * (texture2D(roughnessMap, vRoughnessMapUv).g * gw.x + texture2D(sandOrm, vRoughnessMapUv).g * gw.y + texture2D(rockOrm, vRoughnessMapUv).g * gw.z);`)
+        diffuseColor *= texture2D(map, vMapUv) * gw.x + texture2D(sandMap, vMapUv) * gw.y + texture2D(rockMap, vMapUv) * gw.z;
+        vec2 groundOrm = (texture2D(roughnessMap, vMapUv) * gw.x + texture2D(sandOrm, vMapUv) * gw.y + texture2D(rockOrm, vMapUv) * gw.z).rg;`)
+      .replace("#include <roughnessmap_fragment>", `float roughnessFactor = roughness * groundOrm.g;`)
       .replace("#include <aomap_fragment>", `{
-          float ao = texture2D(aoMap, vAoMapUv).r * gw.x + texture2D(sandOrm, vAoMapUv).r * gw.y + texture2D(rockOrm, vAoMapUv).r * gw.z;
+          float ao = groundOrm.r;
           float ambientOcclusion = (ao - 1.0) * aoMapIntensity + 1.0;
           reflectedLight.indirectDiffuse *= ambientOcclusion;
           #if defined( USE_ENVMAP ) && defined( STANDARD )

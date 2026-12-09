@@ -11,6 +11,7 @@ import { createVehicle, WHEELS, WHEEL_RADIUS } from "./vehicle.js";
 import { applyBoosts, BRICK, buildPhysics, isBrickDown, RAMP, rebuildWall, wallIsClear } from "./world.js";
 
 const MODEL_WHEEL_Y = -0.15;
+const MAX_CATCH_UP = 0.25;
 const BEST_KEY = "brick-rally-2-best-lap"; // new track, new record
 
 const palettes = {
@@ -857,7 +858,9 @@ export async function createGame(canvas, options = {}) {
   function step(now) {
     raf = requestAnimationFrame(step);
     if (!running) return;
-    const frame = Math.min(0.1, (now - last) / 1000);
+    // Catch up to 0.25 s of simulation per frame (15 fixed steps), so game time keeps pace with the clock
+    // down to ~4 fps (software GL in CI, weak devices); below that the game slows down instead of jumping.
+    const frame = Math.min(MAX_CATCH_UP, (now - last) / 1000);
     last = now;
     acc += frame;
     while (acc >= fixed) {

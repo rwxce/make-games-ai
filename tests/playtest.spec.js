@@ -10,6 +10,11 @@ async function ready(page, path = "/play.html") {
   return errors;
 }
 
+// Tests about race logic (countdown, checkpoints, controls) drive in grey boxes: CI renders with software GL,
+// where the art pass (PBR ground, shadows, bloom) draws about one frame a second and would slow game time
+// to a crawl. The art pass keeps its own checks: the Blender car, screenshots, textures and Effekseer.
+const LOGIC = "/play.html?mode=greybox";
+
 async function untilGameTime(page, seconds, timeout = 120_000) {
   const from = (await state(page)).elapsed;
   await page.waitForFunction((t) => window.__game.state.elapsed >= t, from + seconds, { timeout, polling: 100 });
@@ -22,18 +27,21 @@ test("the autopilot clears checkpoints on the real build", async ({ page }, info
   const start = await state(page);
   expect(start).toMatchObject({ lap: 1, gate: 1, checkpoint: 0, finished: false, bricksDown: 0, autopilot: false, racers: 4, position: 4 });
   expect(start.countdown, "the race opens with a 3-2-1").toBeGreaterThan(0);
-
-  await page.evaluate(() => window.__game.setAutopilot(true));
-  await page.waitForFunction(() => window.__game.state.checkpoint >= 6 || window.__game.state.lap > 1, null, { timeout: 150_000, polling: 200 });
-  const run = await state(page);
-  await page.screenshot({ path: info.outputPath("art.png") });
-  expect(run.elapsed, "six checkpoints should take well under a minute of game time").toBeLessThan(45);
-  expect(run.bricksDown, "the wall sits between checkpoints 5 and 6").toBeGreaterThan(3);
+  await page.screenshot({ path: info.outputPath("art-start.png") });
 
   await page.getByRole("button", { name: "Grey boxes" }).click();
   await expect.poll(async () => (await state(page)).mode).toBe("greybox");
   await expect(page.getByRole("button", { name: "Grey boxes" })).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(() => window.__game.setAutopilot(true));
+  await page.waitForFunction(() => window.__game.state.checkpoint >= 6 || window.__game.state.lap > 1, null, { timeout: 150_000, polling: 200 });
+  const run = await state(page);
   await page.screenshot({ path: info.outputPath("greybox.png") });
+  expect(run.elapsed, "six checkpoints should take well under a minute of game time").toBeLessThan(45);
+  expect(run.bricksDown, "the wall sits between checkpoints 5 and 6").toBeGreaterThan(3);
+
+  await page.getByRole("button", { name: "With art" }).click();
+  await expect.poll(async () => (await state(page)).mode).toBe("art");
+  await page.screenshot({ path: info.outputPath("art.png") });
   expect(errors).toEqual([]);
 });
 
@@ -78,7 +86,7 @@ test("Recast turns bricks lying on the road into obstacles", async ({ page }) =>
 });
 
 test("3-2-1 holds the cars, then the race starts", async ({ page }) => {
-  const errors = await ready(page);
+  const errors = await ready(page, LOGIC);
   await expect(page.locator(".countdown")).toBeVisible();
   await page.keyboard.down("ArrowUp");
   expect((await state(page)).elapsed, "the clock waits for GO").toBe(0);
@@ -92,7 +100,7 @@ test("3-2-1 holds the cars, then the race starts", async ({ page }) => {
 });
 
 test("the keyboard drives, and R puts the car back on the road", async ({ page }) => {
-  const errors = await ready(page);
+  const errors = await ready(page, LOGIC);
   await page.keyboard.down("ArrowUp");
   await untilGameTime(page, 2.5);
   await page.keyboard.up("ArrowUp");
@@ -129,7 +137,7 @@ test.describe("on a tablet", () => {
   test.use({ viewport: { width: 1080, height: 810 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 
   test("on-screen keys show up on both sides and the gas pedal drives", async ({ page, context }, info) => {
-    const errors = await ready(page);
+    const errors = await ready(page, LOGIC);
     const gas = page.getByRole("button", { name: "Accelerate" });
     const left = page.getByRole("button", { name: "Steer left" });
     await expect(gas).toBeVisible();
