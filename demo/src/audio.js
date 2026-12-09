@@ -537,10 +537,10 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
       }
       case "brick": {
         const gain = Math.round(clamp(nearness(d.x, d.z, 14) * 1.4) * 100) / 100;
+        if (gain < 0.05) return false; // too far to hear, and it shouldn't turn the next crash into clatter
         const t = now();
         const first = t - lastBrick > 1.2;
         lastBrick = t;
-        if (gain < 0.05) return false;
         return api.play(first ? "crash" : "brick", { gain });
       }
       case "pause":
