@@ -4,7 +4,7 @@
 
 # make-games-ai
 
-**Make browser games with Claude Code, the way studios do.**
+**Make browser games with your coding agent, the way studios do.**
 Grey boxes first. An AI that plays every build. Free art that fits.
 
 **[Play the demo and read the method →](https://rwxce.github.io/make-games-ai/)**
@@ -15,7 +15,7 @@ Grey boxes first. An AI that plays every build. Free art that fits.
 
 ## What it is
 
-A Claude Code plugin with two skills: `make-game`, the method below, and `rig-modular-characters` for full character production. You describe a game; Claude builds it in your browser in six check-ins, and you approve each one:
+Two [Agent Skills](https://agentskills.io/) for any coding agent that reads `SKILL.md` folders (Claude Code, Codex CLI, Cursor, OpenCode and others): `make-game`, the method below, and `rig-modular-characters` for full character production. You describe a game; your agent builds it in your browser in six check-ins, and you approve each one:
 
 1. **Describe it.** What you control, how you win, how you lose. Saved to `GAME.md`.
 2. **Grey boxes.** A playable level with plain shapes, from a Three.js + Rapier + Vite starter.
@@ -28,20 +28,21 @@ A Claude Code plugin with two skills: `make-game`, the method below, and `rig-mo
 |---|---|
 | <img src="docs/media/greybox.png" alt="Brick Rally in grey-box mode: grey car, grey hills, grey trees and road"> | <img src="docs/media/art.png" alt="Brick Rally with art: orange brick car on a dark road with red and white curbs, pine trees and a sunset sky"> |
 
-Both screenshots were taken by the playtest itself, in CI-style headless Chromium, while the autopilot drove. The demo is a three-lap rally against three rivals round a 1.16 km island track: Rapier's ray-cast vehicle (four wheels on springs, handbrake drift), a heightfield island shaped around the road, a brick wall to smash, a jump and boost pads. Rivals drive the same car with the autopilot and use a Recast navmesh to steer round fallen bricks; Effekseer plays the wall burst; the ground textures are Material Maker graphs shipped as KTX2. All of that loads after the first frame. On a tablet or phone, on-screen keys appear on both sides. The car in the art pass was modelled by Claude in Blender through Blender MCP (`site/public/models/brick-car.glb`, 82 KB after gltfpack; rivals use a 34 KB LOD), with each wheel its own node so it spins and steers; the grey-box car is the same size, so the physics never changes.
+Both screenshots were taken by the playtest itself, in CI-style headless Chromium, while the autopilot drove. The demo is a three-lap rally against three rivals round a 1.16 km island track: Rapier's ray-cast vehicle (four wheels on springs, handbrake drift), a heightfield island shaped around the road, a brick wall to smash, a jump and boost pads. Rivals drive the same car with the autopilot and use a Recast navmesh to steer round fallen bricks; Effekseer plays the wall burst; the ground textures are Material Maker graphs shipped as KTX2. All of that loads after the first frame. On a tablet or phone, on-screen keys appear on both sides. The car in the art pass was modelled by an AI agent (Claude) in Blender through Blender MCP (`site/public/models/brick-car.glb`, 82 KB after gltfpack; rivals use a 34 KB LOD), with each wheel its own node so it spins and steers; the grey-box car is the same size, so the physics never changes.
 
 ## Install
 
-In Claude Code:
+Paste this into your coding agent (Claude Code, Codex CLI, Cursor, OpenCode, or any agent that reads `SKILL.md` folders):
 
 ```
-/plugin marketplace add rwxce/make-games-ai
-/plugin install make-games@make-games-ai
+Install the make-games skill by following https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md
 ```
 
-Then ask: *"Make me a rally game round an island."*
+[`INSTALL.md`](INSTALL.md) is written for the agent: it asks one question (every project, or only this repository), picks your tool's skills folder, copies the two skill folders and nothing else, and never runs a script from this repo. Then ask: *"Make me a rally game round an island."*
 
-You need Node 22+ and npm or pnpm. The first playtest installs Playwright's Chromium once.
+You need Node 22+ and pnpm (or npm). The first playtest installs Playwright's Chromium, about 150 MB, once. Blender MCP and godot-mcp are optional; `INSTALL.md` shows how to connect them to each agent, with the security warning first.
+
+Claude Code alternative: `/plugin marketplace add rwxce/make-games-ai`, then `/plugin install make-games@make-games-ai`.
 
 ## The stack
 
@@ -57,20 +58,21 @@ You need Node 22+ and npm or pnpm. The first playtest installs Playwright's Chro
 | [recast-navigation-js](https://github.com/isaac-mason/recast-navigation-js) | Navmesh pathfinding for enemies and rivals (optional) |
 | [EffekseerForWebGL](https://github.com/effekseer/EffekseerForWebGL) | Explosions, fire and smoke from the Effekseer editor (optional) |
 
-Details, versions and gotchas: [`stack.md`](plugins/make-games/skills/make-game/stack.md).
+Details, versions and gotchas: [`stack.md`](skills/make-game/stack.md).
 
 ## Other routes
 
 Want a full engine instead of the browser? The same method works in two engines, as guides rather than starters:
 
-- **Godot** ([`godot.md`](plugins/make-games/skills/make-game/godot.md)): free and open source. Tools picked by feature: Jolt physics (built in), navmesh enemies (built in, Recast inside), Terrain3D for big worlds, Voxel Tools for ground you can dig, Effekseer for effects, Material Maker for textures. Playtests run headless, one GDScript test per rule.
-- **Unreal Engine** ([`unreal.md`](plugins/make-games/skills/make-game/unreal.md)): Epic's official Claude Code plugin and the Arena Shooter template.
+- **Godot** ([`godot.md`](skills/make-game/godot.md)): free and open source. Tools picked by feature: Jolt physics (built in), navmesh enemies (built in, Recast inside), Terrain3D for big worlds, Voxel Tools for ground you can dig, Effekseer for effects, Material Maker for textures. Playtests run headless, one GDScript test per rule.
+- **Unreal Engine** ([`unreal.md`](skills/make-game/unreal.md)): the Arena Shooter template and Unreal's built-in MCP server, which any MCP client can use (Epic's companion skills are packaged for Claude Code).
 
 ## What's in the repo
 
 ```
-plugins/make-games/skills/make-game/
-  SKILL.md        the six-step method Claude follows
+INSTALL.md        install steps for any coding agent (the agent reads them)
+skills/make-game/
+  SKILL.md        the six-step method the agent follows
   stack.md        libraries, pinned versions, physics gotchas
   greybox.md      grey-box rules and the fun checklist
   playtest.md     AI playtests and clip recording
@@ -78,11 +80,12 @@ plugins/make-games/skills/make-game/
   blender-mcp.md  missing models with Blender's official MCP server
   characters.md   animated characters, from a capsule to a 100 m giant
   godot.md        the Godot route: tools by feature, headless playtests
-  unreal.md       the Unreal Engine route with Epic's official plugin
-  template/       the starter Claude copies (passes its own playtest)
+  unreal.md       the Unreal Engine route through Unreal's MCP server
+  template/       the starter the agent copies (passes its own playtest)
   kit/            scale-fit.js, record-clip.mjs
-plugins/make-games/skills/rig-modular-characters/
+skills/rig-modular-characters/
                   full character production (Meng To, MIT, vendored unchanged)
+.claude-plugin/   optional Claude Code plugin manifest (points at skills/)
 demo/             Brick Rally, the demo on the site
 scripts/sim-lap.mjs  three laps of the demo's physics, headless, in about a second
 site/             the GitHub Pages site

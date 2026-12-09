@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-i18n="meta.title">make-games-ai · browser games with Claude Code</title>
-<meta name="description" data-i18n-attr="content:meta.description" content="A Claude Code plugin that builds browser games the way pros do: grey boxes first, an AI that playtests and films your game, free art that fits, Blender for the rest.">
+<title data-i18n="meta.title">make-games-ai · browser games with your coding agent</title>
+<meta name="description" data-i18n-attr="content:meta.description" content="A free skill for any coding agent (Claude Code, Codex, Cursor, OpenCode) that builds browser games the way pros do: grey boxes first, an AI that playtests and films your game, free art that fits, Blender for the rest.">
 <meta property="og:title" content="make-games-ai">
 <meta property="og:description" data-i18n-attr="content:meta.ogDescription" content="Grey boxes first. An AI that plays your game. Free art that fits.">
 <meta property="og:locale" content="en_US">
@@ -67,12 +67,12 @@
   <section class="stage" aria-label="Brick Rally demo" data-i18n-attr="aria-label:hero.label">
     <div id="demo"></div>
     <div class="stage-copy">
-      <span class="eyebrow" data-i18n="hero.eyebrow">Claude Code plugin · free and open source</span>
+      <span class="eyebrow" data-i18n="hero.eyebrow">Skill for any coding agent · free and open source</span>
       <h1 data-i18n="hero.title">Your game starts as <em>grey boxes.</em> That's the point.</h1>
-      <p class="lede" data-i18n="hero.lede">Describe a game and Claude builds it in your browser the way studios do: rules first, fun before pretty, an AI that plays every build, then art that fits.</p>
+      <p class="lede" data-i18n="hero.lede">Describe a game and your coding agent builds it in your browser the way studios do: rules first, fun before pretty, an AI that plays every build, then art that fits.</p>
       <div class="cta-row">
-        <button type="button" class="btn btn-primary" data-drive data-i18n="hero.drive">Take the wheel</button>
-        <a class="btn" href="#install" data-i18n="hero.install">Install the plugin</a>
+        <a class="btn btn-primary copy-prompt" href="https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md" data-copy-target="agent-prompt"><svg class="copy-i" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="check-i" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label" aria-live="polite" data-done="Copied. Paste it in your agent" data-i18n="copy.label" data-i18n-attr="data-done:copy.done">Copy the prompt for your agent</span></a>
+        <button type="button" class="btn" data-drive data-i18n="hero.drive">Take the wheel</button>
       </div>
       <p class="game-hint" data-i18n="hero.hint">WASD or arrows · Space to drift · R to reset · on a tablet, use the keys on the screen</p>
     </div>
@@ -86,7 +86,7 @@
   <section id="demo-notes">
     <div class="wrap">
       <span class="eyebrow" data-reveal data-i18n="notes.eyebrow">Inside the demo</span>
-      <h2 data-reveal data-i18n="notes.title">One island, four tricks the plugin teaches.</h2>
+      <h2 data-reveal data-i18n="notes.title">One island, four tricks the skill teaches.</h2>
       <div class="notes">
         <article class="note-card" data-reveal style="--i:0"><span class="tag" data-i18n="notes.physicsTag">Physics</span><h3 data-i18n="notes.physicsTitle">Real suspension</h3><p data-i18n="notes.physicsBody">Rapier's ray-cast vehicle: four wheels on springs, grip that lets go when you pull the handbrake, and bricks that are real rigid bodies.</p></article>
         <article class="note-card" data-reveal style="--i:1"><span class="tag" data-i18n="notes.worldTag">World</span><h3 data-i18n="notes.worldTitle">An island from one function</h3><p data-i18n="notes.worldBody">One height function shapes the hills around the road. The same numbers feed the collision and the mesh, so what you see is what you hit.</p></article>
@@ -100,9 +100,9 @@
     <div class="wrap">
       <span class="eyebrow" data-reveal data-i18n="method.eyebrow">The method</span>
       <h2 data-i18n="method.title">Code is the rules. Art comes later.</h2>
-      <p class="sub" data-i18n="method.sub">Most AI-made games stall at grey boxes because nobody painted the art. This plugin turns that into a plan: one check-in per step, and you approve each one before it moves on.</p>
+      <p class="sub" data-i18n="method.sub">Most AI-made games stall at grey boxes because nobody painted the art. This skill turns that into a plan: one check-in per step, and you approve each one before it moves on.</p>
       <ol class="steps" data-reveal>
-        <li><h3 data-i18n="method.describeTitle">Describe it</h3><p data-i18n="method.describeBody">One sentence is enough: "a rally car racing round an island". Claude asks what wins, what loses and what you control.</p></li>
+        <li><h3 data-i18n="method.describeTitle">Describe it</h3><p data-i18n="method.describeBody">One sentence is enough: "a rally car racing round an island". Your agent asks what wins, what loses and what you control.</p></li>
         <li><h3 data-i18n="method.greyTitle">Grey boxes</h3><p data-i18n="method.greyBody">A playable level with plain shapes in minutes. Walk, jump, shoot and score work before anything looks good.</p></li>
         <li><h3 data-i18n="method.funTitle">Make it fun</h3><p data-i18n="method.funBody">Tune speed, timing and feel while changes are cheap. Every save reloads in place with Vite.</p></li>
         <li><h3 data-i18n="method.playtestTitle">An AI plays it</h3><p data-i18n="method.playtestBody">Playwright drives the controls, checks the score and saves screenshots. A broken build never reaches you.</p></li>
@@ -116,7 +116,7 @@
     <div class="wrap">
       <span class="eyebrow" data-reveal data-i18n="stack.eyebrow">The stack</span>
       <h2 data-i18n="stack.title">Nine free libraries do the heavy lifting.</h2>
-      <p class="sub" data-i18n="stack.sub">All open source, all in the browser. The plugin pins exact versions and only adds the optional ones when your game needs them.</p>
+      <p class="sub" data-i18n="stack.sub">All open source, all in the browser. The skill pins exact versions and only adds the optional ones when your game needs them.</p>
       <div class="cards" data-reveal>
         <a class="card" href="https://threejs.org/"><span class="tag" data-i18n="stack.threeTag">Drawing</span><h3>Three.js</h3><p data-i18n="stack.threeBody">Renders the 3D world with WebGL, right in the browser.</p></a>
         <a class="card" href="https://rapier.rs/"><span class="tag" data-i18n="stack.rapierTag">Physics</span><h3>Rapier</h3><p data-i18n="stack.rapierBody">The car rides on real suspension and every brick is a rigid body. Rapier does the math.</p></a>
@@ -127,7 +127,7 @@
         <a class="card" href="https://huggingface.co/docs/transformers.js"><span class="tag" data-i18n="stack.transformersTag">Optional</span><h3>Transformers.js</h3><p data-i18n="stack.transformersBody">Runs AI models on the player's own computer, such as turning a photo into a game piece.</p></a>
         <a class="card" href="https://github.com/isaac-mason/recast-navigation-js"><span class="tag" data-i18n="stack.recastTag">Optional · enemies</span><h3>Recast</h3><p data-i18n="stack.recastBody">Navmesh pathfinding, the library Godot uses inside. Enemies find their way round obstacles that appear mid-game.</p></a>
         <a class="card" href="https://github.com/effekseer/EffekseerForWebGL"><span class="tag" data-i18n="stack.effekseerTag">Optional · effects</span><h3>Effekseer</h3><p data-i18n="stack.effekseerBody">Explosions, fire and smoke made in a free effects editor, played in the browser.</p></a>
-        <a class="card" href="https://www.blender.org/lab/mcp-server/"><span class="tag" data-i18n="stack.blenderTag">When no pack has it</span><h3>Blender MCP</h3><p data-i18n="stack.blenderBody">Claude models the missing piece in Blender, then drops it into your level.</p></a>
+        <a class="card" href="https://www.blender.org/lab/mcp-server/"><span class="tag" data-i18n="stack.blenderTag">When no pack has it</span><h3>Blender MCP</h3><p data-i18n="stack.blenderBody">Your agent models the missing piece in Blender, then drops it into your level.</p></a>
       </div>
     </div>
   </section>
@@ -136,7 +136,7 @@
     <div class="wrap">
       <span class="eyebrow" data-reveal data-i18n="routes.eyebrow">Three routes</span>
       <h2 data-i18n="routes.title">Browser by default. Godot or Unreal when you want a full engine.</h2>
-      <p class="sub" data-i18n="routes.sub">Same method, three tool chains. The browser route is the one this plugin builds end to end; Godot and Unreal are guides: Godot picks free tools by feature, Unreal uses Epic's official Claude Code plugin.</p>
+      <p class="sub" data-i18n="routes.sub">Same method, three tool chains. The browser route is the one this skill builds end to end; Godot and Unreal are guides: Godot picks free tools by feature, Unreal connects your agent to the editor's own MCP server.</p>
       <div class="routes" data-reveal>
         <div class="route route-main">
           <h3 data-i18n="routes.browserTitle">Browser</h3>
@@ -172,10 +172,10 @@
         <div class="route">
           <h3>Unreal Engine</h3>
           <p data-i18n="routes.unrealBody">First-person project with the Arena Shooter template; guns and enemies already work.</p>
-          <div class="flow-scroll"><svg class="flow small" viewBox="0 0 400 150" role="img" aria-label="Unreal route: Arena Shooter template, Epic plugin for Claude Code, grey-box level, art packs" data-i18n-attr="aria-label:routes.unrealFlow">
+          <div class="flow-scroll"><svg class="flow small" viewBox="0 0 400 150" role="img" aria-label="Unreal route: Arena Shooter template, Unreal's MCP server, grey-box level, art packs" data-i18n-attr="aria-label:routes.unrealFlow">
             <g font-size="14" fill="#fff6ec">
               <rect x="0" y="20" width="180" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="90" y="45" text-anchor="middle">Arena Shooter</text>
-              <rect x="220" y="20" width="180" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="310" y="45" text-anchor="middle" data-i18n="routes.flowEpic">Epic's Claude plugin</text>
+              <rect x="220" y="20" width="180" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="310" y="45" text-anchor="middle" data-i18n="routes.flowEpic">Unreal MCP</text>
               <rect x="0" y="96" width="180" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="90" y="121" text-anchor="middle" data-i18n="routes.flowLevel">Grey-box level</text>
               <rect x="220" y="96" width="180" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="310" y="121" text-anchor="middle" data-i18n="routes.flowScaled">Art, scaled to fit</text>
             </g>
@@ -189,22 +189,26 @@
   <section id="install">
     <div class="wrap">
       <span class="eyebrow" data-reveal data-i18n="install.eyebrow">Install</span>
-      <h2 data-i18n="install.title">Two commands in Claude Code.</h2>
-      <p class="sub" data-i18n="install.sub">Then say what you want to make. The plugin copies the starter into an empty folder and takes it from there.</p>
+      <h2 data-i18n="install.title">One prompt, any agent.</h2>
+      <p class="sub" data-i18n="install.sub">Copy the prompt and paste it into your coding agent. It reads <a href="https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md"><code>INSTALL.md</code></a>, asks whether you want the skill in every project or only this one, and copies two skill folders, nothing else. No plugin, and no script from this repo runs.</p>
+      <div class="install-cta" data-reveal>
+        <a class="btn btn-primary copy-prompt" href="https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md" data-copy-target="agent-prompt"><svg class="copy-i" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="check-i" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label" aria-live="polite" data-done="Copied. Paste it in your agent" data-i18n="copy.label" data-i18n-attr="data-done:copy.done">Copy the prompt for your agent</span></a>
+        <p class="agents"><span data-i18n="install.agentsLabel">Works with</span> <strong>Claude Code</strong> · <strong>Codex CLI</strong> · <strong>Cursor</strong> · <strong>OpenCode</strong> · <span data-i18n="install.anyAgent">any agent that reads <code>SKILL.md</code> folders</span></p>
+      </div>
       <div class="install" data-reveal>
-        <pre><span class="c" data-i18n="install.comment"># add the marketplace and install</span>
-/plugin marketplace add rwxce/make-games-ai
-/plugin install make-games@make-games-ai
+        <pre><span class="c" data-i18n="install.comment"># paste this into your agent</span>
+<span class="prompt-text">Install the make-games skill by following https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md</span>
 
 <span class="c" data-i18n="install.then"># then just ask</span>
 <span data-i18n="install.ask">Make me a rally game round an island</span></pre>
         <div>
           <p class="note" data-i18n="install.node">You need Node 22 or newer and pnpm. The first playtest installs Playwright's browser, about 150 MB, once.</p>
-          <p class="note" data-i18n="install.art">Art packs are not bundled. Claude helps you download them into your own game: Kenney is CC0; Quaternius uses its own license, which allows commercial games but not reselling or redistributing the models as assets.</p>
-          <p class="note" data-i18n="install.characters">Characters too: a guide from a plain capsule to a 100 m giant, and Meng To's <code>rig-modular-characters</code> skill for full production. That one can use paid services; Claude asks before spending anything.</p>
-          <p class="note" data-i18n="install.blender">Blender MCP runs AI-written code inside Blender with no guards. Blender recommends using it on a machine without sensitive files.</p>
+          <p class="note" data-i18n="install.art">Art packs are not bundled. Your agent helps you download them into your own game: Kenney is CC0; Quaternius uses its own license, which allows commercial games but not reselling or redistributing the models as assets.</p>
+          <p class="note" data-i18n="install.characters">Characters too: a guide from a plain capsule to a 100 m giant, and Meng To's <code>rig-modular-characters</code> skill for full production, installed alongside. That one can use paid services; your agent asks before spending anything.</p>
+          <p class="note" data-i18n="install.blender">Blender MCP is optional and set up once per agent (<code>INSTALL.md</code> shows how). It runs AI-written code inside Blender with no guards; Blender recommends using it on a machine without sensitive files.</p>
         </div>
       </div>
+      <p id="agent-prompt" hidden>Install the make-games skill by following https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md</p>
     </div>
   </section>
 </main>
@@ -212,13 +216,14 @@
 <footer>
   <div class="wrap">
     <a class="brand" href="./"><img src="./logo.svg" alt="" width="28" height="28">make-games-ai</a>
-    <span data-i18n="footer.text">MIT · part of <a href="https://rwxce.github.io/rwxce/">rwxce</a> · demo built with the same starter the plugin gives you</span>
+    <span data-i18n="footer.text">MIT · part of <a href="https://rwxce.github.io/rwxce/">rwxce</a> · demo built with the same starter the skill gives you</span>
   </div>
 </footer>
 
 <script type="module">
   import "./scroll.js";
   import "./lang.js";
+  import "./copy-prompt.js";
   import { mountGame } from "../demo/src/mount.js";
   import { game as strings } from "./i18n/en.json";
   const stage = document.querySelector(".stage");

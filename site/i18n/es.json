@@ -2,8 +2,8 @@
   "lang": "es",
   "ogLocale": "es_ES",
   "meta": {
-    "title": "make-games-ai · juegos para el navegador con Claude Code",
-    "description": "Un plugin de Claude Code que crea juegos para el navegador como lo hacen los profesionales: primero cajas grises, una IA que prueba y graba tu juego, arte gratuito que encaja y Blender para lo demás.",
+    "title": "make-games-ai · juegos para el navegador con tu agente de programación",
+    "description": "Una skill gratuita para cualquier agente de programación (Claude Code, Codex, Cursor, OpenCode) que crea juegos para el navegador como lo hacen los profesionales: primero cajas grises, una IA que prueba y graba tu juego, arte gratuito que encaja y Blender para lo demás.",
     "ogDescription": "Primero, cajas grises. Una IA que juega a tu juego. Arte gratuito que encaja."
   },
   "nav": {
@@ -15,16 +15,15 @@
   },
   "hero": {
     "label": "Demo de Brick Rally",
-    "eyebrow": "Plugin de Claude Code · gratis y de código abierto",
+    "eyebrow": "Skill para cualquier agente de programación · gratis y de código abierto",
     "title": "Tu juego empieza siendo <em>cajas grises.</em> De eso se trata.",
-    "lede": "Describe un juego y Claude lo construye en tu navegador como lo hacen los estudios: primero las reglas, que sea divertido antes que bonito, una IA que juega cada versión y, al final, arte que encaje.",
+    "lede": "Describe un juego y tu agente de programación lo construye en tu navegador como lo hacen los estudios: primero las reglas, que sea divertido antes que bonito, una IA que juega cada versión y, al final, arte que encaje.",
     "drive": "Ponte al volante",
-    "install": "Instala el plugin",
     "hint": "WASD o flechas · Espacio para derrapar · R para reiniciar · en una tableta, usa las teclas de la pantalla"
   },
   "notes": {
     "eyebrow": "Dentro de la demo",
-    "title": "Una isla y cuatro trucos que te enseña el plugin.",
+    "title": "Una isla y cuatro trucos que te enseña la skill.",
     "physicsTag": "Física",
     "physicsTitle": "Suspensión de verdad",
     "physicsBody": "El vehículo por raycast de Rapier: cuatro ruedas con muelles, un agarre que se pierde al tirar del freno de mano y unos ladrillos que son sólidos rígidos de verdad.",
@@ -41,9 +40,9 @@
   "method": {
     "eyebrow": "El método",
     "title": "El código son las reglas. El arte viene después.",
-    "sub": "La mayoría de los juegos hechos con IA se atascan en las cajas grises porque nadie les pintó el arte. Este plugin lo convierte en un plan: una revisión en cada paso, y tú das el visto bueno antes de seguir.",
+    "sub": "La mayoría de los juegos hechos con IA se atascan en las cajas grises porque nadie les pintó el arte. Esta skill lo convierte en un plan: una revisión en cada paso, y tú das el visto bueno antes de seguir.",
     "describeTitle": "Descríbelo",
-    "describeBody": "Basta con una frase: «un coche de rally dando vueltas a una isla». Claude te pregunta cómo se gana, cómo se pierde y qué controlas tú.",
+    "describeBody": "Basta con una frase: «un coche de rally dando vueltas a una isla». Tu agente te pregunta cómo se gana, cómo se pierde y qué controlas tú.",
     "greyTitle": "Cajas grises",
     "greyBody": "Un nivel jugable con formas simples en cuestión de minutos. Caminar, saltar, disparar y puntuar ya funcionan antes de que nada se vea bonito.",
     "funTitle": "Hazlo divertido",
@@ -58,7 +57,7 @@
   "stack": {
     "eyebrow": "Las herramientas",
     "title": "Nueve librerías gratuitas hacen el trabajo pesado.",
-    "sub": "Todas de código abierto, todas en el navegador. El plugin fija versiones exactas y solo añade las opcionales cuando tu juego las necesita.",
+    "sub": "Todas de código abierto, todas en el navegador. La skill fija versiones exactas y solo añade las opcionales cuando tu juego las necesita.",
     "threeTag": "Dibujo",
     "threeBody": "Dibuja el mundo 3D con WebGL, directamente en el navegador.",
     "rapierTag": "Física",
@@ -78,12 +77,12 @@
     "effekseerTag": "Opcional · efectos",
     "effekseerBody": "Explosiones, fuego y humo hechos con un editor de efectos gratuito y reproducidos en el navegador.",
     "blenderTag": "Cuando ningún pack lo tiene",
-    "blenderBody": "Claude modela en Blender la pieza que falta y la coloca en tu nivel."
+    "blenderBody": "Tu agente modela en Blender la pieza que falta y la coloca en tu nivel."
   },
   "routes": {
     "eyebrow": "Tres caminos",
     "title": "El navegador por defecto. Godot o Unreal cuando quieras un motor completo.",
-    "sub": "El mismo método, tres cadenas de herramientas. El camino del navegador es el que este plugin construye de principio a fin; Godot y Unreal son guías: en Godot se eligen herramientas gratuitas según lo que necesites, y Unreal usa el plugin oficial de Epic para Claude Code.",
+    "sub": "El mismo método, tres cadenas de herramientas. El camino del navegador es el que esta skill construye de principio a fin; Godot y Unreal son guías: en Godot se eligen herramientas gratuitas según lo que necesites, y Unreal conecta tu agente con el servidor MCP del propio editor.",
     "browserTitle": "Navegador",
     "browserBody": "Plantilla inicial, pruebas de juego y clips incluidos.",
     "browserFlow": "Camino del navegador: describir, cajas grises, prueba con IA, arte, Blender para los modelos que faltan, publicar en la web",
@@ -96,25 +95,31 @@
     "godotBody": "Un motor gratuito y de código abierto. Herramientas elegidas según lo que haga falta y una prueba GDScript sin interfaz para cada regla.",
     "godotFlow": "Camino de Godot: cajas grises, una prueba sin interfaz por regla y después herramientas según la función: física Jolt, enemigos con navmesh, mundo con Terrain3D y, si hace falta, efectos con Effekseer",
     "unrealBody": "Un proyecto en primera persona con la plantilla Arena Shooter: las armas y los enemigos ya funcionan.",
-    "unrealFlow": "Camino de Unreal: plantilla Arena Shooter, plugin de Epic para Claude Code, nivel de cajas grises, packs de arte",
-    "flowEpic": "Plugin Claude de Epic",
+    "unrealFlow": "Camino de Unreal: plantilla Arena Shooter, servidor MCP de Unreal, nivel de cajas grises, packs de arte",
+    "flowEpic": "MCP de Unreal",
     "flowLevel": "Nivel en gris",
     "flowScaled": "Arte a escala"
   },
+  "copy": {
+    "label": "Copia el prompt para tu agente",
+    "done": "Copiado. Pégalo en tu agente"
+  },
   "install": {
     "eyebrow": "Instalación",
-    "title": "Dos comandos en Claude Code.",
-    "sub": "Después, di qué quieres hacer. El plugin copia la plantilla inicial en una carpeta vacía y sigue a partir de ahí.",
-    "comment": "# añade el marketplace e instala",
+    "title": "Un prompt, cualquier agente.",
+    "sub": "Copia el prompt y pégalo en tu agente de programación. Lee el <a href=\"https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, te pregunta si quieres la skill en todos tus proyectos o solo en este, y copia dos carpetas de skills, nada más. Sin plugins y sin ejecutar ningún script de este repositorio.",
+    "anyAgent": "cualquier agente que lea carpetas <code>SKILL.md</code>",
+    "agentsLabel": "Funciona con",
+    "comment": "# pega esto en tu agente",
     "then": "# y luego, pídelo",
     "ask": "Hazme un juego de rally alrededor de una isla",
     "node": "Necesitas Node 22 o superior y pnpm. La primera prueba de juego instala el navegador de Playwright, unos 150 MB, una sola vez.",
-    "art": "Los packs de arte no vienen incluidos. Claude te ayuda a descargarlos en tu propio juego: Kenney es CC0; Quaternius tiene su propia licencia, que permite juegos comerciales pero no revender ni redistribuir los modelos como assets.",
-    "characters": "También personajes: una guía que va de una simple cápsula a un gigante de 100 m, y la skill <code>rig-modular-characters</code> de Meng To para una producción completa. Esa puede usar servicios de pago; Claude te pregunta antes de gastar nada.",
-    "blender": "Blender MCP ejecuta código escrito por IA dentro de Blender sin ninguna protección. Blender recomienda usarlo en una máquina sin archivos sensibles."
+    "art": "Los packs de arte no vienen incluidos. Tu agente te ayuda a descargarlos en tu propio juego: Kenney es CC0; Quaternius tiene su propia licencia, que permite juegos comerciales pero no revender ni redistribuir los modelos como assets.",
+    "characters": "También personajes: una guía que va de una simple cápsula a un gigante de 100 m, y la skill <code>rig-modular-characters</code> de Meng To para una producción completa, que se instala al lado. Esa puede usar servicios de pago; tu agente te pregunta antes de gastar nada.",
+    "blender": "Blender MCP es opcional y se configura una vez por agente (el <code>INSTALL.md</code> explica cómo). Ejecuta código escrito por una IA dentro de Blender sin ninguna protección; Blender recomienda usarlo en un ordenador sin archivos sensibles."
   },
   "footer": {
-    "text": "MIT · parte de <a href=\"https://rwxce.github.io/rwxce/\">rwxce</a> · demo hecha con la misma plantilla que te da el plugin"
+    "text": "MIT · parte de <a href=\"https://rwxce.github.io/rwxce/\">rwxce</a> · demo hecha con la misma plantilla que te da la skill"
   },
   "play": {
     "description": "Da tres vueltas a una isla con un coche de ladrillos. Una demo hecha con la plantilla de make-games-ai."

@@ -5,7 +5,7 @@
   "plugins": [
     {
       "name": "make-games",
-      "source": "./plugins/make-games",
+      "source": "./",
       "description": "Build browser games the way studios do: grey boxes first, an AI that playtests and films every build, free art scaled to fit, Blender MCP for the rest."
     }
   ]
