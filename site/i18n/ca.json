@@ -188,6 +188,12 @@
     "gate": "Línia {n}",
     "you": "Tu",
     "place": "{place} de {total}",
-    "stillRacing": "en cursa"
+    "stillRacing": "en cursa",
+    "sound": "So",
+    "soundHint": "Activa o silencia el so (M). Mantén premut per al volum",
+    "soundVolume": "Volum",
+    "music": "Música",
+    "effects": "Efectes",
+    "keySound": "Activa o silencia el so. Mantén premut el botó de l'altaveu (o fes-hi clic dret) per al volum de la música i dels efectes"
   }
 }

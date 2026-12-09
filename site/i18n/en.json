@@ -188,6 +188,12 @@
     "gate": "Line {n}",
     "you": "You",
     "place": "{place} of {total}",
-    "stillRacing": "racing"
+    "stillRacing": "racing",
+    "sound": "Sound",
+    "soundHint": "Sound on or off (M). Hold for volumes",
+    "soundVolume": "Volume",
+    "music": "Music",
+    "effects": "Effects",
+    "keySound": "Sound on or off. Hold the speaker button (or right-click it) for music and effects volume"
   }
 }

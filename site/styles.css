@@ -66,6 +66,20 @@ h1 em { font-style: normal; color: var(--accent); }
 .over button { justify-self: center; font: 700 15px/1 var(--display); padding: 13px 20px; border-radius: 999px; border: 0; background: var(--accent); color: #1e0f08; cursor: pointer; }
 .help-btn { pointer-events: auto; align-self: stretch; width: 44px; border-radius: 12px; border: 1px solid var(--line); background: rgba(23, 13, 38, 0.78); color: var(--paper); font: 700 20px/1 var(--mono); cursor: pointer; }
 .help-btn[aria-expanded="true"] { background: var(--paper); color: var(--ink); }
+.sound { position: relative; display: flex; pointer-events: auto; }
+.sound-btn { display: grid; place-items: center; min-height: 44px; }
+.sound-btn[hidden] { display: none; }
+.sound-btn svg { width: 22px; height: 22px; fill: currentColor; }
+.sound-btn :is(.sound-waves, .sound-off) { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.sound-btn .sound-off, .sound-btn[data-muted] .sound-waves { display: none; }
+.sound-btn[data-muted] .sound-off { display: inline; }
+.sound-btn[data-muted]:not([aria-expanded="true"]) { color: var(--muted); }
+.sound-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; display: grid; gap: 10px; width: 200px; background: rgba(23, 13, 38, 0.94); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; backdrop-filter: blur(8px); }
+.sound-menu[hidden] { display: none; }
+.sound-menu label { display: grid; gap: 6px; font: 500 11px/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.sound-menu input { width: 100%; margin: 0; accent-color: var(--accent); }
+/* Narrow screens: the speaker is the last button of the row, so its menu opens leftwards. */
+@container (max-width: 560px) { .sound-menu { left: auto; right: 0; } }
 .help { position: absolute; top: calc(74px + var(--sa-t)); left: calc(12px + var(--sa-l)); z-index: 5; width: min(360px, calc(100% - 24px)); max-height: calc(100% - 90px); overflow: auto; background: rgba(23, 13, 38, 0.94); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; backdrop-filter: blur(8px); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.6); }
 .help[hidden] { display: none; }
 .help-title { margin: 0 0 6px; font: 500 12px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-2); }
@@ -166,10 +180,10 @@ footer .brand { color: var(--paper); }
 .stage-copy a, .stage-copy button { pointer-events: auto; }
 .stage-copy h1 { font-size: clamp(38px, 5.4vw, 74px); text-wrap: balance; }
 .stage-copy .lede { color: #e4d8f5; }
-/* The help panel lives inside the game's stacking context, under the hero copy: hide the copy while it is open. */
-.stage.is-driving .stage-copy, .stage:has(.help:not([hidden])) .stage-copy { opacity: 0; transform: translateY(24px); }
+/* The help panel and the volume menu live inside the game's stacking context, under the hero copy: hide the copy while one is open. */
+.stage.is-driving .stage-copy, .stage:has(:is(.help, .sound-menu):not([hidden])) .stage-copy { opacity: 0; transform: translateY(24px); }
 .stage.is-driving .stage-copy a, .stage.is-driving .stage-copy button,
-.stage:has(.help:not([hidden])) .stage-copy a, .stage:has(.help:not([hidden])) .stage-copy button { pointer-events: none; }
+.stage:has(:is(.help, .sound-menu):not([hidden])) .stage-copy a, .stage:has(:is(.help, .sound-menu):not([hidden])) .stage-copy button { pointer-events: none; }
 .stage .attract { display: none; }
 .stage .is-attract :is(.gates, .speedo, .touch) { opacity: 0; pointer-events: none; }
 .stage .is-attract .hud-stat { display: none; }
@@ -179,9 +193,9 @@ button.btn-primary { background: var(--accent); color: #1e0f08; }
 @media (max-width: 760px) {
   .stage { height: auto; margin-top: 12px; }
   .stage .game { position: relative; inset: auto; margin: 0 16px; height: 62svh; min-height: 380px; transform: none; border-radius: var(--radius); }
-  .stage-copy, .stage.is-driving .stage-copy, .stage:has(.help:not([hidden])) .stage-copy { position: static; width: auto; padding: 28px 16px 8px; opacity: 1; transform: none; }
+  .stage-copy, .stage.is-driving .stage-copy, .stage:has(:is(.help, .sound-menu):not([hidden])) .stage-copy { position: static; width: auto; padding: 28px 16px 8px; opacity: 1; transform: none; }
   .stage.is-driving .stage-copy a, .stage.is-driving .stage-copy button,
-  .stage:has(.help:not([hidden])) .stage-copy a, .stage:has(.help:not([hidden])) .stage-copy button { pointer-events: auto; }
+  .stage:has(:is(.help, .sound-menu):not([hidden])) .stage-copy a, .stage:has(:is(.help, .sound-menu):not([hidden])) .stage-copy button { pointer-events: auto; }
   .stage-copy::before { display: none; }
 }
 

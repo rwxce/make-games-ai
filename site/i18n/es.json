@@ -188,6 +188,12 @@
     "gate": "Línea {n}",
     "you": "Tú",
     "place": "{place} de {total}",
-    "stillRacing": "en carrera"
+    "stillRacing": "en carrera",
+    "sound": "Sonido",
+    "soundHint": "Activa o silencia el sonido (M). Mantén pulsado para el volumen",
+    "soundVolume": "Volumen",
+    "music": "Música",
+    "effects": "Efectos",
+    "keySound": "Activa o silencia el sonido. Mantén pulsado el botón del altavoz (o haz clic derecho) para el volumen de la música y de los efectos"
   }
 }

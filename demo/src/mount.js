@@ -17,6 +17,13 @@ const html = (t) => `
     <div class="hud-stat hud-best"><span class="hud-label">${t.best}</span><span class="hud-value" data-best>–</span></div>
     <button type="button" class="help-btn" data-help aria-expanded="false" aria-controls="game-help" aria-label="${attr(t.howTo)}">?</button>
     <button type="button" class="help-btn fs-btn" data-fs hidden aria-pressed="false" aria-label="${attr(t.enterFullscreen)}">⤢</button>
+    <div class="sound">
+      <button type="button" class="help-btn sound-btn" data-sound aria-pressed="true" aria-expanded="false" aria-controls="game-sound" aria-label="${attr(t.sound)}" title="${attr(t.soundHint)}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="sound-waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="sound-off" d="M16 9l6 6m0-6l-6 6"/></svg></button>
+      <div class="sound-menu" id="game-sound" role="group" aria-label="${attr(t.soundVolume)}" hidden>
+        <label>${t.music}<input type="range" min="0" max="1" step="0.05" data-volume="music"></label>
+        <label>${t.effects}<input type="range" min="0" max="1" step="0.05" data-volume="sfx"></label>
+      </div>
+    </div>
   </div>
   <div class="help" id="game-help" role="dialog" aria-label="${attr(t.howTo)}" hidden>
     <p class="help-title">${t.howTo}</p>
@@ -27,6 +34,7 @@ const html = (t) => `
       <dt><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd></dt><dd>${t.keySteer}</dd>
       <dt><kbd>${t.keySpace}</kbd></dt><dd>${t.keyDrift}</dd>
       <dt><kbd>R</kbd></dt><dd>${t.keyReset}</dd>
+      <dt><kbd>M</kbd></dt><dd>${t.keySound}</dd>
       <dt><kbd>?</kbd></dt><dd>${t.keyHelp}</dd>
     </dl>
     <p class="help-touch">${t.touchHelp}</p>
@@ -124,6 +132,10 @@ export async function mountGame(root, { mode = "art", attract = false, strings =
   const game = await createGame(canvas, { mode: params.get("mode") ?? mode, attract: params.has("attract") ? params.get("attract") !== "0" : attract, assets, carModel, rivals });
   root.querySelector(".loading").remove();
   window.__game = game;
+  // Sound is its own chunk; the AudioContext waits for the first tap or key (see audio.js).
+  import("./audio.js")
+    .then(({ createAudio }) => (game.audio = createAudio(root, game, { sampleUrl: new URL("../audio/engine-loop.wav", new URL(assets.models ?? "./models/", location.href)).href })))
+    .catch((error) => console.warn("audio did not load; playing without sound", error));
 
   const $ = (sel) => root.querySelector(sel);
   const gates = $(".gates");

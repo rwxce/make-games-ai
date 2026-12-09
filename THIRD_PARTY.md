@@ -39,6 +39,12 @@ The Basis Universal transcoder (Apache-2.0, Binomial LLC) that decodes the KTX2 
 
 The ground textures come from this project's own Material Maker graphs (`assets-src/*.ptex`); the car is this project's own Blender model. No other third-party 3D models, textures or sounds are included.
 
+## Sound and music
+
+Everything you hear by default is synthesized at runtime by `demo/src/audio.js` and `demo/src/engine-sound.js` with the browser's Web Audio API (oscillators, filtered noise, an AudioWorklet for the engine's exhaust pulses, a step sequencer for the music). The music, its melody and the effects are this project's own work under the repository's licence.
+
+One audio file ships, used only by the alternative engine sound `?engine=c` (not the default): `site/public/audio/engine-loop.wav`, `loop_0.wav` from [racing car engine sound loops](https://opengameart.org/content/racing-car-engine-sound-loops) by domasx2 on OpenGameArt, licensed **CC0**, downsampled to 22 kHz mono. The author states it was cut from a public-domain recording ("start up car with seat belt warning beep", pdsounds.org) and remade from that public-domain source after an earlier version was questioned in the comments. CC0 needs no attribution; this note is for provenance.
+
 ## Vendored skill
 
 `skills/rig-modular-characters/` is copied unchanged from [MengTo/Skills](https://github.com/MengTo/Skills/tree/01f34ac1041b4a528c9128e99d4daf31133fb646/agent-skills/3d/rig-modular-characters) at commit `01f34ac`, under the MIT License, Copyright (c) 2026 Meng To. Its `LICENSE` file is kept next to it. The motion sources it cites (CMU, Flare, 0 A.D., Quaternius) carry their own terms, listed in its `MOVEMENT.md` and `REFERENCES.md`.
