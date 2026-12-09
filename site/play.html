@@ -4,8 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brick Rally · make-games-ai</title>
-<meta name="description" content="Race a brick car three laps round an island. A demo built with the make-games-ai starter.">
+<meta name="description" data-i18n-attr="content:play.description" content="Race a brick car three laps round an island. A demo built with the make-games-ai starter.">
 <meta name="theme-color" content="#170d26">
+<link rel="alternate" hreflang="en" href="https://rwxce.github.io/make-games-ai/play.html">
+<link rel="alternate" hreflang="ca" href="https://rwxce.github.io/make-games-ai/ca/play.html">
+<link rel="alternate" hreflang="es" href="https://rwxce.github.io/make-games-ai/es/play.html">
+<link rel="alternate" hreflang="x-default" href="https://rwxce.github.io/make-games-ai/play.html">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -19,16 +23,19 @@
   <div class="wrap">
     <a class="brand" href="./"><img src="./logo.svg" alt="" width="34" height="34">make-games-ai</a>
     <nav>
-      <a href="./#install">Install</a>
+      <a href="./#install" data-i18n="nav.install">Install</a>
       <a href="https://github.com/rwxce/make-games-ai">GitHub</a>
+      <span class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:nav.language"><a href="./play.html" data-lang="en" hreflang="en" lang="en" title="English" aria-current="true">EN</a><a href="./ca/play.html" data-lang="ca" hreflang="ca" lang="ca" title="Català">CA</a><a href="./es/play.html" data-lang="es" hreflang="es" lang="es" title="Español">ES</a></span>
     </nav>
   </div>
 </header>
 <main><div id="demo"></div></main>
 <script type="module">
   import "./scroll.js";
+  import "./lang.js";
   import { mountGame } from "../demo/src/mount.js";
-  mountGame(document.getElementById("demo"));
+  import { game as strings } from "./i18n/en.json";
+  mountGame(document.getElementById("demo"), { strings, carModel: "./models/brick-car.glb" });
 </script>
 </body>
 </html>

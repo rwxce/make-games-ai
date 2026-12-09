@@ -105,3 +105,50 @@ test("the landing page plays itself until you take the wheel", async ({ page }) 
   expect((await state(page)).lap).toBe(1);
   expect(errors).toEqual([]);
 });
+
+test("the Catalan play page translates the HUD and still loads the car", async ({ page }, info) => {
+  const errors = await ready(page, "/ca/play.html");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ca");
+  await expect(page.locator(".hud-label").first()).toHaveText("Volta");
+  await expect.poll(async () => (await state(page)).artCar, { message: "the model path is relocated for /ca/" }).toBe(true);
+  const help = page.getByRole("button", { name: "Com es juga" });
+  await help.click();
+  await expect(page.getByText("Derrapar (fre de mà)")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("ca-help.png") });
+  await expect(page.getByRole("link", { name: "CA", exact: true })).toHaveAttribute("aria-current", "true");
+  expect(errors).toEqual([]);
+});
+
+test.describe("language redirect on the root page", () => {
+  const landOn = async (page, languages) => {
+    await page.addInitScript((l) => Object.defineProperty(navigator, "languages", { get: () => l }), languages);
+    await page.goto("/");
+    await page.waitForLoadState("domcontentloaded");
+    return new URL(page.url()).pathname;
+  };
+  test("a Catalan browser goes to /ca/", async ({ page }) => {
+    expect(await landOn(page, ["ca-ES", "es", "en"])).toBe("/ca/");
+  });
+  test("a Spanish browser goes to /es/: the first supported language wins", async ({ page }) => {
+    expect(await landOn(page, ["fr-FR", "es-419", "ca"])).toBe("/es/");
+  });
+  test("an English or unsupported browser stays on the root page", async ({ page }) => {
+    expect(await landOn(page, ["de-DE", "en-GB", "es"])).toBe("/");
+  });
+
+  test("the picker keeps the section and its choice beats the browser", async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, "languages", { get: () => ["ca-ES"] }));
+    await page.goto("/");
+    await page.waitForURL("**/ca/");
+    await page.goto("/ca/#stack");
+    await page.getByRole("link", { name: "EN", exact: true }).click();
+    await page.waitForURL((url) => url.pathname === "/" && url.hash === "#stack");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.goto("/");
+    expect(new URL(page.url()).pathname, "English was picked, so a Catalan browser stays").toBe("/");
+    await page.getByRole("link", { name: "ES", exact: true }).click();
+    await page.waitForURL("**/es/");
+    await page.goto("/");
+    await page.waitForURL("**/es/");
+  });
+});
