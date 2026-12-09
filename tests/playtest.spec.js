@@ -381,6 +381,8 @@ test.describe("on a phone held upright", () => {
     await touch("touchStart", [st]);
     for (let i = 1; i <= 6; i++) await touch("touchMove", [{ ...st, x: st.x + i * 12, y: st.y - i * 8 }]);
     await expect.poll(async () => (await lastInput(page)).steer, { message: "a push right steers right" }).toBeLessThan(-0.3);
+    const base = await page.locator(".stick-base").boundingBox();
+    expect(base.width, "held upright the stick is thumb-sized, not half the screen").toBeLessThan(390 * 0.4);
     await touch("touchEnd", []);
     expect(await page.evaluate(() => window.scrollY), "steering never scrolls").toBe(0);
   });
