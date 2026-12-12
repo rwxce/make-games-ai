@@ -12,11 +12,17 @@ try {
  await p.waitForFunction(()=>Number(document.querySelector('#me').getAttribute('cy'))<4.2)
  await p.mouse.up()
  const move=async(x,z)=>{
-  await p.evaluate(([x,z])=>new Promise(resolve=>{
+  await p.evaluate(([x,z])=>new Promise((resolve,reject)=>{
+   const start=performance.now()
    let held=''
    const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code}))
    key('keydown','ShiftLeft')
    function frame(){
+    if(performance.now()-start>55000||document.querySelector('#panel[open]'))return reject(new Error('Stopped at '+document.querySelector('#me').outerHTML))
+    const alert=document.querySelector('#danger')
+    if(!alert.hidden&&/segueix · [1-6] m/.test(alert.textContent)){
+     key('keydown','Space');key('keyup','Space')
+    }
     const me=document.querySelector('#me')
     const dx=x-Number(me.getAttribute('cx')),dz=z-Number(me.getAttribute('cy'))
     const next=Math.abs(dx)>.22?(dx>0?'KeyD':'KeyA'):Math.abs(dz)>.22?(dz>0?'KeyS':'KeyW'):''
@@ -32,10 +38,10 @@ try {
   }),[x,z])
  }
  const paths=[
-  [[0,4],[8,4],[8,18],[6,18]],
-  [[4,18],[4,20],[-10,20],[-10,-2]],
-  [[-10,0],[2,0],[2,-10],[8,-10]],
-  [[2,-10],[2,-20],[0,-20]]
+  [[0,4],[8,4],[8,30],[4,30]],
+  [[-6,30],[-6,20],[-10,20],[-10,-2]],
+  [[-10,0],[2,0],[2,-12],[6,-12]],
+  [[2,-12],[2,-38],[0,-38]]
  ]
  for(const [index,steps] of [[0,2,3,3,3,4,6,7],[1,1,1,5,2,2,2,2],[],[8,4,5,9,10,11,7,3]].entries()){
   for(const [x,z] of paths[index]){

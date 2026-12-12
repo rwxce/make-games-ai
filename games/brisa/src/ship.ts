@@ -1,4 +1,5 @@
-import {cell,cells,colors,directions,records,stations} from './decks'
+import {isStair} from './decks'
+import {cell,cells,doors,colors,directions,records,stations} from './decks'
 import * as T from 'three'
 
 // All fittings are authored in metres. Batch repeated geometry by compartment
@@ -54,7 +55,7 @@ export function buildShip(scene: T.Scene) {
     scene.add(sign)
   }
   const red='#ff483c',cold='#8dd4d8'
-  const gates:{g:T.Group,x:number,z:number,side:number}[]=[]
+  const gates:{g:T.Group,gate:typeof doors[number],side:number}[]=[]
   const halos:T.Sprite[]=[]
   const canvas=document.createElement('canvas');canvas.width=canvas.height=64
   const ctx=canvas.getContext('2d')!,grad=ctx.createRadialGradient(32,32,0,32,32,32)
@@ -66,8 +67,8 @@ export function buildShip(scene: T.Scene) {
     h.position.set(x,y,z);h.scale.set(size,size*.7,1);scene.add(h);halos.push(h)
   }
   // Hull plates, bow, outriggers and paired engine bells.
-  for(let i=-13;i<=12;i++){
-    const width=Math.min(16,6+(i+13)*1.16,11+(12-i)*1.2)
+  for(let i=-25;i<=22;i++){
+    const width=Math.min(14,1.3+(i+25)*.85,10+(22-i)*.54)
     pose(0,i*2)
     box('#101621',0,-4.75,0,width*2,1.3,1.99)
     for(const s of signs){
@@ -77,15 +78,38 @@ export function buildShip(scene: T.Scene) {
     }
   }
   for(const s of signs){
-    pose(13*s,18)
+    pose(9*s,37)
     box(ink,0,-3.5,0,4,2,15)
     for(let i=0;i<8;i++)box(alloy,0,-2.5,i*1.6-6,3.8,.4,1.43)
     put(drum,alloy,0,-3.55,7.8,1.9,3,1.9,0,Math.PI/2)
     for(let i=0;i<5;i++)put(drum,i%2?'+#b34c37':ink,0,-3.55,7+i*.52,2,.19,2,0,Math.PI/2)
-    halo(13*s,-3.55,28,red,6)
-    pose(17*s,10)
-    box(ink,0,-4.8,0,6,.72,9,.38*s)
-    for(let i=0;i<6;i++)box(alloy,0,-4.4,i*1.3-3,5,.25,.24,.38*s)
+    halo(9*s,-3.55,47,red,6)
+    pose(11*s,28)
+    box(ink,0,-4.8,0,3,.72,13,.24*s)
+    for(let i=0;i<6;i++)box(alloy,0,-4.4,i*1.3-3,3,.25,.24,.24*s)
+  }
+  flush()
+  // Radiator fins, keel and a recessed array between the two bow passages.
+  for(const s of signs){
+    pose(0,0)
+    box(alloy,s*1.05,-3.88,-43,.32,.5,14)
+    box('+'+cold,s*1.05,-3.62,-45,.1,.03,8)
+    for(let i=0;i<16;i++){
+      pose(s*11,14-i*1.55)
+      box(ink,0,-3.94,0,4,.46,1.3,.12*s)
+      for(let j=0;j<5;j++)box(alloy,0,-3.65,j*.21-.45,3.8,.13,.09,.12*s)
+    }
+    pose(s*3,40)
+    put(drum,alloy,0,-3.44,0,2.25,10,2.25,0,Math.PI/2)
+    for(let k=0;k<6;k++)put(drum,k%2?ink:'+#60d7ff',0,-3.44,3+k*.8,2.32,.42,2.32,0,Math.PI/2)
+    halo(s*3,-3.5,48,cold,8)
+  }
+  for(const z of [-32,-24]){
+    pose(-1,z)
+    disk(ink,0,1,0,1.85,2)
+    for(let j=0;j<4;j++)ring('+#428493',2+j*.15,1.75-j*.28)
+    disk(glass,0,2.12,0,1.1,.24)
+    for(let j=0;j<8;j++)box(alloy,0,2.25,0,.12,.12,2,j*.39)
   }
   flush()
   // Insulated conduits flank the exposed stairwells.
@@ -138,13 +162,13 @@ export function buildShip(scene: T.Scene) {
     }
   }
   flush()
-  const gateGeo=new T.BoxGeometry(.91,1.95,.16)
+  const gateGeo=new T.BoxGeometry(1,1.95,.16)
   const doorMat=new T.MeshStandardMaterial({color:'#53606b'})
   let count=0
   for(const {x,z,y,id,blocked} of cells.values()){
-    const color=id===4?cold:id>=9?'#ffb251':colors[id]??red
+    const color=id===4?cold:isStair(id)?'#ffb251':colors[id]??red
     pose(x,z,0,y)
-    if(id>=9){
+    if(isStair(id)){
       for(let j=0;j<5;j++){
         box(ink,0,.3-j*.2,-.8+j*.4,2,.26,.4)
         box(alloy,0,.44-j*.2,-.8+j*.4,1.95,.028,.38)
@@ -163,11 +187,27 @@ export function buildShip(scene: T.Scene) {
       for(const t of signs)box('#151f27',s*.81,.017,t*.81,.075,.016,.075)
       box(ink,.71*s,.018,0,.032,.012,1.28)
     }
-    if(id===8||id===0||id===7){
+    if(id===8||id===0||id===7||id===14||id===12){
       for(let i=0;i<12;i++)box('#14212b',0,.02,i*.13-.72,1.07,.01,.067)
       for(const s of signs)box(alloy,.28*s,.028,0,.055,.014,1.6)
     }
-    if(id===4&&x===-4||id===6&&x===-12){
+    if(id===12&&blocked){
+      disk(ink,0,.62,0,.92,1.24)
+      disk(alloy,0,1.27,0,.88,.12)
+      disk(shadow,0,1.34,0,.75,.05)
+      for(let j=0;j<10;j++){
+        pose(x,z,j*Math.PI/5,y)
+        box(rim,.12,1.38,.41,.19,.052,.53,.27)
+        box('+#ec5531',0,.56,.91,.08,.75,.038)
+      }
+      disk(ink,0,1.42,0,.22,.21)
+      ring('+#ffb879',1.38,.75)
+    }else if(id===13&&blocked){
+      disk(alloy,0,.46,0,.88,.92)
+      disk(ink,0,.95,0,.81,.11)
+      put(orb,'+#529acc',0,1.62,0,.48,.48,.48)
+      for(let j=0;j<3;j++)put(hoop,'+#9fe6ff',0,1.62,0,.67+j*.12,.17,.67+j*.12,.7*j,.36+j*.12)
+    }else if(id===4&&x===-4||id===6&&x===-12){
       box(ink,0,.43,0,1.9,.86,1.44)
       box(pearl,0,.86,0,1.8,.22,1.41)
       box(glass,0,1,0,1.55,.21,1.14)
@@ -219,23 +259,31 @@ export function buildShip(scene: T.Scene) {
     if(++count%20===0)flush()
   }
   flush()
-  for(const [x,z,rot] of [[0,7,0],[0,5,0],[8,5,0],[-10,5,0],[-10,1,0],[1,20,1],[-5,20,1],[-5,0,1],[2,-17,0],[3,-12,1]]){
+  for(const gate of doors){
+    const {x,z,rot}=gate
     const y=cell(x,z)!.y
     pose(x,z,rot*Math.PI/2,y)
     for(const s of signs){
-      box(alloy,s*.94,.98,0,.15,1.96,.29)
-      box('+'+red,s*.94,1.95,0,.15,.13,.33)
+      const jambHeight=rot&&s<0?.44:1.96
+      box(alloy,s*1.07,jambHeight/2,0,.14,jambHeight,.29)
+      box('+'+red,s*1.07,jambHeight,0,.14,.13,.33)
       const g=new T.Group()
       const door=new T.Mesh(gateGeo,doorMat)
       g.add(door)
       const stripe=new T.Mesh(new T.BoxGeometry(.86,.06,.18),new T.MeshBasicMaterial({color:red}))
       g.add(stripe)
+      // All trim and chevrons retract with the shutter, including both faces.
+      for(const up of signs){
+        const slash=new T.Mesh(new T.BoxGeometry(.28,.044,.19),new T.MeshBasicMaterial({color:'#f9ce87'}))
+        slash.position.set(.13*s,.37+up*.08,0)
+        slash.rotation.z=-s*up*.65;g.add(slash)
+      }
       g.rotation.y=rot*Math.PI/2;g.position.set(x,y+1,z)
-      scene.add(g);gates.push({g,x,z,side:s})
+      scene.add(g);gates.push({g,gate,side:s})
     }
   }
   flush()
-  for(const [x,z,label] of [[0,12,'CRYO  /  07'],[6,4,'↓  ENG'],[-8,10,'↓  CARGO'],[2,0,'↑  RADIO'],[-8,-6,'BIO  /  02'],[0,-18,'BRIDGE'],[6,16,'REACTOR']] as const){
+  for(const [x,z,label] of [[0,12,'CRYO  /  07'],[6,4,'↓  ENG'],[-8,10,'↓  CARGO'],[2,0,'↑  RADIO'],[-8,-6,'BIO  /  02'],[0,-36,'BRIDGE'],[6,16,'TURBINE'],[4,30,'REACTOR'],[0,-20,'OBS  /  A']] as const){
     mark(label,x,cell(x,z)!.y+.044,z,3.3,'#c8d1c9')
   }
   for(const note of records)halo(note.x,cell(note.x,note.z)!.y+1.6,note.z,'#fff2ad',1.4)
@@ -352,9 +400,12 @@ export function buildShip(scene: T.Scene) {
     }
     flush()
   })
-  return (t:number,done:Set<number>,player:T.Vector3)=>{
-    for(const {g,x,z,side} of gates){
-      const offset=side*(.46+.96*(1-T.MathUtils.smoothstep(Math.hypot(player.x-x,player.z-z),1.25,3.4)))
+  return (t:number,done:Set<number>)=>{
+    for(const {g,gate,side} of gates){
+      const {x,z,open}=gate
+      g.visible=open<.999
+      g.scale.x=Math.max(.001,1-open)
+      const offset=side*.5*(1+open)
       g.position.x=x+offset*Math.cos(g.rotation.y);g.position.z=z-offset*Math.sin(g.rotation.y)
     }
     halos.forEach((h,i)=>h.material.opacity=.52+.09*Math.sin(t*5+i))

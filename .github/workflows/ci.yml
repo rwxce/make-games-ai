@@ -26,6 +26,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: npm ci --prefix games/brisa
+      - run: node --experimental-strip-types games/brisa/tools/geometry.mjs
       - run: pnpm sim
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm playtest

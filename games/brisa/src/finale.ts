@@ -15,7 +15,7 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3){
  const light=new T.PointLight(0x56eeff,0,45)
  light.position.set(0,5,0)
  scene.add(light)
- const end=new T.Vector3(0,82/Math.min(1,camera.aspect),40)
+ const end=new T.Vector3(0,135/Math.min(1,camera.aspect),60)
  const focus=new T.Vector3()
  const particles=Array.from({length:420},()=>[Math.random()*90-45,-2-Math.random()*12,Math.random()*100])
  let elapsed=0

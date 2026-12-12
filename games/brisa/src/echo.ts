@@ -1,3 +1,4 @@
+import {isStair} from './decks'
 import * as T from 'three'
 import {cell} from './decks'
 let audio:AudioContext|undefined, volume:GainNode,muted=false
@@ -25,7 +26,7 @@ export function ping(hz:number,d=.2,v=.08,end=hz,delay=0){
 }
 export const signals=[
  'Càpsula 07 oberta. Sis persones en hibernació. Set signes vitals.',
- 'S’ha restablert el corrent. Algú ha obert la comporta de càrrega des de dins.',
+ 'Et segueix. Prem Espai o Pols a menys de 7 m per atordir-lo. Tens 4 segons per fugir.',
  'El micròfon de ràdio s’ha activat. S’hi sent la teva respiració.',
  '«Soc jo. Obre’m. Avui és demà.»'
 ]
@@ -34,12 +35,6 @@ export function echo(scene:T.Scene,pilot:T.Group){
  const safety=new T.PointLight(0xa6eaff,7,5,1.55)
  const alarm=new T.PointLight(0xff281a,15,7,1.5)
  scene.add(light,light.target,safety,alarm)
- const figure=new T.Group()
- const mat=new T.MeshBasicMaterial({color:0x030308})
- for(const [x,y,r,h] of [[0,2.1,.21,.08],[0,1.37,.255,.72],[-.14,.55,.084,.95],[.14,.55,.084,.95],[-.35,1.2,.06,1.25],[.35,1.2,.06,1.25]]){
-  const piece=new T.Mesh(new T.CapsuleGeometry(r,h),mat);piece.position.set(x,y,0);figure.add(piece)
- }
- scene.add(figure)
  const dust=new T.BufferGeometry()
  dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1452},(_,i)=>i%3===1?Math.random()*9-4:Math.random()*42-21),3))
  const flecks=new T.Points(dust,new T.PointsMaterial({color:0xcedeef,size:.021,transparent:true,opacity:.6}))
@@ -53,7 +48,7 @@ export function echo(scene:T.Scene,pilot:T.Group){
   const dist=last.distanceTo(pilot.position)
   step+=Math.min(.4,dist);last.copy(pilot.position)
   if(step>.95){
-   step=0;ping(c.id>=9?320:164,.115,.072,48);ping(750,.07,.012,110,.03)
+   step=0;ping(isStair(c.id)?320:164,.115,.072,48);ping(750,.07,.012,110,.03)
   }
   if(stage===0)seen=-1
   if(stage!==seen&&((stage===1&&c.id===7)||(stage===2&&c.id===5)||(stage===3&&z< -14))){
@@ -61,13 +56,6 @@ export function echo(scene:T.Scene,pilot:T.Group){
    for(const delay of [0,.24,.85])ping(189,delay?.4:.18,.14,39,delay)
   }
   const elapsed=t-scare
-  figure.visible=elapsed<1.6
-  if(figure.visible){
-   const f=reduced?0:elapsed*3-2
-   if(seen===1)figure.position.set(-10+f,-3,18)
-   if(seen===2)figure.position.set(4+f,0,4)
-   if(seen===3)figure.position.set(f,3,-19)
-  }
   const pulse=reduced?1:1+.18*Math.sin(t*2.7)
   const dim=!reduced&&elapsed<1.7?.35+.65*Math.abs(Math.cos(elapsed*3)):1
   light.position.set(x+.37*dx,y+1.43,z+.37*dz)

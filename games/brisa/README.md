@@ -22,3 +22,15 @@ Recover all four optional records for the alternate ending. Headphones are recom
 - Three.js and TypeScript with Vite. The plan in src/decks.ts controls the chart, walkable area, route and architecture. Web Audio synthesizes the engine hum, footfalls and knocks.
 - Rebuild the astronaut from the root with `blender --background --factory-startup --python tools/pilot.py`. The shipped GLB is ready to use.
 - Run `npx playwright install chromium` then `npm test` with Vite running on port 5173. Override GAME_URL to test another build. The test drives the joystick with a pointer, reloads the save, uses the keyboard, traverses the three stairways and solves all four consoles.
+
+## The pursuer
+
+Restoring the reactor wakes a masked creature. It follows walkable passages, opens doors, investigates the last sighting and searches nearby galleries. Break sight around bends, use the second passage through medical or the radio bypass and watch the distance indicator. Press Space or tap Pols within seven metres for a four-second stun followed by a recharge. Consoles suspend the chase. Getting caught restores the last objective and keeps the records.
+
+The shell and skin use seeded surface color and bump textures. Each shutter owns its stripes and chevrons. Its aperture drives physical passage in both directions. Run these checks from the game directory with Node 22.18+ and the local server running.
+
+```sh
+node --experimental-strip-types tools/geometry.mjs
+node tools/pursuit.mjs
+node tools/touch.mjs
+```

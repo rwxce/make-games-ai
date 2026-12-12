@@ -37,3 +37,5 @@ blender --background --factory-startup --python tools/pilot.py
 ```
 
 The generated dist/Brisa.html bundles fonts, scene and GLB for static hosting. Use the root project build to update the game catalog.
+
+In Brisa use `node --experimental-strip-types tools/geometry.mjs` on Node 22.18+ for the graph and shutter regressions. Use `node tools/pursuit.mjs` with the local server running to check chase, stun, checkpoint and recovered records.

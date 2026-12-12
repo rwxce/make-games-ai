@@ -1,3 +1,6 @@
+import {isStair} from './decks'
+import {createHunter} from './hunter'
+import {approach,fitsDoors} from './decks'
 import {cell,chart,colors as stationColors,height,names,records,route,stations,valid} from './decks'
 import {echo,mute,ping,signals,wake} from './echo'
 import {jump} from './finale'
@@ -9,7 +12,7 @@ import {createPilot} from './pilot'
 import {puzzle} from './puzzles'
 
 const el=(id:string)=>document.getElementById(id)!
-const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.1,180)
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.1,520)
 const renderer=new T.WebGLRenderer({canvas:el('world'),antialias:true})
 renderer.shadowMap.enabled=!matchMedia('(pointer:coarse)').matches
 renderer.shadowMap.type=T.PCFShadowMap
@@ -28,6 +31,9 @@ scene.add(new T.Points(stars,new T.PointsMaterial({color:0xb6daff,size:.068})))
 const tick=buildShip(scene), pilot=createPilot(),pos=pilot.root.position
 scene.add(pilot.root)
 pos.set(0,0,10)
+const hunter=createHunter(scene)
+function flash(){if(!busy&&!panel.open&&!flight)hunter.flash(pos)}
+el('pulse').onclick=flash
 const atmosphere=echo(scene,pilot.root)
 el('plan').innerHTML=chart()
 addEventListener('pointerdown',wake)
@@ -84,6 +90,7 @@ el('stick').onlostpointercapture=release
 addEventListener('blur',release)
 function refresh(){
  stage=done.size
+ hunter.reset(stage,pos)
  document.body.style.setProperty('--accent',colors[stage])
  el('task').innerHTML='<small>'+(stage===4?'4 / 4 · Tot operatiu':'Missió 0'+(stage+1)+' / 04 · '+names[stage])+'</small>'+labels[stage]+'<span>'+stations.map((_,i)=>'<i style="background:'+(i<stage?'#65ffda':i===stage?colors[i]:'#334359')+'"></i>').join('')+'</span>'
  el('dots').innerHTML=stations.map(([x,z],i)=>'<circle cx="'+x+'" cy="'+z+'" r="'+(i===stage?2.3:1.55)+'" fill="'+(done.has(i)?'#65ffda':colors[i])+'" opacity="'+(i>stage?.45:1)+'"/>').join('')
@@ -102,7 +109,7 @@ function show(title:string,body:string,action:string,extra=false){
 function log(){
  const map=el('map').innerHTML.replace(/id="[^"]+"/g,'')
  const ending=found.size===4?'03.17 h. El sensor marca sis polsos. Et treus el guant per buscar el teu. A l’altra banda del vidre de la càpsula 07, una mà nua fa el mateix.':'Òrbita terrestre. Sis càpsules obertes. Algú continua picant des de dins de la setena.'
- const intro=stage===4?ending:'Els trams ambre són escales. Segueix la ruta discontínua fins a la consola. Les llums daurades indiquen registres.'
+ const intro=stage===4?ending:'Els trams ambre són escales. Segueix la ruta discontínua fins a la consola. Les llums daurades indiquen registres. Prem Espai o Pols quan la criatura sigui a menys de 7 m. Tens quatre segons per passar pel seu costat i perdre-la als revolts.'
  show(stage===4?'El setè pols':'Diari de bord',map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':['C · ','B · ','A · ','A · '][i])+labels[i]+'</section>').join('')+'<p>Registres recuperats · '+found.size+'/4</p>'+[...found].map(i=>'<details><summary>'+records[i].title+'</summary><p>'+records[i].text+'</p></details>').join(''),'Continua',true)
 }
 el('map').onclick=el('task').onclick=log
@@ -130,6 +137,7 @@ el('act').onclick=interact
 addEventListener('keydown',e=>{
  if(flight||busy||panel.open||e.repeat)return
  keys.add(e.code)
+ if(e.code==='Space'){e.preventDefault();flash()}
  if(e.code==='KeyE')interact()
  if(e.code==='KeyM')log()
  if(e.code==='Escape'){e.preventDefault();pause()}
@@ -144,7 +152,7 @@ try{
   pos.set(x,height(x,z),z);for(const i of notes??[])if(records[i])found.add(i)
  }
 }catch{}
-refresh();message()
+approach(1,[pos]);refresh();message()
 addEventListener('pagehide',save)
 document.addEventListener('visibilitychange',()=>{release();save()})
 const held=(a:string,b:string)=>Number(keys.has(a)||keys.has(b))
@@ -159,7 +167,7 @@ function frame(now:number){
  if(busy||panel.open)return
  time+=dt
  if(flight){
-  tick(time,done,pos)
+  tick(time,done)
   const arrived=flight(dt)
   renderer.render(scene,camera)
   if(arrived){flight=undefined;el('hud').hidden=false;tone(880,.85);log()}
@@ -168,22 +176,32 @@ function frame(now:number){
  const dx=vx+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')
  const dz=vz+held('KeyS','ArrowDown')-held('KeyW','ArrowUp')
  const mag=Math.hypot(dx,dz),speed=(pointer!==-1||held('ShiftLeft','ShiftRight')?5.4:3.75)
- const step=dt*speed*(cell(pos.x,pos.z)!.id>=9?.69:1)/Math.max(1,mag)
- if(valid(pos.x+dx*step,pos.z))pos.x+=dx*step
- if(valid(pos.x,pos.z+dz*step))pos.z+=dz*step
+ approach(dt,hunter.root.visible?[pos,hunter.root.position]:[pos])
+ const canWalk=(x:number,z:number)=>valid(x,z)&&fitsDoors(x,z)
+ const step=dt*speed*(isStair(cell(pos.x,pos.z)!.id)?.69:1)/Math.max(1,mag)
+ if(canWalk(pos.x+dx*step,pos.z))pos.x+=dx*step
+ if(canWalk(pos.x,pos.z+dz*step))pos.z+=dz*step
  if(mag>.05){
   const diff=Math.atan2(dx,dz)-pilot.root.rotation.y
   pilot.root.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-18*dt))
  }
  pos.y=height(pos.x,pos.z)
+ if(hunter.step(dt,time,stage,pos)){
+   const [cx,cz]=[[0,10],[4,30],[-10,-2],[6,-12]][stage]
+   pos.set(cx,height(cx,cz),cz)
+   hunter.reset(stage,pos);save();near=false;note=-1
+   ping(187,.81,.17,28)
+   show('T’ha atrapat','<p>Has tornat a l’última consola. Conserves les missions i els registres. Prem Espai o Pols a menys de 7 m i passa pel seu costat mentre estigui atordit.</p>','Torna-hi')
+   return
+ }
  atmosphere(time,stage)
- pilot.update(time,Math.min(mag,1)*speed/5.4);tick(time,done,pos)
+ pilot.update(time,Math.min(mag,1)*speed/5.4);tick(time,done)
  const {x,z}=pos
- const zoom=T.MathUtils.clamp(.89/camera.aspect,1,1.39)
+ const zoom=T.MathUtils.clamp(.89/camera.aspect,1.12,1.45)
  camera.position.set(x,pos.y+8.9*zoom,z+6.6*zoom)
  camera.lookAt(x,pos.y+.53,z)
  const c=cell(x,z)!
- const name=(c.id>=9?'':c.y>0?'A / ':c.y<0?'C / ':'B / ')+names[c.id]
+ const name=(isStair(c.id)?'':c.y>0?'A / ':c.y<0?'C / ':'B / ')+names[c.id]
  if(el('room').textContent!==name)el('room').textContent=name
  el('me').setAttribute('cx',String(x));el('me').setAttribute('cy',String(z))
  near=false
@@ -193,7 +211,7 @@ function frame(now:number){
   near=Math.hypot(x-u,z-v)<3.05
   if(c!==previousCell||previousStage!==stage){
   previousCell=c;previousStage=stage
-  path=stage===1&&c.y===-3
+  path=stage===1&&c.y===-3&&c.z>=18
     ?route(c,[-10,18]).slice(0,-1).concat(route(cell(-10,18)!,stations[stage]))
     :route(c,stations[stage])
   el('route').setAttribute('points',path.map(n=>n.x+','+n.z).join(' '))
@@ -206,13 +224,13 @@ function frame(now:number){
   const final=next.x===u&&next.z===v
   target.set(next.x,next.y+(final?2.9:.48),next.z).project(camera)
   let a=target.x*innerWidth/2,b=-target.y*innerHeight/2
-  const factor=Math.max(1,Math.abs(a)/(innerWidth*.39),Math.abs(b)/(innerHeight*.28))
+  const factor=Math.max(1,Math.abs(a)/(innerWidth*.39),Math.abs(b)/(innerHeight*.245))
   const arrow=el('guide')
   arrow.style.left=innerWidth/2+a/factor+'px'
   arrow.style.top=innerHeight/2+b/factor+Math.sin(time*4)*3+'px'
   arrow.style.rotate=(factor>1||!final?Math.atan2(a,-b):Math.PI)+'rad'
  }else el('route').setAttribute('points','')
- el('guide').hidden=stage===4
+ el('guide').hidden=stage===4||near||(!el('danger').hidden&&hunter.root.position.distanceTo(pos)<4.5)
  el('act').hidden=!near&&note<0
  const action=near?'Interactua':found.has(note)?'Torna a llegir':'Llegeix'
  if(el('act').textContent!==action)el('act').textContent=action
