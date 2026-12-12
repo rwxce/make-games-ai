@@ -88,3 +88,7 @@ If the user wants a full engine, read `unreal.md`; the same method applies throu
 | `template/` | starting a new game (copy it) |
 | `kit/scale-fit.js` | fitting any model next to the player |
 | `kit/record-clip.mjs` | recording a clip |
+
+## Room-based adventures
+
+When a game calls for connected decks, joystick navigation, moving doors or a pursuer, load the sibling skill `build-exploration-game` for the spatial contract and playtest checklist.

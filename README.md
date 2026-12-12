@@ -13,9 +13,20 @@ Grey boxes first. An AI that plays every build. Free art that fits.
 
 </div>
 
+## [Play the games](https://rwxce.github.io/make-games-ai/#games)
+
+| Game | Source | Focus |
+| --- | --- | --- |
+| [Brick Rally](https://rwxce.github.io/make-games-ai/play.html) | [demo](demo/src) | Vehicle handling, Rapier, rival racing |
+| [Brisa](https://rwxce.github.io/make-games-ai/brisa/) | [games/brisa](games/brisa) | Three.js, TypeScript, Web Audio, Blender, joystick, navigation and suspense |
+
+Run `pnpm install --frozen-lockfile` and `npm ci --prefix games/brisa` before `pnpm dev` or `pnpm build:site`. The catalog links directly to the two static builds on GitHub Pages. Run `pnpm build:brisa` to refresh only the adventure. See [production and test commands](skills/build-exploration-game/SKILL.md).
+
+Try asking your agent to “Build a derelict research vessel with three decks, two escape routes and a pursuer that loses sight around corners.”
+
 ## What it is
 
-Two [Agent Skills](https://agentskills.io/) for any coding agent that reads `SKILL.md` folders (Claude Code, Codex CLI, Cursor, OpenCode and others): `make-game`, the method below, and `rig-modular-characters` for full character production. You describe a game; your agent builds it in your browser in six check-ins, and you approve each one:
+Three [Agent Skills](https://agentskills.io/) for any coding agent that reads `SKILL.md` folders (Claude Code, Codex CLI, Cursor, OpenCode and others): `make-game`, the method below, `build-exploration-game` for adventures, and `rig-modular-characters` for full character production. You describe a game; your agent builds it in your browser in six check-ins, and you approve each one:
 
 1. **Describe it.** What you control, how you win, how you lose. Saved to `GAME.md`.
 2. **Grey boxes.** A playable level with plain shapes, from a Three.js + Rapier + Vite starter.
@@ -38,7 +49,7 @@ Paste this into your coding agent (Claude Code, Codex CLI, Cursor, OpenCode, or 
 Install the make-games skill by following https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md
 ```
 
-[`INSTALL.md`](INSTALL.md) is written for the agent: it asks one question (every project, or only this repository), picks your tool's skills folder, copies the two skill folders and nothing else, and never runs a script from this repo. Then ask: *"Make me a rally game round an island."*
+[`INSTALL.md`](INSTALL.md) is written for the agent: it asks one question (every project, or only this repository), picks your tool's skills folder, copies the three skill folders and nothing else, and never runs a script from this repo. Then ask: *"Make me a rally game round an island."*
 
 You need Node 22+ and pnpm (or npm). The first playtest installs Playwright's Chromium, about 150 MB, once. Blender MCP and godot-mcp are optional; `INSTALL.md` shows how to connect them to each agent, with the security warning first.
 
@@ -96,6 +107,7 @@ tests/            the demo's playtests
 
 ```bash
 pnpm install
+npm ci --prefix games/brisa
 pnpm dev               # site + demo with hot reload
 pnpm sim               # three laps of the physics, headless, in about a second
 pnpm playtest          # build, then let the AI play the demo

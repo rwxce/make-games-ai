@@ -7,9 +7,10 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "node scripts/build-locales.mjs && vite",
+    "build:brisa": "node scripts/build-brisa.mjs",
+    "dev": "node scripts/build-brisa.mjs && node scripts/build-locales.mjs && vite",
     "build:locales": "node scripts/build-locales.mjs",
-    "build:site": "node scripts/build-locales.mjs && vite build",
+    "build:site": "node scripts/build-brisa.mjs && node scripts/build-locales.mjs && vite build",
     "preview": "vite preview --port ${PORT:-4173} --strictPort",
     "playtest": "playwright test",
     "check:template": "node scripts/check-template.mjs",

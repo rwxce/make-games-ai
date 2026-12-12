@@ -1,0 +1,25 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+try{
+const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+p.on('pageerror',console.error)
+p.setDefaultTimeout(16000)
+await p.goto(process.env.GAME_URL||'http://localhost:5173/')
+console.log(await p.title())
+assert.match(await p.title(),/setè pols/)
+await p.locator('#stick').waitFor()
+const cd=await p.context().newCDPSession(p)
+const touch=(type,x=0)=>cd.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y:755}]:[]})
+await touch('touchStart',88)
+await touch('touchMove',26)
+await p.locator('#act').waitFor()
+await touch('touchEnd')
+await p.tap('#act')
+console.log(await p.innerText('#panel'))
+await p.tap('#resume')
+await p.reload()
+await p.tap('#map')
+assert.match(await p.innerText('#panel'),/1\/4/)
+console.log('Touch and record persistence passed')
+}finally{await b.close()}

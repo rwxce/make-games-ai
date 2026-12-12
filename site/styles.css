@@ -482,3 +482,13 @@ html:has(body.play-page) { overscroll-behavior: none; }
 }
 @media (orientation: landscape) and (max-height: 280px) { .has-touch .minimap { display: none; } }
 .is-attract .fs-cta { background: none; backdrop-filter: none; align-content: end; padding-bottom: 28px; }
+
+#games { scroll-margin-top: 60px; padding-block: clamp(36px,6vw,78px); }
+.arcade { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:24px; margin-top:28px; }
+.arcade a { display:flex; flex-direction:column; text-decoration:none; border-radius:var(--radius); overflow:hidden; background:var(--ink-2); border:1px solid var(--line); transition:border-color .2s; }
+.arcade a:is(:hover,:focus-visible) { border-color:var(--accent-2); }
+.arcade img { width:100%; aspect-ratio:16/9; object-fit:cover; }
+.arcade strong { font-size:clamp(22px,3vw,34px); padding:22px 24px 0; line-height:1.15; }
+.arcade span { color:var(--muted); padding:10px 24px 22px; flex:1; }
+.arcade b { padding:0 24px 24px; color:var(--accent-2); }
+@media (max-width:680px) { .arcade { grid-template-columns:1fr; gap:16px; } }
